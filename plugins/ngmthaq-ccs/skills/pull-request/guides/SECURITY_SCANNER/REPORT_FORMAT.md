@@ -11,7 +11,7 @@ Security Scan Summary
 =====================
 Scope    : <paths / diff range scanned>
 Stack    : <languages, frameworks detected>
-Tools    : scan-secrets.sh (exit N) · npm audit · semgrep · manual review
+Tools    : secrets grep (N matches) · npm audit · semgrep · manual review
 
 Findings — CRITICAL: N  HIGH: N  MEDIUM: N  LOW: N  INFO: N  NEEDS REVIEW: N
 
@@ -86,8 +86,8 @@ minimist        1.2.0     1.2.6     CVE-2021-44906   9.8   no         dev
 ## 4. Secrets Scan
 
 ```text
-Secrets Scan — scan-secrets.sh exit 1
--------------------------------------
+Secrets Scan — 2 matches
+------------------------
 [CRITICAL] AWS_ACCESS_KEY   config/deploy.yml:14    AKIA…XQ7A   (masked)
 [HIGH]     GENERIC_SECRET   src/db/client.ts:9      "p4ss…"     (masked)
 

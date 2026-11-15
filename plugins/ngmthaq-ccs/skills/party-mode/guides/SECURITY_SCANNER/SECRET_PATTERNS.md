@@ -1,8 +1,8 @@
 # Secret Patterns
 
 The main pattern list is in
-[`scripts/scan-secrets.sh`](./scripts/scan-secrets.sh). Run it first. This file
-explains what the script finds, what it cannot find, and how to fix a leak.
+[`secret-patterns.txt`](./secret-patterns.txt), one extended regex per line. Run the scan
+first. This file explains what the patterns find, what they cannot find, and how to fix a leak.
 
 > **Never print a secret value in full.** Report only its type, location, severity, and a
 > masked prefix (`sk_live_abc1…`).
@@ -12,18 +12,53 @@ explains what the script finds, what it cannot find, and how to fix a leak.
 ## Running the Scanner
 
 ```bash
+# P = <this-skill-dir>/guides/SECURITY_SCANNER/secret-patterns.txt
+# <this-skill-dir> = the base directory of this skill (shown when the skill loads)
 
-# Diff mode — inspects only added (+) lines; ignores removals and context
-git diff --cached | bash <this-skill-dir>/guides/SECURITY_SCANNER/scripts/scan-secrets.sh --diff
-git diff         | bash <this-skill-dir>/guides/SECURITY_SCANNER/scripts/scan-secrets.sh --diff
-git show         | bash <this-skill-dir>/guides/SECURITY_SCANNER/scripts/scan-secrets.sh --diff
+# Diff mode (best for reviews) — checks only added lines
+git diff --cached | grep -E '^\+[^+]' | grep -nE -f "$P"
+git diff         | grep -E '^\+[^+]' | grep -nE -f "$P"
+git show         | grep -E '^\+[^+]' | grep -nE -f "$P"
 
-# File mode — full audit of specific files
-bash <this-skill-dir>/guides/SECURITY_SCANNER/scripts/scan-secrets.sh .env config/settings.py
+# File mode (full-codebase audit)
+grep -nHE -f "$P" path/to/file.env path/to/config.py
 ```
 
 Use diff mode during reviews. It keeps CI fast and reports only new problems.
-Exit `0` = clean. Exit `1` = findings, so block the merge.
+No output = clean. Any match = findings, so block the merge. Name each match with the table
+below, and mask the value when you report it.
+
+### Pattern list
+
+The same patterns as `secret-patterns.txt`, in the same order:
+
+| Name | Severity | Regex (ERE) |
+|---|---|---|
+| `AWS_ACCESS_KEY` | critical | `AKIA[0-9A-Z]{16}` |
+| `AWS_SECRET_KEY` | critical | `aws_secret_access_key[[:space:]]*[:=][[:space:]]*['"]?[A-Za-z0-9/+=]{40}` |
+| `GCP_SERVICE_ACCOUNT` | critical | `"type"[[:space:]]*:[[:space:]]*"service_account"` |
+| `GCP_API_KEY` | high | `AIza[0-9A-Za-z_-]{35}` |
+| `AZURE_CLIENT_SECRET` | critical | `azure[-_]?client[-_]?secret[[:space:]]*[:=][[:space:]]*['"]?[A-Za-z0-9_~.-]{34,}` |
+| `GITHUB_PAT` | critical | `ghp_[0-9A-Za-z]{36}` |
+| `GITHUB_OAUTH` | critical | `gho_[0-9A-Za-z]{36}` |
+| `GITHUB_APP_TOKEN` | critical | `ghs_[0-9A-Za-z]{36}` |
+| `GITHUB_REFRESH_TOKEN` | critical | `ghr_[0-9A-Za-z]{36}` |
+| `GITHUB_FINE_GRAINED_PAT` | critical | `github_pat_[0-9A-Za-z_]{82}` |
+| `PRIVATE_KEY` | critical | `-----BEGIN (RSA \|EC \|OPENSSH \|DSA \|PGP )?PRIVATE KEY-----` |
+| `PGP_PRIVATE_BLOCK` | critical | `-----BEGIN PGP PRIVATE KEY BLOCK-----` |
+| `GENERIC_SECRET` | high | `(secret\|token\|password\|passwd\|pwd\|api[-_]?key\|apikey\|access[-_]?key\|auth[-_]?token\|client[-_]?secret)[[:space:]]*[:=][[:space:]]*['"][A-Za-z0-9_/+=~.-]{8,}['"]` |
+| `CONNECTION_STRING` | high | `(mongodb(\+srv)?\|postgres(ql)?\|mysql\|redis\|amqp\|mssql)://[^[:space:]'"]{10,}` |
+| `BEARER_TOKEN` | medium | `[Bb]earer[[:space:]]+[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}` |
+| `SLACK_TOKEN` | high | `xox[baprs]-[0-9]{10,}-[0-9A-Za-z-]+` |
+| `SLACK_WEBHOOK` | high | `https://hooks\.slack\.com/services/T[0-9A-Z]{8,}/B[0-9A-Z]{8,}/[0-9A-Za-z]{24}` |
+| `DISCORD_TOKEN` | high | `[MN][A-Za-z0-9]{23,}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}` |
+| `TWILIO_API_KEY` | high | `SK[0-9a-fA-F]{32}` |
+| `SENDGRID_API_KEY` | high | `SG\.[0-9A-Za-z_-]{22}\.[0-9A-Za-z_-]{43}` |
+| `STRIPE_SECRET_KEY` | critical | `sk_live_[0-9A-Za-z]{24,}` |
+| `STRIPE_RESTRICTED_KEY` | high | `rk_live_[0-9A-Za-z]{24,}` |
+| `NPM_TOKEN` | high | `npm_[0-9A-Za-z]{36}` |
+| `JWT_TOKEN` | medium | `eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}` |
+| `INTERNAL_IP_PORT` | medium | `(^\|[^.0-9])(10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\|172\.(1[6-9]\|2[0-9]\|3[01])\.[0-9]{1,3}\.[0-9]{1,3}\|192\.168\.[0-9]{1,3}\.[0-9]{1,3}):[0-9]{2,5}([^0-9]\|$)` |
 
 ---
 
@@ -96,6 +131,6 @@ A real secret in the code is at least HIGH. A working production credential is C
    Manager, GCP Secret Manager, HashiCorp Vault, GitHub Actions secrets, Doppler).
 3. **Clean the git history** if the repo is or was public. Use `git filter-repo` or BFG. Then force-push
    and tell the other people on the repo.
-4. **Add a guard.** Add a pre-commit hook that runs `scan-secrets.sh --diff`. Also turn on push
+4. **Add a guard.** Add a pre-commit hook that runs the same `grep -E -f secret-patterns.txt` check on the staged diff. Also turn on push
    protection on the git provider.
 5. **Check for use.** Look in the provider logs for any access with the leaked key.

@@ -14,7 +14,7 @@ A set of software delivery skills for Claude. They work in Claude Desktop, claud
 
 ## What it runs and sends
 
-This plugin contains only instructions (Markdown) and one helper shell script, `guides/SECURITY_SCANNER/scripts/scan-secrets.sh`, which scans files in your own repository for leaked secrets with `grep` and prints findings locally. The plugin bundles no MCP servers and no hooks, and sends no data anywhere by itself. When you ask, Claude may use tools you have already connected (GitHub, Jira, Linear, a browser) to read or create tickets and pull requests; it asks before posting anything.
+This plugin contains only instructions (Markdown) and a plain-text list of secret patterns, `guides/SECURITY_SCANNER/secret-patterns.txt`. During a security review Claude runs `grep` with that list over your own diff or files to find leaked secrets, and reports the matches locally. The plugin bundles no MCP servers and no hooks, and sends no data anywhere by itself. When you ask, Claude may use tools you have already connected (GitHub, Jira, Linear, a browser) to read or create tickets and pull requests; it asks before posting anything.
 
 ## Install
 

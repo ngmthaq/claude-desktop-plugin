@@ -71,26 +71,28 @@ go to production. When no tool is available, check the package files against the
 
 ### Step 3 — Secrets & Exposure Scan
 
-Run the included scanner — **really run it**, do not fake the output:
+Run the secrets scan — **really run it**, do not fake the output. It is a plain `grep` over the
+pattern list in [`secret-patterns.txt`](./secret-patterns.txt):
 
 ```bash
+# P = <this-skill-dir>/guides/SECURITY_SCANNER/secret-patterns.txt
+# <this-skill-dir> = the base directory of this skill (shown when the skill loads)
 
 # Diff mode (best for reviews) — checks only added lines
-# <this-skill-dir> = the base directory of this skill (shown when the skill loads)
-git diff --cached | bash <this-skill-dir>/guides/SECURITY_SCANNER/scripts/scan-secrets.sh --diff
-git diff         | bash <this-skill-dir>/guides/SECURITY_SCANNER/scripts/scan-secrets.sh --diff
-git show         | bash <this-skill-dir>/guides/SECURITY_SCANNER/scripts/scan-secrets.sh --diff
+git diff --cached | grep -E '^\+[^+]' | grep -nE -f "$P"
+git diff         | grep -E '^\+[^+]' | grep -nE -f "$P"
+git show         | grep -E '^\+[^+]' | grep -nE -f "$P"
 
 # File mode (full-codebase audit)
-bash <this-skill-dir>/guides/SECURITY_SCANNER/scripts/scan-secrets.sh path/to/file.env path/to/config.py
+grep -nHE -f "$P" path/to/file.env path/to/config.py
 ```
 
-| Exit code | Meaning                                     |
-| --------- | ------------------------------------------- |
-| `0`       | No secrets detected                         |
-| `1`       | One or more secrets found — **block merge** |
+| Result | Meaning |
+| --- | --- |
+| No output | No secrets detected |
+| Any matching line | One or more secrets found — **block merge** |
 
-The script finds cloud keys, GitHub tokens, private keys, connection strings, SaaS keys,
+The pattern list finds cloud keys, GitHub tokens, private keys, connection strings, SaaS keys,
 and JWTs. Also check config, `.env`, CI/CD workflows, Dockerfiles, and IaC by hand with
 [`SECRET_PATTERNS.md`](./SECRET_PATTERNS.md)
 — including entropy checks (random-looking strings) and secrets in comments, debug logs, or git history.
@@ -209,7 +211,7 @@ payment flow, auth system, or PII handler.
 - **Always** attach a confidence rating per finding, and group findings by category — not by file.
 - **Explain the risk in plain English** — what can an attacker really do?
 - **Do not mark code as secure or a task as complete** while any CRITICAL or HIGH finding is
-  not fixed, or while `scan-secrets.sh` exits `1`.
+  not fixed, or while the secrets scan still finds a match.
 - If nothing is found, say it plainly — "No vulnerabilities found" — and list what was scanned.
 
 ---

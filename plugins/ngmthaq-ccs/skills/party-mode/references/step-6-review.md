@@ -77,6 +77,6 @@ Use at least these on every review:
 
 - [clean-code](../guides/CLEAN_CODE/ENTRY_POINT.md) — clean code rules
 - [testing-workflow](../agents/party-mode-tester.md#testing-workflow) — testing workflow principles
-- [security-scanner](../guides/SECURITY_SCANNER/ENTRY_POINT.md) — run it on the diff before any `accepted` decision. Its secrets scan (`scan-secrets.sh --diff`) must exit with `0`
+- [security-scanner](../guides/SECURITY_SCANNER/ENTRY_POINT.md) — run it on the diff before any `accepted` decision. Its secrets scan (the `grep -E -f secret-patterns.txt` check on the diff) must find nothing
 
 Also check every other skill or guide given in the delegations.
