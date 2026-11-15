@@ -1,0 +1,27 @@
+{
+  "name": "ngmthaq-plugins",
+  "owner": {
+    "name": "ngmthaq",
+    "url": "https://github.com/ngmthaq"
+  },
+  "metadata": {
+    "description": "Skills by ngmthaq for software delivery (ccs), manual QA (mqcs) and job interviews."
+  },
+  "plugins": [
+    {
+      "name": "ngmthaq-ccs",
+      "source": "./plugins/ngmthaq-ccs",
+      "description": "Software delivery skills: onboarding, agile planning, party-mode, pull requests, web testing."
+    },
+    {
+      "name": "ngmthaq-mqcs",
+      "source": "./plugins/ngmthaq-mqcs",
+      "description": "Manual QA skills: test case convention, create and execute test cases."
+    },
+    {
+      "name": "ngmthaq-interview",
+      "source": "./plugins/ngmthaq-interview",
+      "description": "Interview skills: answer coach for candidates, question builder for interviewers."
+    }
+  ]
+}

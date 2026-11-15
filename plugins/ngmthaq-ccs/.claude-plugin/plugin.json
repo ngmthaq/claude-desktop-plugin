@@ -1,0 +1,11 @@
+{
+  "name": "ngmthaq-ccs",
+  "displayName": "CCS Dev Workflow",
+  "version": "1.0.0",
+  "description": "Software delivery skills for Claude: project onboarding, agile planning and estimation, multi-agent party-mode development, pull request create/review/resolve, and browser-based web testing.",
+  "author": { "name": "ngmthaq", "url": "https://github.com/ngmthaq" },
+  "homepage": "https://github.com/ngmthaq/claude-desktop-plugin",
+  "repository": "https://github.com/ngmthaq/claude-desktop-plugin",
+  "license": "MIT",
+  "keywords": ["onboarding","agile","planning","pull-request","code-review","web-testing"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "ngmthaq-mqcs",
+  "displayName": "MQCS Manual QA",
+  "version": "1.0.0",
+  "description": "Manual QA skills for Claude: learn a project's test case convention, create test cases from requirements, and execute test suites against a live system with Pass/Fail/Blocked evidence.",
+  "author": { "name": "ngmthaq", "url": "https://github.com/ngmthaq" },
+  "homepage": "https://github.com/ngmthaq/claude-desktop-plugin",
+  "repository": "https://github.com/ngmthaq/claude-desktop-plugin",
+  "license": "MIT",
+  "keywords": ["qa","testing","test-cases","manual-testing"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "ngmthaq-interview",
+  "displayName": "Interview Skills",
+  "version": "1.0.0",
+  "description": "Interview skills for Claude: coach a candidate to answer interview questions from their real CV, and build a 90-minute interview session for an interviewer from a candidate's CV.",
+  "author": { "name": "ngmthaq", "url": "https://github.com/ngmthaq" },
+  "homepage": "https://github.com/ngmthaq/claude-desktop-plugin",
+  "repository": "https://github.com/ngmthaq/claude-desktop-plugin",
+  "license": "MIT",
+  "keywords": ["interview","career","hiring","cv"]
+}
