@@ -1,18 +1,56 @@
 # MQCS Manual QA
 
-Manual QA skills for Claude. They help a tester go from a requirement to written test cases, and from test cases to an executed run with evidence, while following the team's own test case format.
+Manual QA skills for Claude, working like a senior manual tester. Say what to test, and Claude handles the rest:
+
+1. Analyze the requirement.
+2. Write test cases in your team's own format.
+3. Put them where you manage test cases.
+4. Run them against a live system.
+5. Report the results.
+
+```
+/ngmthaq-mqcs:pipeline test the refund flow based on Jira ticket PAY-482 on staging
+```
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
-| `ngmthaq-mqcs:onboarding` | Learns your test case template once (from a paste, a file, a Google Sheet, a web test tool or a spreadsheet) plus where test cases are managed, and stores it as `TEST_CASE_CONVENTION.md`. Run this first. |
-| `ngmthaq-mqcs:create-test-cases` | Three approval-gated phases: analyze a requirement, draft test cases against your convention, then deliver them to tickets, a web test tool, a desktop app, Excel or Google Sheets. |
-| `ngmthaq-mqcs:execute-test-cases` | Reads a suite from Markdown, Excel/CSV, Google Sheets, Jira/Linear/GitHub or a web tool, runs API cases via Postman or HTTP, web cases in the browser and desktop cases via computer control, then records Pass / Fail / Blocked with evidence back into the same source. |
+| `ngmthaq-mqcs:pipeline` | **Start here.** Reads your request and runs the stages it needs, in order. It stops for your approval on the analysis and the test cases, and on anything that writes to your tools or runs on a live system. |
+| `ngmthaq-mqcs:onboarding` | One-time setup. Learns your test case template and stores it as `TEST_CASE_CONVENTION.md`, together with where cases live, what Claude may drive, and your test environments. The pipeline runs it automatically if it is missing. |
+| `ngmthaq-mqcs:analyze` | Fetches Jira, Linear or GitHub tickets and Figma designs, merges them with any pasted text, and writes an approved analysis. The analysis covers scope, requirements, risks and open questions. |
+| `ngmthaq-mqcs:design` | Writes test cases from the analysis in your convention's exact columns, covering happy path, edge, negative, non-functional and UI-state cases. |
+| `ngmthaq-mqcs:deliver` | Puts the cases into Jira, Linear or GitHub, a web tool (TestRail, Qase, Zephyr…), a desktop app, Excel or Google Sheets. It does a dry-run or a one-row pilot first. |
+| `ngmthaq-mqcs:execute` | Loads a suite from any of those places and runs it after you approve the plan and the environment. API cases run through Postman or HTTP, web cases in the browser, and desktop cases through computer control. Each result is Pass, Fail or Blocked, with evidence. |
+| `ngmthaq-mqcs:report` | Produces the results report and, with your approval, writes the results back where the cases live. It can also file failed cases as bugs or retry the blocked ones. |
+
+Each run keeps its artifacts together in `mqcs-runs/<date>-<feature>/`:
+- `analysis.md`
+- `test-cases.md`
+- `plan.md`
+- `results.json`
+- `results.md`
+- `evidence/`
+
+Because of this, you can pick a run up later, for example "execute the SSO run" or "retry the blocked ones".
+
+## Safety
+
+Claude always asks before it:
+- creates or changes anything outside the run folder, including tickets, tool records, sheet rows and results written back;
+- runs a test on a live environment;
+- runs a state-changing test on an environment your convention protects;
+- controls your computer.
+
+These checks still apply when you ask it to run automatically. You always sign in yourself; Claude never enters credentials or stores tokens.
 
 ## What it runs and sends
 
-This plugin contains only instructions (Markdown). It bundles no MCP servers, hooks or scripts and sends no data anywhere by itself. When you ask, Claude uses tools you have already connected (browser, computer use, Postman, Google Sheets, ticket systems) and asks for approval at each phase before writing results.
+This plugin contains only instructions (Markdown). It bundles no MCP servers, hooks or scripts, and sends no data anywhere by itself. When you ask, Claude uses tools you have already connected: ticket systems, the browser, computer use, Postman and Google Drive. Test requests go only to the environments you approve.
+
+## Upgrading from 1.x
+
+`create-test-cases` is now `analyze` + `design` + `deliver`. `execute-test-cases` is now `execute` + `report`. Your `TEST_CASE_CONVENTION.md` keeps working unchanged. Markdown suites from 1.x (`d-m-y-h-i-s-*.md`) can still be run with `execute`.
 
 ## Install
 

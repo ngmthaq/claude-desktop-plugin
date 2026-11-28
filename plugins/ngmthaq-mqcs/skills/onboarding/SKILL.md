@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: "Learn a project's test case format and QA setup once and store it as TEST_CASE_CONVENTION.md — capturing the template from a paste, a file, a Google Sheet, a web test tool, or a spreadsheet on the user's computer, plus where test cases are managed, how to find the existing suite, and which automation surfaces Claude may drive."
+description: "One-time QA setup for the mqcs skills: learn the project's test case format and QA setup and store it as TEST_CASE_CONVENTION.md — template from a paste, a file, a Google Sheet, a web test tool or a spreadsheet on the user's computer, plus where test cases are managed, how to find the existing suite, which automation surfaces Claude may drive, and the test environments. Use when setting up mqcs on a project, when TEST_CASE_CONVENTION.md is missing or outdated, or when the team changes its template or tools. Other mqcs skills call this first if the convention is missing."
 ---
 
 # Onboarding Skill
@@ -32,8 +32,8 @@ understanding of how real users interact with systems.
 
 ## What This Skill Produces
 
-One file — `TEST_CASE_CONVENTION.md` — that answers four questions for every later run of
-`ngmthaq-mqcs:create-test-cases` and `ngmthaq-mqcs:execute-test-cases`:
+One file — `TEST_CASE_CONVENTION.md` — that answers four questions for every later run of the
+mqcs skills (`ngmthaq-mqcs:pipeline` and its stages `design`, `deliver`, `execute`, `report`):
 
 1. **What does a test case look like here?** (columns, IDs, phrasing)
 2. **Where do test cases live?** (ticket system, web tool, Excel, Google Sheets, nothing yet)
@@ -41,8 +41,11 @@ One file — `TEST_CASE_CONVENTION.md` — that answers four questions for every
 4. **What may Claude drive to write them there and run them?** (MCPs, browser, desktop, files)
 
 Answering 2–4 here is what stops the other skills from re-interrogating the tester on every
-requirement — and what lets `ngmthaq-mqcs:execute-test-cases` read an existing suite instead of only a
+requirement — and what lets `ngmthaq-mqcs:execute` read an existing suite instead of only a
 freshly generated Markdown file.
+
+If the user came here from `ngmthaq-mqcs:pipeline` (the convention was missing), finish onboarding,
+then return to their original request — don't make them repeat it.
 
 ```text
 Capture template  ->  Analyze  ->  Capture setup  ->  Draft convention  ->  Review and save
@@ -86,8 +89,8 @@ the user to sign in themselves if it is not public; never enter credentials.
 
 **Web test-management tool** — open one existing test case and read its fields. The tool's own field
 names are the column schema; note which are required and which are dropdowns, the URL of the
-create form (the create skill reuses it), and the URL of the suite or section the cases sit in
-(the execute skill reads from it).
+create form (`deliver` reuses it), and the URL of the suite or section the cases sit in
+(`execute` reads from it).
 
 **Spreadsheet on their computer** — prefer reading the file directly over screenshotting the app.
 Use computer control only if the file cannot be reached any other way: request access with a short
@@ -171,7 +174,7 @@ the session can actually reach first, so options can be marked ready or not.
 ### 3b — How the existing cases are found (suite locator)
 
 Writing new cases only needs a destination; **running** existing ones needs a way to list them. Ask
-for it now, in the same breath as 3a, so `ngmthaq-mqcs:execute-test-cases` never has to guess:
+for it now, in the same breath as 3a, so `ngmthaq-mqcs:execute` never has to guess:
 
 > **And how do I find the test cases that already exist there?**
 >
@@ -194,7 +197,7 @@ Record only what the user confirms — availability is not permission:
   signed into.
 - **Desktop control** — whether Claude may drive apps on their computer at all, and which.
 - **Folders** — which connected folder deliverables should be written to.
-- **Postman MCP** — connected or not (the execute skill uses it for API tests).
+- **Postman MCP** — connected or not (`execute` uses it for API tests).
 - **Result write-back** — whether Claude may write execution results back into the suite (comment on
   tickets, fill Status columns), or should only produce a result file.
 
@@ -265,7 +268,7 @@ Write the convention in exactly this shape. Keep the headings stable — the oth
 - **Browser**: <in-app | chrome | none> — allowed to act in signed-in tools: yes/no
 - **Desktop control**: <allowed apps, or "not allowed">
 - **Postman MCP**: <connected | not connected>
-- **Output folder**: <connected folder path for deliverables, or "chat only">
+- **Output folder**: <folder on the user's computer for run folders (`mqcs-runs/`), or "chat only">
 
 ## Execution Environment
 
@@ -301,8 +304,11 @@ Then tell the user:
 > 1. Download the file from this chat.
 > 2. Upload it into this Claude Project's **Project Knowledge**.
 >
-> Once it's there, **ngmthaq-mqcs:create-test-cases** and **ngmthaq-mqcs:execute-test-cases** read it automatically
-> and follow this exact format.
+> Once it's there, every mqcs skill — start with **/ngmthaq-mqcs:pipeline** — reads it
+> automatically and follows this exact format.
+
+In **Claude Code** (no Project Knowledge) write it to `.claude/TEST_CASE_CONVENTION.md` in the
+project instead; the other skills look there.
 
 Two additions:
 
@@ -329,4 +335,4 @@ Two additions:
 - **Explicit failure handling.** If a source is unusable — empty paste, unreadable file, tool behind
   a login — report what was found and fall back to a route that works.
 - **Machine-readable output.** Keep the convention factual and the headings stable, because
-  `ngmthaq-mqcs:create-test-cases` and `ngmthaq-mqcs:execute-test-cases` parse it.
+  `design`, `deliver`, `execute` and `report` parse it.

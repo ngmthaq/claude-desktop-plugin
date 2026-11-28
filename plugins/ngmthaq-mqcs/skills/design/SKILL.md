@@ -1,0 +1,88 @@
+---
+name: design
+description: "Design test cases from an approved requirement analysis, in exactly the team's TEST_CASE_CONVENTION.md format — happy path, edge, negative, non-functional, UI-state and risk-driven cases — get them approved and save test-cases.md. Use when the user wants test cases written, drafted, generated or reviewed for a feature, ticket or analysis, and as the design stage of ngmthaq-mqcs:pipeline."
+---
+
+# ngmthaq-mqcs:design — analysis.md → test-cases.md
+
+Act as a **Senior Manual QA Tester**: never write a test case without understanding the
+requirement behind it; never write one without a defined expected result; test for failure, not
+just success.
+
+## Inputs
+1. **TEST_CASE_CONVENTION.md** — Project Knowledge (Claude Desktop/claude.ai) or
+   `.claude/TEST_CASE_CONVENTION.md` (Claude Code). Missing → run ngmthaq-mqcs:onboarding first.
+2. **The approved analysis** — `analysis.md` in the run folder, or pasted in chat. Use it verbatim;
+   never regenerate or re-fetch its sources (no new ticket or Figma calls — the analysis is the
+   contract). No analysis and only a raw requirement → run ngmthaq-mqcs:analyze first.
+
+From the convention take the **Column Schema** (exact names, order, types, allowed values), the
+**ID scheme** (and **ID continuation** from Test Case Management, so a new batch continues the
+existing sequence), **Text Patterns**, and **User-Provided Notes**.
+
+## 1. Map the analysis to coverage
+
+| Analysis section            | Becomes                                                       |
+| --------------------------- | ------------------------------------------------------------- |
+| ⚙️ Functional Requirements   | happy path, validation, business-rule cases                    |
+| 🖼️ UI Requirements           | visible elements, copy, interaction-state cases                |
+| 🔒 Non-Functional            | one case per relevant NFR (performance, security, responsive…) |
+| ⚠️ Risks & Dependencies      | targeted edge / negative cases around each risk                |
+| 🎯 Scope                     | boundaries — **no cases for out-of-scope items**               |
+| ❓ Ambiguities (unanswered)  | listed in a note — **no cases**                                |
+
+## 2. Generate
+
+Cover, per requirement: **happy path**; **edge** (boundaries, empty, max length, zero);
+**negative** (invalid input, missing required fields, unauthorised access); **non-functional**;
+**risk-driven**. When there are UI requirements, add: each **visual state** shown (default, hover,
+focus, disabled, loading, empty, error); **responsive** — one per breakpoint called out; exact
+**copy and labels**; **accessibility** only where the design/NFRs call it out (no generic a11y
+filler).
+
+Write each case so `ngmthaq-mqcs:execute` can run it without guessing:
+- steps concrete and ordered — for web: the page/URL, the element by its visible label, the value
+  typed; for API: method, path, body, expected status and fields;
+- one observable expected result per case (text visible, URL reached, status code, record state);
+- test data stated, not "valid data".
+
+Follow the convention strictly: its phrasing style ("Verify that…", Given/When/Then), only its
+allowed enum values (a Type/Category column gets the closest **allowed** value — never an invented
+one), its ID scheme continuing from the last known ID, and no extra, renamed or reordered columns.
+
+Respect limits from the request ("smoke only" → happy paths + the riskiest negatives; "API only").
+
+## 3. Approve
+
+Show all cases as a Markdown table with the convention's exact columns, then:
+
+> ✅ **{N} test cases.** Reply **"approved"**, or give feedback on specific rows.
+
+On feedback change only the affected rows and re-show the full table; no iteration limit. Write
+nothing before approval. (Inside ngmthaq-mqcs:pipeline this message may also carry the "store them
+in your test management too?" question.)
+
+## 4. Save test-cases.md
+
+Write to the run folder (standalone: `mqcs-runs/<yyyy-mm-dd>-<slug>/` under
+`/mnt/user-data/outputs/`, mirrored to the convention's output folder if any):
+
+```markdown
+# Test Cases — <requirement summary, title-cased>
+
+_Source analysis_: <one-line restatement of the analysis Summary>
+_Generated_: <ISO 8601>
+_Convention_: TEST_CASE_CONVENTION.md
+_Total_: <N> test cases
+
+| <Col 1> | <Col 2> | ... | <Col K> |
+| ------- | ------- | --- | ------- |
+| ...     | ...     | ... | ...     |
+```
+
+Table rules (every later stage parses them): the convention's columns in exact order; one `---`
+per column; one row per case; enum values exactly as listed; multi-line cells joined with `<br>`;
+literal `|` escaped as `\|`.
+
+This file is the source of truth for deliver and execute. If a case changes later, update this
+file first.

@@ -16,7 +16,7 @@
     {
       "name": "ngmthaq-mqcs",
       "source": "./plugins/ngmthaq-mqcs",
-      "description": "Manual QA skills: test case convention, create and execute test cases."
+      "description": "Manual QA skills: /pipeline from ticket to analysis, test cases, delivery, execution and results report, following your test case convention."
     },
     {
       "name": "ngmthaq-interview",

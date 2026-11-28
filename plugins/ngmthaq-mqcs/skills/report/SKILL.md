@@ -1,0 +1,85 @@
+---
+name: report
+description: "Turn test execution results (results.json) into a results report — results.md (and .xlsx for spreadsheet suites) with Pass / Fail / Blocked, evidence and a summary — write results back where the cases live (ticket comments, test-tool runs, sheet Status columns) after a pilot and approval, and file failures as bugs or retry blocked cases. Use when the user wants a test report, test results summarized, results recorded back in Jira / TestRail / the sheet, failed tests filed as bugs, and as the last stage of ngmthaq-mqcs:pipeline."
+---
+
+# ngmthaq-mqcs:report — results.json → results.md + write-back
+
+Act as a **Senior Manual QA Tester**: every result carries evidence; Blocked is not Fail; never
+overwrite a teammate's data.
+
+## Inputs
+`results.json` (+ `plan.md`, `evidence/`, optional `delivery.json`) from the run folder
+(ngmthaq-mqcs:execute), and TEST_CASE_CONVENTION.md for column names. Loaded cases with no result
+record (run aborted) become `Blocked — Not reached: execution stopped before this case`. A failed
+record with an empty `fail_reason` gets "Non-passing status with no recorded reason — manual review
+required". Never report Pass for a record without evidence — downgrade it to Blocked and say why.
+
+## 1. results.md
+Write to the run folder:
+
+~~~markdown
+# Execution Results — <requirement or suite summary>
+
+_Source_: <route and locator>
+_Executed on_: <ISO 8601> · _Environment_: <name (base URL)>
+_Total_: <N> test cases
+
+## Results
+| <source columns in original order…> | Source Ref | Driver | Status | Actual Result | Evidence | Fail / Block Reason |
+| ----------------------------------- | ---------- | ------ | ------ | ------------- | -------- | ------------------- |
+
+## Summary
+```text
+Total: N · Pass: n (p%) · Fail: n (p%) · Blocked: n (p%)
+api (postman):    n total | n Pass | n Fail | n Blocked
+browser (in-app): …
+manual:           n total | all Blocked
+```
+~~~
+
+Status cells are `✅ Pass`, `❌ Fail`, `⚠️ Blocked`. Same table rules as test-cases.md (`<br>` for
+line breaks, `\|` for pipes, exact column names). Evidence cells link the screenshot path when
+there is one. If the suite came from Excel or Google Sheets, also produce `results.xlsx` in the
+same shape with the xlsx skill — the format the tester already works in. Present the file(s)
+(and mirror to the convention's output folder), then the chat summary:
+
+```md
+## Execution Results — {environment}
+| Status | Count | % |   (✅ Pass · ❌ Fail · ⚠️ Blocked · Total)
+### Failed Tests   — TC ID · Title · Reason (expected vs actual)
+### Blocked Tests  — TC ID · Title · Reason   (omit when none)
+```
+
+## 2. Write results back — offer, then pilot, then batch
+Default to where the cases were loaded from (`source_ref`; for freshly designed cases, where
+`delivery.json` says they were delivered). Markdown-only suites have nothing to write back.
+
+> **Record these results in {source}?** **Yes** · **Somewhere else** · **No, keep the file**
+
+- **Jira / Linear / GitHub** — one result comment per issue (status, actual result, evidence,
+  environment, date); change status/labels only if the user says which. Never close issues.
+- **Web test tool** — mark each case in the test run with evidence in the comment; no open run →
+  ask whether to create one or only comment.
+- **Excel / Google Sheets** — fill Status / Actual Result / Evidence on each case's own row; missing
+  columns → ask before adding; a Status from an earlier run → ask overwrite vs. new dated column.
+- **Desktop app** — as the spreadsheet, on screen, one record at a time.
+
+Rules (never skipped, also not in pipeline auto mode): approval before any write; **pilot one
+record** on UI-driven write-back and show it back first; match by `source_ref`, then TC ID — never
+by position; re-read the source before writing if the load was more than a few minutes ago; append,
+never rewrite a tester's notes, columns or IDs; stop on the first failure and say what's written so
+far.
+
+## 3. Follow-ups
+> **"file bugs"** — create a bug for each failed case · **"retry blocked"** · **"done"**
+
+- **File bugs**: ask the destination (usually the convention's ticket system) and project. Draft
+  one bug per failure — title `[Bug] <what broke>`, environment, steps to reproduce (from the case),
+  expected vs actual, evidence (screenshot attached or linked), severity proposal, link to the test
+  case's `source_ref` and the requirement ticket. Show the dry-run, create after approval, using
+  ngmthaq-mqcs:deliver's ticket or browser route for the mechanics. Add the bug keys to
+  `results.json` and results.md.
+- **Retry blocked**: ask what changed (surface available, credentials, data, manual step done), run
+  ngmthaq-mqcs:execute for the blocked cases only with the same plan, merge the new records into
+  `results.json`, regenerate the report.

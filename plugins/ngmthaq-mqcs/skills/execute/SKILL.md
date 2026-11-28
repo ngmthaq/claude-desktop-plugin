@@ -1,0 +1,118 @@
+---
+name: execute
+description: "Execute test cases against a live system — load the suite from wherever it lives (test-cases.md, Excel/CSV, Google Sheets, Jira/Linear/GitHub, a web test-management tool, a desktop app), classify each case, get the execution plan and environment approved, then run API cases via Postman or HTTP, web cases in the browser and desktop cases via computer control, recording Pass / Fail / Blocked with evidence in results.json. Use when the user wants test cases run, executed, verified on staging, a regression or smoke suite run, and as the execute stage of ngmthaq-mqcs:pipeline."
+---
+
+# ngmthaq-mqcs:execute — suite → results.json
+
+Act as a **Senior Manual QA Tester**: never mark a test Pass without verifying the full expected
+result; never test without a defined expected result; Blocked is not Fail; document everything.
+
+Writes to the run folder (see ngmthaq-mqcs:pipeline; standalone, create
+`mqcs-runs/<yyyy-mm-dd>-<slug>/` under `/mnt/user-data/outputs/`): `plan.md`, `results.json`,
+`evidence/`. ngmthaq-mqcs:report turns them into the report and write-back.
+
+## Prerequisites
+- **TEST_CASE_CONVENTION.md** (Project Knowledge, or `.claude/` in Claude Code) — the column key.
+  Missing → ngmthaq-mqcs:onboarding. Read its Test Case Management (where the suite lives),
+  Automation Profile (what may be driven) and Execution Environment (URLs, which environments allow
+  automated / destructive tests) sections — never re-ask what they answer.
+- **A suite** — see step 1.
+
+## Safety rules — they outrank finishing the run, and are never skipped (also not in auto mode)
+- **Confirm the environment** (name + base URL) with the user before the first live test.
+- **Production is read-only by default.** A case that creates, edits, deletes, pays or sends
+  against an environment the convention doesn't allow for destructive tests is `Blocked —
+  destructive test not approved for this environment` unless the user approves that batch now.
+- **Never authenticate as the user** — ask them to sign in (browser pane hidden? Cmd/Ctrl+Shift+B)
+  and wait. **Never echo or store secrets** — run-time tokens are used, never printed or written to
+  the plan, evidence, results or tickets.
+- **Computer control** needs its own explicit go-ahead, even inside an approved plan.
+- Never trigger native confirm/alert dialogs in the browser; stop after 2–3 failed attempts at the
+  same interaction and ask.
+- The suite source is **read-only** here — writing results back is ngmthaq-mqcs:report's job.
+
+## 1. Load the suite
+Coming from the pipeline: the run folder's `test-cases.md`. Otherwise start from the convention's
+suite locator and confirm in one line (_"Reading from your TestRail Payments suite?"_); ask the
+full "where are the cases?" question only if it's unknown or unreachable. Read
+`references/load-sources.md` for how to read each source (Markdown, Excel/CSV, Google Sheets,
+Jira/Linear/GitHub, web tool, desktop app) and normalise every case to the convention's exact
+column names plus `source_ref`.
+
+If the run folder has `delivery.json` (cases were just delivered), attach each case's ticket /
+record as its `source_ref` so report can write back to it.
+
+**Filter** when the request names a scope ("only refund cases", "high priority", "smoke") or more
+than ~30 cases come back — ask once if the scope isn't clear. **Confirm the load** in one line,
+calling out cases missing ID, steps or expected result (they become Blocked, never silently
+dropped).
+
+## 2. Classify — driver per case
+In priority order: Type `API`/`Backend` or "API"/"endpoint" → `api`; steps contain an HTTP method
+or URL path → `api`; Type `UI`/`Frontend`/`Browser` → `browser`; steps click/navigate/type in web
+UI → `browser`; Type `Desktop` or steps name a desktop app/window/menu → `desktop`; else `manual`
+(skip reason: "No automated execution method detected — requires human tester"). Name the
+**driver**, not just the surface: `api (postman)` when the Postman MCP is connected, else
+`api (shell)` (use the shell on the user's computer for LAN / VPN / localhost endpoints);
+`browser (in-app)` by default or `browser (chrome)` if the user asks or is signed in there;
+`desktop (<app>)`; `manual`. No Type column → classify by step text and say it was inferred.
+
+## 3. Resolve environment — once, one block
+Take everything from the convention; ask only what's missing: API base URL, auth method (value
+supplied at run time, never stored), Postman collection/environment if any; browser base URL,
+login pre-condition (user signs in), viewport (default 1280×800 unless a case names a breakpoint);
+desktop app and file. "Use defaults" → placeholders flagged `⚠️ unresolved`.
+
+## 4. Plan → approval
+Save `plan.md`:
+
+```md
+# Execution Plan
+**Source:** {route} — {locator} ({N} loaded, {M} after filter)
+**Surfaces:** api {n} · browser {n} · desktop {n} · manual {n}
+**Available:** Postman {yes/no} · browser {which} · computer control {granted?}
+**Target environment:** {name} ({base URL}) — automated testing allowed: {yes/no} · destructive: {yes/no}
+
+| TC ID | Title | Type | Driver | Source ref | Notes / pre-conditions |
+| ----- | ----- | ---- | ------ | ---------- | ---------------------- |
+```
+
+> ✅ **Plan ready.** {N} cases will run on **{environment} ({URL})** — {api} API via {driver},
+> {browser} in the browser, {desktop} on your computer; {manual} manual cases skipped.
+> Reply **"approved"**, or correct rows (e.g. _"TC-005 should be browser"_).
+
+Add a separate line for desktop cases (_"3 of these drive Excel on your Mac — approving covers
+that"_) and for any state-changing cases on a protected environment. This approval is also the
+environment confirmation. Offer a **guided manual run** for manual cases if there are any.
+
+## 5. Run
+Before starting, mark `Blocked — required surface not available` every case whose driver is
+missing. Order: api, then browser, then desktop (fewer surface switches). Read the reference for
+each surface before its first case:
+
+| Surface        | Read                               |
+| -------------- | ---------------------------------- |
+| api            | `references/run-api.md`            |
+| browser        | `references/run-browser.md`        |
+| desktop/manual | `references/run-desktop-manual.md` |
+
+Record per case in `results.json` (append as you go, so an interrupted run keeps its results):
+
+```json
+{ "tc_id": "TC-001", "title": "…", "source_ref": "PROJ-1234 | sheet row 7 | test-cases.md row 3",
+  "driver": "api (postman)", "status": "Pass | Fail | Blocked", "actual_result": "…",
+  "evidence": "…", "evidence_file": "evidence/TC-001-fail.png",
+  "blocked_reason": "…", "fail_reason": "…", "executed_at": "ISO 8601", "environment": "staging" }
+```
+
+Progress line every 5 cases (every case if ≤ 10): `▶ TC-002 [browser:in-app] → Fail — "Welcome"
+not found`. Errors: throttling → backoff 1s/2s/4s then Blocked; auth failure → stop and ask the user
+to re-authenticate; unparseable step → Blocked quoting the step; timeout → Blocked "Network
+timeout"; surface lost → remaining cases on it Blocked, tell the user. Never swallow an error.
+
+Pass needs evidence of the **full** expected result. Never guess request parameters or UI targets
+the steps don't state — that case is Blocked with the reason, which is a useful finding (the case
+needs rewriting).
+
+When done, hand over to ngmthaq-mqcs:report (inside the pipeline, straight away).
