@@ -1,0 +1,155 @@
+{
+  "slug": "example-docker",
+  "title": "Docker là gì?",
+  "language": "vi",
+  "voice": "vi-VN-HoaiMyNeural",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "s01",
+      "type": "title",
+      "narration": "Docker là gì, và vì sao lập trình viên nào cũng dùng nó?",
+      "visual": {
+        "kicker": "60 GIÂY",
+        "heading": "Docker là gì?",
+        "subheading": "Hết cảnh 'máy tôi chạy được mà'"
+      }
+    },
+    {
+      "id": "s02",
+      "type": "bullets",
+      "narration": "Ba vấn đề kinh điển: môi trường khác nhau, cài đặt mất cả buổi, và xung đột phiên bản thư viện.",
+      "visual": {
+        "heading": "Vấn đề",
+        "items": [
+          "Môi trường dev và server khác nhau",
+          "Cài đặt mất cả buổi",
+          "Xung đột phiên bản thư viện"
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "type": "diagram",
+      "narration": "Bạn viết Dockerfile, build thành image, rồi chạy image đó thành container ở bất cứ đâu.",
+      "visual": {
+        "heading": "Quy trình",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Dockerfile",
+            "note": "công thức"
+          },
+          {
+            "id": "b",
+            "label": "Image",
+            "note": "bản đóng gói"
+          },
+          {
+            "id": "c",
+            "label": "Container",
+            "note": "đang chạy"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": "build"
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "run"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "type": "code",
+      "narration": "Một Dockerfile cho app Node chỉ cần vài dòng như thế này.",
+      "visual": {
+        "heading": "Dockerfile",
+        "filename": "Dockerfile",
+        "code": "FROM node:22-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nCMD [\"node\", \"server.js\"]",
+        "highlight": [
+          1,
+          6
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "type": "three",
+      "narration": "Image được xếp thành từng lớp, nên build lại rất nhanh vì các lớp cũ được tái sử dụng.",
+      "visual": {
+        "heading": "Image gồm nhiều lớp",
+        "shape": "stack",
+        "layers": [
+          "node:22-alpine",
+          "npm ci",
+          "source code",
+          "CMD"
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "type": "compare",
+      "narration": "So với máy ảo, container nhẹ hơn nhiều và khởi động chỉ trong vài giây.",
+      "visual": {
+        "heading": "Container vs VM",
+        "left": {
+          "title": "Container",
+          "points": [
+            "Dùng chung kernel",
+            "Khởi động vài giây",
+            "Vài chục MB"
+          ]
+        },
+        "right": {
+          "title": "Máy ảo",
+          "points": [
+            "Hệ điều hành riêng",
+            "Khởi động vài phút",
+            "Vài GB"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s07",
+      "type": "stat",
+      "narration": "Và tất cả chỉ cần một lệnh: docker run.",
+      "visual": {
+        "value": "1 lệnh",
+        "label": "docker run — chạy ở mọi nơi",
+        "source": "docs.docker.com"
+      }
+    },
+    {
+      "id": "s08",
+      "type": "quote",
+      "narration": "Nhớ nhé: image là bản đóng gói, container là bản đang chạy.",
+      "visual": {
+        "label": "Ghi nhớ",
+        "text": "*Image* là bản đóng gói, *container* là bản đang chạy."
+      }
+    },
+    {
+      "id": "s09",
+      "type": "outro",
+      "narration": "Theo dõi để xem phần tiếp theo: Docker Compose.",
+      "visual": {
+        "heading": "Phần tiếp: Docker Compose",
+        "cta": "Theo dõi ngay"
+      }
+    }
+  ],
+  "rate": "+8%",
+  "sources": [
+    "https://docs.docker.com/get-started/docker-overview/"
+  ],
+  "affiliate": null
+}

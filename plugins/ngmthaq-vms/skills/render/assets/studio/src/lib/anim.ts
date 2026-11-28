@@ -1,0 +1,106 @@
+import { createContext, useContext, useLayoutEffect, useRef } from "react";
+import type { CaptionChunk } from "../types";
+import gsap from "gsap";
+import {
+  Easing,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+
+/** 0 → 1 spring that starts at `delay` frames. */
+export const useEnter = (delay = 0, damping = 14) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return spring({ frame: frame - delay, fps, config: { damping } });
+};
+
+/** Fade-out over the last `frames` frames of the current Sequence. */
+export const useExit = (frames = 8) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  return interpolate(frame, [durationInFrames - frames, durationInFrames], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.in(Easing.quad),
+  });
+};
+
+/**
+ * Spread `count` items evenly across the first `portion` of the scene.
+ * Returns the frame at which item i should appear.
+ */
+export const useStagger = (count: number, portion = 0.7, start = 6) => {
+  const { durationInFrames } = useVideoConfig();
+  const span = Math.max(1, durationInFrames * portion - start);
+  return (i: number) => Math.round(start + (span / Math.max(1, count)) * i);
+};
+
+/**
+ * Drive a GSAP timeline from Remotion's frame clock (deterministic rendering).
+ * Never let GSAP run on its own ticker — always seek to frame / fps.
+ *
+ *   const ref = useRef<HTMLDivElement>(null);
+ *   useGsap((tl) => { tl.from(ref.current, { y: 80, opacity: 0, duration: 0.6 }); });
+ */
+export const useGsap = (build: (tl: gsap.core.Timeline) => void) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  useLayoutEffect(() => {
+    const tl = gsap.timeline({ paused: true });
+    build(tl);
+    tlRef.current = tl;
+    return () => {
+      tl.kill();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useLayoutEffect(() => {
+    tlRef.current?.seek(frame / fps, false);
+  }, [frame, fps]);
+};
+
+/**
+ * Font size that shrinks for long text so it doesn't wrap into too many lines.
+ * `fitChars` = how many characters fit comfortably at `base` size.
+ */
+export const fitSize = (text: string, base: number, fitChars: number, min = 0.55) =>
+  base * Math.max(min, Math.min(1, fitChars / Math.max(1, text.length)));
+
+// ---- Narration-synced timing --------------------------------------------------
+
+
+export const SceneCaptionsContext = createContext<CaptionChunk[]>([]);
+
+/** Caption chunks (times in ms, relative to scene start) of the current scene. */
+export const useSceneCaptions = () => useContext(SceneCaptionsContext);
+
+/**
+ * Frame (relative to scene start) at which `word` is spoken in this scene's narration,
+ * estimated from caption timings. Use it to make a visual land exactly when the voice
+ * says it:   const at = useCue("root");  … interpolate(frame, [at, at + 10], [0, 1])
+ * If the word isn't found, returns `fallback` × scene duration.
+ * `occurrence` picks the n-th match (0-based) when a word repeats.
+ */
+export const useCue = (word: string, fallback = 0, occurrence = 0) => {
+  const captions = useSceneCaptions();
+  const { fps, durationInFrames } = useVideoConfig();
+  const needle = word.toLocaleLowerCase();
+  let seen = 0;
+  for (const c of captions) {
+    const hay = c.text.toLocaleLowerCase();
+    let idx = hay.indexOf(needle);
+    while (idx >= 0) {
+      if (seen === occurrence) {
+        const frac = idx / Math.max(1, hay.length);
+        const ms = c.startMs + frac * (c.endMs - c.startMs);
+        return Math.round((ms / 1000) * fps);
+      }
+      seen++;
+      idx = hay.indexOf(needle, idx + 1);
+    }
+  }
+  return Math.round(fallback * durationInFrames);
+};

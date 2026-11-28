@@ -1,0 +1,64 @@
+---
+name: publish
+description: Prepare everything needed to post a finished vms video — titles, descriptions, hashtags, pinned comment, affiliate disclosure, sources, chapters, cover/thumbnail stills, and an upload checklist for TikTok and YouTube. Use when the user wants caption/tiêu đề/mô tả/hashtag/thumbnail for a video, asks how to post or upload it, wants affiliate text, or as the last step of ngmthaq-vms:pipeline.
+---
+
+# ngmthaq-vms:publish — video → publish kit
+
+Input: the studio's `public/videos/<slug>/script.json` (title, narration, sources, affiliate)
+and `timeline.json` (scene durations, for chapters). Output: `out/<slug>/publish.md` plus
+cover images. Write in the video's language (default Vietnamese).
+
+## 1. Covers
+`bash scripts/cover.sh <slug> [sceneId]` → `out/<slug>/<slug>-cover-9x16.png` (TikTok cover) and
+`<slug>-thumb-16x9.png` (YouTube thumbnail, 1280×720), with captions hidden. Default uses the title scene; pick another
+scene id if it reads better at thumbnail size. Look at both images; if the title text is too long
+to read on a small thumbnail, suggest a shorter `heading` for s01 and re-render the cover.
+
+## 2. publish.md
+Use this structure:
+
+```markdown
+# <slug>
+
+## TikTok
+**Caption** (≤ 150 chars that matter; hook first, 3–5 hashtags at the end)
+**Hashtags**: niche + broad mix, e.g. #docker #laptrinh #devops #hoccode #congnghe
+**Affiliate**: which product to attach to the video (giỏ hàng / product link) and the line to say in the pinned comment
+**Pinned comment**: a question that invites replies + affiliate pointer if any
+
+## YouTube Shorts
+**Title** (≤ 60 chars, no clickbait the video doesn't deliver)
+**Description**: 1–2 lines + hashtags (#shorts optional)
+
+## YouTube (16:9)
+**Title** options ×3 (≤ 70 chars; keyword early)
+**Description**: summary paragraph · chapters (from timeline: 00:00 <scene topic>…) · sources · affiliate disclosure + links · channel CTA
+**Tags**: 10–15
+
+## Upload checklist
+- [ ] …
+```
+
+Chapters: only for the 16:9 YouTube upload and only if it is **longer than 90 seconds** (not
+useful on shorts). Compute start times by summing `durationInFrames / fps` per scene; group
+scenes so there are ≥ 3 chapters, the first at 00:00, each ≥ 10s.
+
+## 3. Disclosures — include them, they protect the channel
+- **Affiliate**: say clearly that links are affiliate links ("Link tiếp thị liên kết — mình nhận hoa
+  hồng nếu bạn mua, giá không đổi"). Required by platform rules and consumer-protection law in many
+  markets; also builds trust.
+- **AI content**: the voice is synthetic. TikTok asks creators to label AI-generated content
+  (toggle "AI-generated content" when posting) — remind the user. YouTube's "altered or synthetic
+  content" disclosure targets realistic content (real people, real-looking events); a clearly
+  animated explainer usually doesn't need it, but advise ticking it if unsure. Platform rules
+  change — if the user asks for specifics, check the current help pages rather than relying on this.
+- **Kids**: explainers for a general audience are **not** "Made for Kids"; only mark it if the
+  video is genuinely aimed at children (fewer ad options, comments off).
+- Sources from script.json go in the YouTube description.
+
+## 4. Hand-off
+List the files (MP4s, cover, thumbnail, publish.md) — by path if the studio is on the user's
+computer, or sent with `SendUserFile` if it is in Claude's workspace — and the manual steps the user must do
+(upload, attach affiliate product, AI label). Don't upload or post anything yourself unless the
+user explicitly asks and confirms the exact text.

@@ -1,12 +1,13 @@
 # Claude plugins by ngmthaq
 
-Three Claude plugins that bundle my skills for Claude Desktop, claude.ai, Cowork and Claude Code.
+Four Claude plugins that bundle my skills for Claude Desktop, claude.ai, Cowork and Claude Code.
 
 | Plugin | Folder | Skills |
 |---|---|---|
 | CCS Dev Workflow | `plugins/ngmthaq-ccs` | ngmthaq-ccs:onboarding, ngmthaq-ccs:agile-planning, ngmthaq-ccs:party-mode, ngmthaq-ccs:pull-request, ngmthaq-ccs:web-test |
 | MQCS Manual QA | `plugins/ngmthaq-mqcs` | ngmthaq-mqcs:onboarding, ngmthaq-mqcs:create-test-cases, ngmthaq-mqcs:execute-test-cases |
 | Interview Skills | `plugins/ngmthaq-interview` | ngmthaq-interview:answer-coach, ngmthaq-interview:question-builder |
+| VMS Video Maker | `plugins/ngmthaq-vms` | ngmthaq-vms:pipeline, ngmthaq-vms:script, ngmthaq-vms:voice, ngmthaq-vms:render, ngmthaq-vms:publish |
 
 ## Install
 

@@ -1,0 +1,36 @@
+import type React from "react";
+import { customScenes } from "../custom";
+import type { SceneType } from "../types";
+import { BulletsScene } from "./BulletsScene";
+import { CodeScene } from "./CodeScene";
+import { CompareScene } from "./CompareScene";
+import { DiagramScene } from "./DiagramScene";
+import { OutroScene } from "./OutroScene";
+import { QuoteScene } from "./QuoteScene";
+import { StatScene } from "./StatScene";
+import { ThreeScene } from "./ThreeScene";
+import { TitleScene } from "./TitleScene";
+
+const builtIn: Record<Exclude<SceneType, "custom">, React.FC<{ visual: any }>> = {
+  title: TitleScene,
+  bullets: BulletsScene,
+  code: CodeScene,
+  diagram: DiagramScene,
+  compare: CompareScene,
+  stat: StatScene,
+  three: ThreeScene,
+  outro: OutroScene,
+  quote: QuoteScene,
+};
+
+export const resolveScene = (type: SceneType, visual: Record<string, unknown>): React.FC<{ visual: any }> => {
+  if (type === "custom") {
+    const name = String(visual.component ?? "");
+    const C = customScenes[name];
+    if (!C) throw new Error(`Custom scene "${name}" is not registered in src/custom/index.ts`);
+    return C;
+  }
+  const C = builtIn[type];
+  if (!C) throw new Error(`Unknown scene type "${type}"`);
+  return C;
+};
