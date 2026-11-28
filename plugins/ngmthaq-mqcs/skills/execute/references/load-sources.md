@@ -5,8 +5,8 @@ Part of ngmthaq-mqcs:execute (step 1). Whatever the source, the output is the sa
 ### Route 1 — Markdown file
 
 1. Use the run folder's `test-cases.md` when this run designed the cases.
-2. Otherwise scan `/mnt/user-data/outputs/mqcs-runs/`, `/mnt/user-data/uploads/` and any connected
-   folder for `test-cases.md` (or older `d-m-y-h-i-s-*.md` files from the previous create skill).
+2. Otherwise look in the output folder (default `mqcs-runs/`) and any path the user gives for
+   `test-cases.md` (or older `d-m-y-h-i-s-*.md` files from the previous create skill).
 3. If several candidates exist, list them and ask which to execute.
 
 Parse the table: locate the header row by matching pipe-separated names against the convention's
@@ -17,7 +17,8 @@ replace `<br>` with a real line break and un-escape `\|` back to `|`.
 
 ### Route 2 — Excel / CSV file
 
-Read the workbook with the **xlsx skill** — attached file, or staged from a connected folder. Ask
+Read the workbook at the path the user gives, with Python `openpyxl` / `pandas` (or the `xlsx`
+skill if installed). Ask
 which **sheet/tab** if there is more than one, and confirm the header row if it is not row 1
 (merged title rows above the header are common in QA templates).
 
@@ -34,8 +35,8 @@ exact later.
 
 ### Route 3 — Google Sheet
 
-Ask for the sheet URL and the exact tab name. Read it with the Google Drive connector when it can
-return the tab's values; otherwise open it in the browser and read the grid. Ask the user to sign
+Ask for the sheet URL and the exact tab name. Read it with a Google Drive / Sheets MCP when one is
+connected and can return the tab's values; otherwise open it in the browser and read the grid. Ask the user to sign
 in themselves if it is not already accessible; never enter credentials.
 
 Same column-matching, empty-row, and fill-down rules as Route 2.
@@ -76,7 +77,7 @@ Paginate until the query is exhausted; say how many were fetched.
 ### Route 5 — Web test-management tool
 
 Ask for the URL of the **suite, section, or test run** to read (not the site root), then drive the
-browser: the in-app browser by default, the user's Chrome if they ask or are signed in there. The
+browser: Claude in Chrome by default (the user's own sign-ins), a Playwright MCP if they ask. The
 user signs in themselves.
 
 Read the case list, then open cases to get their steps and expected results — list views usually
@@ -90,9 +91,9 @@ confirmation** before continuing — a misread "Preconditions" column poisons ev
 
 ### Route 6 — Desktop app
 
-Only when the cases exist nowhere else. If the app is Excel or Numbers and the file sits in a
-connected folder, use Route 2 instead and say why — reading the file is exact, screen-reading is
-not. Otherwise request computer control, screenshot the list, and read the cases from the screen,
+Only when the cases exist nowhere else. If the app is Excel or Numbers and the file is reachable
+from the shell, use Route 2 instead and say why — reading the file is exact, screen-reading is
+not. Otherwise, if a computer-use MCP is set up and the user allows it, use it to screenshot the list, and read the cases from the screen,
 scrolling as needed. Confirm the row count with the user before trusting it.
 
 `source_ref`: app name plus the row or record identifier visible on screen.

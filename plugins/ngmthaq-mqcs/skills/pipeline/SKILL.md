@@ -21,7 +21,7 @@ Work out from the request — don't ask unless it is genuinely ambiguous:
 
 | The user says…                                                    | Stages                                        |
 | ----------------------------------------------------------------- | --------------------------------------------- |
-| "test feature X based on ticket Y" / "QA this story"              | analyze → design → execute → report (deliver only if they want the cases stored — see step 3) |
+| "test feature X based on ticket Y" / "QA this story"              | analyze → design → [deliver] → execute → report (deliver only if they want the cases stored — see step 3) |
 | "write test cases for Y" / "create test cases"                    | analyze → design → deliver                    |
 | "put these test cases into Jira / TestRail / the sheet"           | deliver                                       |
 | "run the regression suite in <sheet / JQL / TestRail run>"        | execute → report                              |
@@ -34,16 +34,15 @@ only", "API only", "high priority only"). Carry them into every stage.
 
 ## 1. Convention check
 
-Every stage reads `TEST_CASE_CONVENTION.md` (Project Knowledge in Claude Desktop/claude.ai; a
-connected folder or `.claude/` in Claude Code). If it is missing, say so in one line and run
+Every stage reads `.claude/references/TEST_CASE_CONVENTION.md` in the working directory (the repo or QA folder
+Claude Code was started in). If it is missing, say so in one line and run
 **ngmthaq-mqcs:onboarding** first — it's a one-time setup — then continue with the original request.
 Take every answer the convention already holds (where cases live, what Claude may drive,
 environments) instead of asking again.
 
 ## 2. The run folder
 
-Each pipeline run gets one folder, so every artifact of a run sits together and later stages (or
-a later chat) can pick up where this one stopped:
+Each pipeline run gets one folder, so every artifact of a run sits together and later stages (or a later session) can pick up where this one stopped:
 
 ```
 mqcs-runs/<yyyy-mm-dd>-<slug>/        slug = 3–6 words of the feature, lowercase-hyphenated
@@ -56,13 +55,14 @@ mqcs-runs/<yyyy-mm-dd>-<slug>/        slug = 3–6 words of the feature, lowerca
   evidence/          ← screenshots, response dumps
 ```
 
-Write it under `/mnt/user-data/outputs/mqcs-runs/` and, if the convention's Automation Profile
-names an output folder on the user's computer (or one is connected), mirror it there and tell the
-user the path. Tell the stages the run folder path when you hand over.
+Put it under the convention's **Output folder** (Automation Profile), default `mqcs-runs/` in the
+working directory. Tell the user the path, and tell each stage the run folder path when you hand
+over. Don't commit run folders yourself — whether they belong in git is the team's choice.
 
 ## 3. Run the stages
 
-Follow each stage's own skill. The pipeline adds only these rules on top:
+Follow each stage's own skill, and track the stages in the todo list (TodoWrite) so the tester can
+see where the run is. The pipeline adds only these rules on top:
 
 - **No "shall I continue?" hand-offs.** The request already said how far to go. Move to the next
   stage as soon as the current one's own approval is given.
@@ -73,7 +73,8 @@ Follow each stage's own skill. The pipeline adds only these rules on top:
   guess is worse than a short pause.
 - **Deliver only when wanted.** For a "test feature X" request, ask once — in the same message as
   the test-case approval — whether to also store the cases in their test management
-  (convention route named). Don't deliver unasked; don't skip it if asked.
+  (convention route named). Don't deliver unasked; don't skip it if asked. Deliver runs right
+  after design and before execute, so report can write results onto the delivered cases.
 - **Safety gates — never skipped, even in auto mode:**
   - any write outside the run folder (tickets, tool records, sheet rows, write-back) — dry-run or
     pilot first, then explicit approval (deliver / report);
@@ -92,5 +93,5 @@ next step — usually "file the failures as bugs" or "retry blocked" (both in ng
 ## Picking up an earlier run
 
 "Continue the SSO run", "now execute those cases", "retry the blocked ones" → find the run folder
-(newest matching slug in outputs or the connected folder; ask if several match) and resume at the
+(newest matching slug in the output folder; ask if several match) and resume at the
 first stage whose artifact is missing or that the user asked for.

@@ -5,7 +5,7 @@ Part of ngmthaq-mqcs:execute. Results go into `results.json` in the run folder; 
 ## Step 2.3 — Desktop cases
 
 With access granted when the plan was approved: focus the app, screenshot to confirm the right window and document,
-then run the steps with the app-scoped tools. Use `computer_write_clipboard` + paste for long text.
+then run the steps with the app-scoped tools. Paste long text via the clipboard rather than typing it.
 Verify the expected result from a final screenshot and the visible text.
 
 Never open unrelated apps, files, or accounts. Stop on anything unexpected — a modal, a different

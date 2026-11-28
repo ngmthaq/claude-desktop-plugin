@@ -10,7 +10,7 @@ specified, ask, never guess; test for failure, not just success; think like a re
 developer; one precise finding beats ten vague ones.
 
 Output: an approved analysis, saved as `analysis.md` in the run folder (see ngmthaq-mqcs:pipeline;
-standalone, create `mqcs-runs/<yyyy-mm-dd>-<slug>/` under `/mnt/user-data/outputs/`).
+standalone, create `<output folder>/<yyyy-mm-dd>-<slug>/` — output folder from the convention, default `mqcs-runs/`).
 `ngmthaq-mqcs:design` turns it into test cases.
 
 ## 1. Fetch every source

@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: "One-time QA setup for the mqcs skills: learn the project's test case format and QA setup and store it as TEST_CASE_CONVENTION.md — template from a paste, a file, a Google Sheet, a web test tool or a spreadsheet on the user's computer, plus where test cases are managed, how to find the existing suite, which automation surfaces Claude may drive, and the test environments. Use when setting up mqcs on a project, when TEST_CASE_CONVENTION.md is missing or outdated, or when the team changes its template or tools. Other mqcs skills call this first if the convention is missing."
+description: "One-time QA setup for the mqcs skills: learn the project's test case format and QA setup and store it as TEST_CASE_CONVENTION.md — template from a paste, a file, a Google Sheet, a web test tool or a local spreadsheet, plus where test cases are managed, how to find the existing suite, which automation surfaces Claude may drive, and the test environments. Use when setting up mqcs on a project, when TEST_CASE_CONVENTION.md is missing or outdated, or when the team changes its template or tools. Other mqcs skills call this first if the convention is missing."
 ---
 
 # Onboarding Skill
@@ -70,21 +70,21 @@ Take a quiet inventory of what this session can reach, then offer the routes tha
 
 > **Where is your test case template?** I'll read the columns from it.
 >
-> 1. **An Excel / CSV file** — attach it here, or point me at it in a connected folder.
+> 1. **An Excel / CSV file** — give me its path.
 > 2. **A Google Sheet** — give me the link.
 > 3. **A test-management tool** — TestRail, Qase, Zephyr, Jira Xray, Azure DevOps. I'll read the
 >    fields off a real test case in it.
 > 4. **A spreadsheet open on your computer** — I'll read it there.
 > 5. **Just paste the header row** — fine too, and always works.
 
-**Attached / connected file** — read the workbook with the **xlsx skill**. Take the header row, up
+**Excel / CSV file** — read the workbook with Python `openpyxl` / `pandas` (or the `xlsx` skill if
+installed). Take the header row, up
 to three sample rows, and any dropdown (data validation) lists visible — those are the allowed
 values. Note the sheet/tab name and which row the header sits on; the other skills need both to
-read the suite later. If the file is in a folder connected from the user's computer, read it in
-place rather than copying it around.
+read the suite later. Read it in place; never modify the template.
 
-**Google Sheet** — open it in the browser (in-app browser by default; Claude in Chrome if the user
-asks for it or is signed in there) and read the header row and a few rows. Note the tab name. Ask
+**Google Sheet** — open it in the browser (Claude in Chrome by default — the user's own sign-ins; a
+Playwright MCP if they ask), or read it with a Google Sheets MCP if one is connected, and read the header row and a few rows. Note the tab name. Ask
 the user to sign in themselves if it is not public; never enter credentials.
 
 **Web test-management tool** — open one existing test case and read its fields. The tool's own field
@@ -92,9 +92,8 @@ names are the column schema; note which are required and which are dropdowns, th
 create form (`deliver` reuses it), and the URL of the suite or section the cases sit in
 (`execute` reads from it).
 
-**Spreadsheet on their computer** — prefer reading the file directly over screenshotting the app.
-Use computer control only if the file cannot be reached any other way: request access with a short
-reason, screenshot, and read the header row.
+**Spreadsheet only open in an app** — ask for the file path and read the file directly. Use a
+computer-use MCP only if the file cannot be reached any other way and the user allows it.
 
 **Paste** — ask for it like this:
 
@@ -193,10 +192,11 @@ becomes it.
 Record only what the user confirms — availability is not permission:
 
 - **Ticket MCPs** connected (Jira / Linear / GitHub) and whether Claude may create tickets.
-- **Browser** — in-app browser or their own Chrome, and whether Claude may act in tools they are
+- **Browser** — Claude in Chrome or a Playwright MCP, and whether Claude may act in tools they are
   signed into.
-- **Desktop control** — whether Claude may drive apps on their computer at all, and which.
-- **Folders** — which connected folder deliverables should be written to.
+- **Desktop control** — whether a computer-use MCP is set up, and whether Claude may drive apps at
+  all, and which.
+- **Output folder** — where run folders go (default `mqcs-runs/` in the working directory).
 - **Postman MCP** — connected or not (`execute` uses it for API tests).
 - **Result write-back** — whether Claude may write execution results back into the suite (comment on
   tickets, fill Status columns), or should only produce a result file.
@@ -265,10 +265,10 @@ Write the convention in exactly this shape. Keep the headings stable — the oth
 ## Automation Profile
 
 - **Ticket MCP**: <jira | linear | github | none> — creation allowed: yes/no
-- **Browser**: <in-app | chrome | none> — allowed to act in signed-in tools: yes/no
-- **Desktop control**: <allowed apps, or "not allowed">
+- **Browser**: <chrome | playwright | none> — allowed to act in signed-in tools: yes/no
+- **Desktop control**: <computer-use MCP + allowed apps, or "not available" / "not allowed">
 - **Postman MCP**: <connected | not connected>
-- **Output folder**: <folder on the user's computer for run folders (`mqcs-runs/`), or "chat only">
+- **Output folder**: <path for run folders, default `mqcs-runs/`>
 
 ## Execution Environment
 
@@ -287,37 +287,16 @@ Any section the user did not answer gets `not specified` — never a plausible-l
 
 ## Step 5 — Review and Save
 
-Present the convention and ask the user to confirm it looks correct. Once confirmed, write it out:
+Present the convention and ask the user to confirm it looks correct. Once confirmed, write it to
+`.claude/references/TEST_CASE_CONVENTION.md` in the working directory (create the folder if
+needed). Every mqcs skill reads it from there.
 
-```python
-convention_md = """<the full convention markdown, exactly as displayed>"""
-with open('/mnt/user-data/outputs/TEST_CASE_CONVENTION.md', 'w') as f:
-    f.write(convention_md)
-print("Saved: /mnt/user-data/outputs/TEST_CASE_CONVENTION.md")
-```
+Then tell the user, briefly: the file path; that it is ready to commit so the whole team's runs use
+the same format; and that **/ngmthaq-mqcs:pipeline** is the place to start.
 
-Then tell the user:
-
-> I've saved the convention as **TEST_CASE_CONVENTION.md**. To make it available to all future
-> chats in this project:
->
-> 1. Download the file from this chat.
-> 2. Upload it into this Claude Project's **Project Knowledge**.
->
-> Once it's there, every mqcs skill — start with **/ngmthaq-mqcs:pipeline** — reads it
-> automatically and follows this exact format.
-
-In **Claude Code** (no Project Knowledge) write it to `.claude/TEST_CASE_CONVENTION.md` in the
-project instead; the other skills look there.
-
-Two additions:
-
-- If a folder from the user's computer is connected, also write the file there and say the folder
-  and file name in plain language — Project Knowledge is still required for the other skills to read
-  it automatically, so ask them to upload it either way.
-- If a `TEST_CASE_CONVENTION.md` already exists in Project Knowledge, this is an **update**, not a
-  fresh start: read it first, show a short diff of what changed, keep everything the user did not
-  ask to change, and never drop their existing ID continuation, suite locator, or notes.
+If the file already exists, this is an **update**, not a fresh start: read it first, show a short
+diff of what changed, keep everything the user did not ask to change, and never drop their
+existing ID continuation, suite locator, or notes.
 
 ---
 

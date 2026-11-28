@@ -2,7 +2,7 @@
   "name": "ngmthaq-mqcs",
   "displayName": "MQCS Manual QA",
   "version": "2.0.0",
-  "description": "Manual QA skills for Claude: one /pipeline command takes a ticket or feature from requirement analysis to test cases, delivery into your test management, live execution (API, browser, desktop) and a results report with write-back \u2014 following your team's own test case convention.",
+  "description": "Manual QA skills for Claude Code: one /pipeline command takes a ticket or feature from requirement analysis to test cases, delivery into your test management, live execution (API, browser, desktop) and a results report with write-back \u2014 following your team's own test case convention.",
   "author": {
     "name": "ngmthaq",
     "url": "https://github.com/ngmthaq"

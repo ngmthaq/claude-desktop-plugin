@@ -8,21 +8,21 @@ For a test case system that only exists as an app on the user's machine: desktop
 native tracker client, a legacy internal tool.
 
 **C.0 — Prefer a file when one will do.** If the destination is desktop Excel or Numbers and the
-file lives in a connected folder, say so and offer the spreadsheet route (`route-spreadsheet.md`) instead: writing the `.xlsx` directly
+file is reachable from the working directory (or a path the user gives), say so and offer the spreadsheet route (`route-spreadsheet.md`) instead: writing the `.xlsx` directly
 is faster, exact, and does not fight the UI. Use computer control when the app is the system of
 record and there is no file or API path into it.
 
-**C.1 — Get access.** Computer control is off until the user turns it on. Call
-`computer_request_access` with a short `reason` and no `apps`; once it reports enabled, use
-`computer_resolve_access` and then `computer_request_access` with the specific `apps`. Prefer the
-app-scoped tools (`computer_app_*`) over full-screen control so only the target app is touched.
+**C.1 — Get access.** This route needs a computer-use MCP in Claude Code (screenshot / click /
+type tools). If none is set up, say so and offer the spreadsheet or browser route instead. If one
+is, ask the user for a go-ahead naming the app you will control, follow that tool's own access
+flow, and scope control to that one app when the tool allows it.
 
 **C.2 — Learn the screen before typing.** Screenshot the app, locate the input surface (the table
 region, the "New test case" form), and confirm with the user that you are in the right file /
 project / sheet before writing anything.
 
 **C.3 — Use the clipboard for bulk text.** For multi-line steps and expected results, write the
-text with `computer_write_clipboard` and paste it, rather than typing long strings key by key —
+text to the clipboard (the tool's clipboard action, or `pbcopy` / `xclip` from the shell) and paste it, rather than typing long strings key by key —
 typing is slow, and autocorrect or cell auto-complete corrupts it.
 
 **C.4 — Pilot one row, then batch.** Same gate as the browser route: enter test case #1, screenshot it back,

@@ -1,6 +1,6 @@
 # MQCS Manual QA
 
-Manual QA skills for Claude, working like a senior manual tester. Say what to test, and Claude handles the rest:
+Manual QA skills for **Claude Code**, working like a senior manual tester. Run Claude Code in your repo or QA folder. Say what to test, and Claude handles the rest:
 
 1. Analyze the requirement.
 2. Write test cases in your team's own format.
@@ -46,20 +46,17 @@ These checks still apply when you ask it to run automatically. You always sign i
 
 ## What it runs and sends
 
-This plugin contains only instructions (Markdown). It bundles no MCP servers, hooks or scripts, and sends no data anywhere by itself. When you ask, Claude uses tools you have already connected: ticket systems, the browser, computer use, Postman and Google Drive. Test requests go only to the environments you approve.
+This plugin contains only instructions (Markdown). It bundles no MCP servers, hooks or scripts, and sends no data anywhere by itself. When you ask, Claude uses tools you have already connected in Claude Code: ticket-system MCPs, Claude in Chrome or a Playwright MCP, a computer-use MCP, Postman and Google Drive. API tests run with `curl` from your machine, so localhost and VPN endpoints work. Test requests go only to the environments you approve.
 
 ## Upgrading from 1.x
 
-`create-test-cases` is now `analyze` + `design` + `deliver`. `execute-test-cases` is now `execute` + `report`. Your `TEST_CASE_CONVENTION.md` keeps working unchanged. Markdown suites from 1.x (`d-m-y-h-i-s-*.md`) can still be run with `execute`.
+`create-test-cases` is now `analyze` + `design` + `deliver`. `execute-test-cases` is now `execute` + `report`. Your `TEST_CASE_CONVENTION.md` keeps working unchanged — it now lives in `.claude/references/` (move it there if you kept it in Project Knowledge). Markdown suites from 1.x (`d-m-y-h-i-s-*.md`) can still be run with `execute`.
 
 ## Install
 
-**Claude Desktop / claude.ai:** Customize → Plugins → browse the directory → search for this plugin → Install.
-
-**Claude Code:**
-
 ```
-/plugin install ngmthaq-mqcs --marketplace ngmthaq/claude-desktop-plugin
+/plugin marketplace add ngmthaq/claude-desktop-plugin
+/plugin install ngmthaq-mqcs@ngmthaq-plugins
 ```
 
 ## License

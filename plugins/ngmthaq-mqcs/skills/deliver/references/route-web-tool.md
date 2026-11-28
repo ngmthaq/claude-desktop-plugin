@@ -7,11 +7,12 @@ Part of ngmthaq-mqcs:deliver. The cases are already parsed from `test-cases.md` 
 For any web-based tool with no MCP: TestRail, Qase, Zephyr Scale, Azure DevOps, Redmine, Notion,
 a self-hosted tracker, or Google Sheets in the browser.
 
-**Browser choice.** Use the in-app browser (`mcp__remote-devices__Claude_Browser__*`) by default;
-use Claude in Chrome (`mcp__claude-in-chrome__*`) when the user asks for their own Chrome by name,
-or when they are already signed in there and the in-app browser is not. If the tools are deferred,
-load them in **one** ToolSearch call. If the chosen browser is unreachable, say so and ask before
-switching to the other one.
+**Browser choice.** Prefer **Claude in Chrome** (`mcp__claude-in-chrome__*`, turned on with
+`/chrome`): it drives the user's real Chrome, so they are usually already signed in to the tool.
+Use a **Playwright MCP** (`mcp__playwright__*`) when the user asks for it or Chrome isn't
+available — it starts signed out, so the user signs in once in the window it opens. If the tools are
+deferred, load them in **one** ToolSearch call. If the chosen browser is unreachable, say so and ask
+before switching to the other one.
 
 **B.1 — Collect the target.** Ask for:
 
@@ -22,9 +23,7 @@ switching to the other one.
   field names and required fields. This beats guessing the form.
 
 **B.2 — Sign in is the user's job.** Open the page and read it. If it shows a login screen, never
-enter credentials, and never reuse credentials found anywhere. Check whether the browser pane is
-actually visible to the user (`tabs_context`); if it is hidden, ask them to bring it back
-(Cmd+Shift+B on Mac, Ctrl+Shift+B on Windows) before asking them to sign in. Then wait.
+enter credentials, and never reuse credentials found anywhere. Tell them which window/tab to sign in to, then wait for them to say they're done.
 
 **B.3 — Map fields.** Read the create form and map each convention column onto a real field on
 the page, using the mapping table in `route-tickets.md` (A.2) as the starting point. Show the mapping to the user and

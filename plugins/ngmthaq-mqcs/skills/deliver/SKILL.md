@@ -10,17 +10,17 @@ overwrite; never authenticate as the user; never write before approval.
 
 ## 1. Inputs and parsing
 
-1. **`test-cases.md`** — from the run folder (ngmthaq-mqcs:design). Not in this session → look in
-   `/mnt/user-data/outputs/mqcs-runs/`, `/mnt/user-data/uploads/`, and any connected folder; older
-   files may be named `d-m-y-h-i-s-<summary>.md`. Several candidates → ask which. None → run
+1. **`test-cases.md`** — from the run folder (ngmthaq-mqcs:design). Not from this session → look
+   in the output folder (default `mqcs-runs/`) or the path the user gives; older files may be named
+   `d-m-y-h-i-s-<summary>.md`. Several candidates → ask which. None → run
    ngmthaq-mqcs:design first.
-2. **TEST_CASE_CONVENTION.md** (Project Knowledge, or `.claude/` in Claude Code) for column
+2. **`.claude/references/TEST_CASE_CONVENTION.md`** for column
    meanings. Missing → ngmthaq-mqcs:onboarding.
 
 Parse the table once and reuse the rows for any route: find the header row whose names match the
 convention's Column Schema; skip the `---` row and blank rows; split on `|`, trim, key each cell by
-the exact column name; turn `<br>` into line breaks and `\|` back into `|`. The Markdown file is
-**read-only** — if the user changes a case mid-delivery, update the file first, then continue.
+the exact column name; turn `<br>` into line breaks and `\|` back into `|`. Delivery never edits `test-cases.md`. If the user changes a case mid-delivery, update `test-cases.md`
+first (it stays the source of truth), then continue.
 
 ## 2. Pick the route
 
@@ -29,8 +29,8 @@ confirm in one line — _"These go to your TestRail Payments suite, as usual?"_ 
 straight there. `## Automation Profile` says what Claude may drive; anything marked not allowed is
 unavailable, whatever the session can technically reach.
 
-Otherwise ask **once**, after a quiet check of what is connected (ticket MCPs, browser, linked
-computer, connected folder), marking ready options — use the question tool when available:
+Otherwise ask **once**, after a quiet check of what is connected (ticket MCPs, Claude in Chrome or
+a Playwright MCP, a computer-use MCP), marking ready options — use AskUserQuestion:
 
 > **Where do you manage your test cases?** I'll put all {N} there.
 > 1. **Jira / Linear / GitHub** {connected: …}
@@ -42,7 +42,7 @@ computer, connected folder), marking ready options — use the question tool whe
 
 Never guess the route from what happens to be connected. Remember the answer for the session, and
 offer once to record it in the convention (route, target, create-form URL, field mapping, ID
-continuation — never credentials) for the user to re-upload.
+continuation — never credentials): show the diff, then edit the file after a yes.
 
 Then read and follow the route's reference file:
 

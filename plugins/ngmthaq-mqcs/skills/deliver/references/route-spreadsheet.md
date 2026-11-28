@@ -8,26 +8,26 @@ For testers with no ticket system, or who keep the canonical suite in a spreadsh
 
 ### D.1 — Excel (.xlsx)
 
-1. The rows are already parsed, so now read the **xlsx skill's SKILL.md** and build the workbook
-   from it.
+1. The rows are already parsed. Build the workbook with Python `openpyxl` (`pip install openpyxl`
+   if missing), or with the `xlsx` skill if it is installed.
 2. **Columns**: exactly the convention's Column Schema — same names, same order, no extras. Header
    row bold and frozen; wrap text on the steps / expected-result columns; sensible column widths;
    an autofilter on the header row.
-3. **Appending to an existing workbook**: ask the user to attach it, or stage it from a connected
-   folder. Find the header row, match the convention's columns to the real columns by name, and
+3. **Appending to an existing workbook**: ask for its path. Work on it in place — but first copy it
+   to `<run folder>/backup-<name>.xlsx`, so a bad append can be undone. Find the header row, match the convention's columns to the real columns by name, and
    append below the last used row. **Never** reorder columns, rewrite the header, restyle existing
    rows, or renumber existing test case IDs — continue their sequence (last case `TC-042` → the
    new batch starts at `TC-043`).
-4. **Write the file** to the run folder as `test-cases.xlsx`. If a folder from the user's computer is connected, also write it there
-   — beside the source workbook when appending, so the tester's own copy is the one updated — and
-   tell them the folder and file name in plain language.
+4. **Write the file**: a new workbook goes to the run folder as `test-cases.xlsx`; an append updates
+   the tester's own workbook at its path. Tell them the path.
 5. Show a short preview of the first two rows as they will appear, and confirm before writing into
    an existing workbook. A fresh workbook needs no gate.
 
 ### D.2 — Google Sheets
 
 1. Ask whether it is a **new sheet** or an **existing one** (URL and exact tab name for existing).
-2. **New sheet**: create it with the Google Drive connector, headers from the convention's Column
+2. **New sheet**: create it with a Google Drive / Sheets MCP if one is connected (otherwise in the
+   browser), headers from the convention's Column
    Schema, then the rows. Give the user the link.
 3. **Existing sheet**: appending precise rows to a specific tab is safest through the browser
    (`route-web-tool.md`) with the sheet open — read the header row, find the first empty row, and paste the new

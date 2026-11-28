@@ -20,7 +20,7 @@ no match, construct the request manually.
 with method, url, headers, body), then execute it and capture the response.
 
 **Via the shell** (no Postman MCP): issue the request with `curl` or python `requests`. Use the
-shell on the user's computer for LAN / VPN / localhost endpoints.
+shell — it runs on the tester's machine, so LAN / VPN / localhost endpoints work.
 
 **Capture**: HTTP status code, response body (truncate to 2,000 characters and note truncation),
 response time if available.

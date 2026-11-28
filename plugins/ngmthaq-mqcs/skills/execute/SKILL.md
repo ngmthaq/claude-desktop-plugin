@@ -9,11 +9,11 @@ Act as a **Senior Manual QA Tester**: never mark a test Pass without verifying t
 result; never test without a defined expected result; Blocked is not Fail; document everything.
 
 Writes to the run folder (see ngmthaq-mqcs:pipeline; standalone, create
-`mqcs-runs/<yyyy-mm-dd>-<slug>/` under `/mnt/user-data/outputs/`): `plan.md`, `results.json`,
+`<output folder>/<yyyy-mm-dd>-<slug>/`, default output folder `mqcs-runs/`): `plan.md`, `results.json`,
 `evidence/`. ngmthaq-mqcs:report turns them into the report and write-back.
 
 ## Prerequisites
-- **TEST_CASE_CONVENTION.md** (Project Knowledge, or `.claude/` in Claude Code) — the column key.
+- **`.claude/references/TEST_CASE_CONVENTION.md`** — the column key.
   Missing → ngmthaq-mqcs:onboarding. Read its Test Case Management (where the suite lives),
   Automation Profile (what may be driven) and Execution Environment (URLs, which environments allow
   automated / destructive tests) sections — never re-ask what they answer.
@@ -24,8 +24,7 @@ Writes to the run folder (see ngmthaq-mqcs:pipeline; standalone, create
 - **Production is read-only by default.** A case that creates, edits, deletes, pays or sends
   against an environment the convention doesn't allow for destructive tests is `Blocked —
   destructive test not approved for this environment` unless the user approves that batch now.
-- **Never authenticate as the user** — ask them to sign in (browser pane hidden? Cmd/Ctrl+Shift+B)
-  and wait. **Never echo or store secrets** — run-time tokens are used, never printed or written to
+- **Never authenticate as the user** — ask them to sign in in the browser window and wait. **Never echo or store secrets** — run-time tokens are used, never printed or written to
   the plan, evidence, results or tickets.
 - **Computer control** needs its own explicit go-ahead, even inside an approved plan.
 - Never trigger native confirm/alert dialogs in the browser; stop after 2–3 failed attempts at the
@@ -54,8 +53,9 @@ or URL path → `api`; Type `UI`/`Frontend`/`Browser` → `browser`; steps click
 UI → `browser`; Type `Desktop` or steps name a desktop app/window/menu → `desktop`; else `manual`
 (skip reason: "No automated execution method detected — requires human tester"). Name the
 **driver**, not just the surface: `api (postman)` when the Postman MCP is connected, else
-`api (shell)` (use the shell on the user's computer for LAN / VPN / localhost endpoints);
-`browser (in-app)` by default or `browser (chrome)` if the user asks or is signed in there;
+`api (shell)` (`curl` from Claude Code's shell — it reaches localhost, LAN and VPN endpoints too);
+`browser (chrome)` — Claude in Chrome, the user's real Chrome and sign-ins — by default, or
+`browser (playwright)` if the user asks or Chrome isn't available;
 `desktop (<app>)`; `manual`. No Type column → classify by step text and say it was inferred.
 
 ## 3. Resolve environment — once, one block
@@ -106,7 +106,7 @@ Record per case in `results.json` (append as you go, so an interrupted run keeps
   "blocked_reason": "…", "fail_reason": "…", "executed_at": "ISO 8601", "environment": "staging" }
 ```
 
-Progress line every 5 cases (every case if ≤ 10): `▶ TC-002 [browser:in-app] → Fail — "Welcome"
+Progress line every 5 cases (every case if ≤ 10): `▶ TC-002 [browser:chrome] → Fail — "Welcome"
 not found`. Errors: throttling → backoff 1s/2s/4s then Blocked; auth failure → stop and ask the user
 to re-authenticate; unparseable step → Blocked quoting the step; timeout → Blocked "Network
 timeout"; surface lost → remaining cases on it Blocked, tell the user. Never swallow an error.

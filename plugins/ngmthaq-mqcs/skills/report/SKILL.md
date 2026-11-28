@@ -33,7 +33,7 @@ _Total_: <N> test cases
 ```text
 Total: N · Pass: n (p%) · Fail: n (p%) · Blocked: n (p%)
 api (postman):    n total | n Pass | n Fail | n Blocked
-browser (in-app): …
+browser (chrome):  …
 manual:           n total | all Blocked
 ```
 ~~~
@@ -41,8 +41,8 @@ manual:           n total | all Blocked
 Status cells are `✅ Pass`, `❌ Fail`, `⚠️ Blocked`. Same table rules as test-cases.md (`<br>` for
 line breaks, `\|` for pipes, exact column names). Evidence cells link the screenshot path when
 there is one. If the suite came from Excel or Google Sheets, also produce `results.xlsx` in the
-same shape with the xlsx skill — the format the tester already works in. Present the file(s)
-(and mirror to the convention's output folder), then the chat summary:
+same shape (openpyxl, or the `xlsx` skill if installed) — the format the tester already works in.
+Give the file path(s), then the chat summary:
 
 ```md
 ## Execution Results — {environment}

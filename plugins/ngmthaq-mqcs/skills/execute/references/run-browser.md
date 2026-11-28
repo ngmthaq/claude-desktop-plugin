@@ -45,5 +45,7 @@ Content: Welcome, Alice. Your account is active. [Logout] ...
 ```
 
 Additionally save a screenshot for every `Fail` — a failure nobody can see is a failure nobody will
-fix. Write screenshots to the run folder's `evidence/` as `{tc_id}-fail.png` and put the path
+fix. Write screenshots to the run folder's `evidence/` as `{tc_id}-fail.png` (Playwright's screenshot
+tool takes a file name; with Claude in Chrome, describe what the screenshot showed if it can't be
+saved as a file) and put the path
 in `evidence_file`.
