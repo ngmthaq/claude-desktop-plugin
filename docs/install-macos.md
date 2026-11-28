@@ -1,91 +1,94 @@
-# Install on macOS / Linux
+# Install on Mac or Linux
 
-For zsh or bash, which covers macOS, Linux, and WSL or Git Bash on Windows. Using PowerShell? See [install-windows.md](install-windows.md). For install scopes and the no-install option, see the [README](../README.md).
+Open **Terminal** and copy-paste the commands below.
 
-## Install
-
-**1. Add the marketplace (once per Claude account):**
+## 1. Install
 
 ```bash
 claude plugin marketplace add ngmthaq/claude-desktop-plugin
+claude plugin install ngmthaq-ccs@ngmthaq-plugins
+claude plugin install ngmthaq-mqcs@ngmthaq-plugins
 ```
 
-**2. Install the plugins.** For a repository, run this from the repo root:
+That's it. Open Claude Code and type `/ngmthaq` to see the new commands.
 
-```bash
-claude plugin install ngmthaq-ccs@ngmthaq-plugins --scope project    # dev workflow
-claude plugin install ngmthaq-mqcs@ngmthaq-plugins --scope project   # manual QA
-```
+> Only need one plugin? Run only that `install` line.
+> Want the others too? Add `claude plugin install ngmthaq-vms@ngmthaq-plugins` or `claude plugin install ngmthaq-interview@ngmthaq-plugins`.
 
-With project scope, commit `.claude/settings.json`. Each teammate still runs steps 1 and 2 once on their own machine: the committed file turns the plugin on but doesn't download it. The repo-settings option in the README avoids even that step.
+## 2. Update
 
-## Update
-
-Auto-update is off for this marketplace by default. After new commits land on `main`:
+When there is a new version:
 
 ```bash
 claude plugin marketplace update ngmthaq-plugins
 ```
 
-Then run `/reload-plugins` in open sessions. To update automatically instead, open `/plugin` → **Marketplaces** → `ngmthaq-plugins` → **Enable auto-update**.
+Then restart Claude Code, or type `/reload-plugins` inside it.
 
-## Remove
-
-```bash
-claude plugin uninstall ngmthaq-ccs@ngmthaq-plugins --scope project   # from one repo (commit the change)
-claude plugin uninstall ngmthaq-ccs@ngmthaq-plugins                   # from your user settings
-claude plugin marketplace remove ngmthaq-plugins                      # the marketplace and all its plugins
-```
-
-`claude plugin list` shows each installed plugin with its scope.
-
-## Develop locally
-
-To try changes before pushing, add your local clone as the marketplace instead of GitHub:
+## 3. Remove
 
 ```bash
-claude plugin marketplace add ~/path/to/claude-desktop-plugin
-claude plugin install ngmthaq-ccs@ngmthaq-plugins --scope local
+claude plugin marketplace remove ngmthaq-plugins
 ```
 
-Edits apply at the next session start or after `/reload-plugins`. Don't use `--scope project` with a local path, because teammates don't have that folder. For a one-off test: `claude --plugin-dir ./plugins/ngmthaq-ccs`.
+---
 
-## Several Claude accounts on one machine
+## I use more than one Claude account
 
-Claude Code keeps its login, settings and installed plugins in one config folder, `~/.claude` by default. To use several accounts side by side (for example personal and work), give each account its own folder with `CLAUDE_CONFIG_DIR`.
+Example: one **work** account and one **personal** account on the same Mac.
 
-**1. Make a shortcut per account.** Add these lines to `~/.zshrc` (or `~/.bashrc`), then run `source ~/.zshrc`:
+**Step 1 — Create a shortcut for each account.** Run this once:
 
 ```bash
-alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
-alias claude-personal='CLAUDE_CONFIG_DIR=~/.claude-personal claude'
+echo "alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'" >> ~/.zshrc
+echo "alias claude-personal='CLAUDE_CONFIG_DIR=~/.claude-personal claude'" >> ~/.zshrc
+source ~/.zshrc
 ```
 
-`claude` on its own still uses `~/.claude`.
+> On Linux with bash, write `~/.bashrc` instead of `~/.zshrc` in these 3 lines.
 
-**2. Sign in once per account.** Run `claude-work`, then `/login` with the work account. Do the same with `claude-personal`.
+Now you have three commands:
 
-**3. Install the plugins in each account.** Each account folder has its own marketplaces and plugins. This loop covers all three accounts, and runs the default one with `CLAUDE_CONFIG_DIR` unset:
+| Type this | Opens Claude Code with |
+|---|---|
+| `claude` | your normal account |
+| `claude-work` | your work account |
+| `claude-personal` | your personal account |
+
+**Step 2 — Log in.** Run `claude-work`, type `/login`, and sign in with the work account. Do the same for `claude-personal`.
+
+**Step 3 — Install the plugins in each account.** Use the matching shortcut in front of each command:
 
 ```bash
-for d in ~/.claude ~/.claude-work ~/.claude-personal; do
-  if [ "$d" = ~/.claude ]; then run() { env -u CLAUDE_CONFIG_DIR claude "$@"; }
-  else run() { CLAUDE_CONFIG_DIR="$d" claude "$@"; }; fi
-  run plugin marketplace add ngmthaq/claude-desktop-plugin
-  run plugin install ngmthaq-ccs@ngmthaq-plugins
-  run plugin install ngmthaq-mqcs@ngmthaq-plugins
-done
+claude-work plugin marketplace add ngmthaq/claude-desktop-plugin
+claude-work plugin install ngmthaq-ccs@ngmthaq-plugins
+claude-work plugin install ngmthaq-mqcs@ngmthaq-plugins
+
+claude-personal plugin marketplace add ngmthaq/claude-desktop-plugin
+claude-personal plugin install ngmthaq-ccs@ngmthaq-plugins
+claude-personal plugin install ngmthaq-mqcs@ngmthaq-plugins
 ```
 
-For a single account, use its shortcut: `claude-work plugin install ngmthaq-ccs@ngmthaq-plugins`.
+**To update**, run `claude-work plugin marketplace update ngmthaq-plugins` (and the same with `claude-personal`).
 
-**4. Update all accounts** after new commits land on `main`:
+---
 
-```bash
-for d in ~/.claude ~/.claude-work ~/.claude-personal; do
-  if [ "$d" = ~/.claude ]; then env -u CLAUDE_CONFIG_DIR claude plugin marketplace update ngmthaq-plugins
-  else CLAUDE_CONFIG_DIR="$d" claude plugin marketplace update ngmthaq-plugins; fi
-done
+## Share with your team (optional)
+
+Want everyone who opens a project to get the plugins automatically? Create the file `.claude/settings.json` in the project with this content, and commit it:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "ngmthaq-plugins": {
+      "source": { "source": "github", "repo": "ngmthaq/claude-desktop-plugin" }
+    }
+  },
+  "enabledPlugins": {
+    "ngmthaq-ccs@ngmthaq-plugins": true,
+    "ngmthaq-mqcs@ngmthaq-plugins": true
+  }
+}
 ```
 
-Then run `/reload-plugins` in any open session.
+When someone opens the project in Claude Code and says "yes" to trusting the folder, the plugins turn on by themselves. This works with any account.

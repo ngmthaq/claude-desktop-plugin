@@ -1,102 +1,97 @@
-# Install on Windows (PowerShell)
+# Install on Windows
 
-These commands are for PowerShell (Windows PowerShell 5.1 or PowerShell 7). In WSL or Git Bash, use [install-macos.md](install-macos.md) instead. For install scopes and the no-install option, see the [README](../README.md).
+Open **PowerShell** and copy-paste the commands below.
 
-## Install
-
-**1. Add the marketplace (once per Claude account):**
+## 1. Install
 
 ```powershell
 claude plugin marketplace add ngmthaq/claude-desktop-plugin
+claude plugin install ngmthaq-ccs@ngmthaq-plugins
+claude plugin install ngmthaq-mqcs@ngmthaq-plugins
 ```
 
-**2. Install the plugins.** For a repository, run this from the repo root:
+That's it. Open Claude Code and type `/ngmthaq` to see the new commands.
 
-```powershell
-claude plugin install ngmthaq-ccs@ngmthaq-plugins --scope project    # dev workflow
-claude plugin install ngmthaq-mqcs@ngmthaq-plugins --scope project   # manual QA
-```
+> Only need one plugin? Run only that `install` line.
+> Want the others too? Add `claude plugin install ngmthaq-vms@ngmthaq-plugins` or `claude plugin install ngmthaq-interview@ngmthaq-plugins`.
 
-With project scope, commit `.claude\settings.json`. Each teammate still runs steps 1 and 2 once on their own machine: the committed file turns the plugin on but doesn't download it. The repo-settings option in the README avoids even that step.
+## 2. Update
 
-## Update
-
-Auto-update is off for this marketplace by default. After new commits land on `main`:
+When there is a new version:
 
 ```powershell
 claude plugin marketplace update ngmthaq-plugins
 ```
 
-Then run `/reload-plugins` in open sessions. To update automatically instead, open `/plugin` → **Marketplaces** → `ngmthaq-plugins` → **Enable auto-update**.
+Then restart Claude Code, or type `/reload-plugins` inside it.
 
-## Remove
+## 3. Remove
 
 ```powershell
-claude plugin uninstall ngmthaq-ccs@ngmthaq-plugins --scope project   # from one repo (commit the change)
-claude plugin uninstall ngmthaq-ccs@ngmthaq-plugins                   # from your user settings
-claude plugin marketplace remove ngmthaq-plugins                      # the marketplace and all its plugins
+claude plugin marketplace remove ngmthaq-plugins
 ```
 
-`claude plugin list` shows each installed plugin with its scope.
+---
 
-## Develop locally
+## I use more than one Claude account
 
-To try changes before pushing, add your local clone as the marketplace instead of GitHub:
+Example: one **work** account and one **personal** account on the same PC.
+
+**Step 1 — Create a shortcut for each account.** Run this once:
 
 ```powershell
-claude plugin marketplace add "$HOME\path\to\claude-desktop-plugin"
-claude plugin install ngmthaq-ccs@ngmthaq-plugins --scope local
+if (!(Test-Path $PROFILE)) { New-Item -Force $PROFILE | Out-Null }
+Add-Content $PROFILE @'
+function claude-work { $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"; try { claude @args } finally { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue } }
+function claude-personal { $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-personal"; try { claude @args } finally { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue } }
+'@
 ```
 
-Edits apply at the next session start or after `/reload-plugins`. Don't use `--scope project` with a local path, because teammates don't have that folder. For a one-off test: `claude --plugin-dir .\plugins\ngmthaq-ccs`.
+Close PowerShell and open it again. Now you have three commands:
 
-## Several Claude accounts on one machine
+| Type this | Opens Claude Code with |
+|---|---|
+| `claude` | your normal account |
+| `claude-work` | your work account |
+| `claude-personal` | your personal account |
 
-Claude Code keeps its login, settings and installed plugins in one config folder, `%USERPROFILE%\.claude` by default. To use several accounts side by side (for example personal and work), give each account its own folder with `CLAUDE_CONFIG_DIR`.
+> If PowerShell says "running scripts is disabled", run this once, then reopen PowerShell:
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
-PowerShell has no `VAR=value command` form. The shortcuts below therefore set the variable, run `claude`, and then clear it again.
+**Step 2 — Log in.** Run `claude-work`, type `/login`, and sign in with the work account. Do the same for `claude-personal`.
 
-**1. Make a shortcut per account.** Open your profile with `notepad $PROFILE`. If the file doesn't exist yet, first run `New-Item -Force $PROFILE`. Add the lines below, save, then restart PowerShell:
+**Step 3 — Install the plugins in each account.** Use the matching shortcut in front of each command:
 
 ```powershell
-function claude-work {
-  $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"
-  try { claude @args } finally { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
+claude-work plugin marketplace add ngmthaq/claude-desktop-plugin
+claude-work plugin install ngmthaq-ccs@ngmthaq-plugins
+claude-work plugin install ngmthaq-mqcs@ngmthaq-plugins
+
+claude-personal plugin marketplace add ngmthaq/claude-desktop-plugin
+claude-personal plugin install ngmthaq-ccs@ngmthaq-plugins
+claude-personal plugin install ngmthaq-mqcs@ngmthaq-plugins
+```
+
+**To update**, run `claude-work plugin marketplace update ngmthaq-plugins` (and the same with `claude-personal`).
+
+---
+
+## Share with your team (optional)
+
+Want everyone who opens a project to get the plugins automatically? Create the file `.claude\settings.json` in the project with this content, and commit it:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "ngmthaq-plugins": {
+      "source": { "source": "github", "repo": "ngmthaq/claude-desktop-plugin" }
+    }
+  },
+  "enabledPlugins": {
+    "ngmthaq-ccs@ngmthaq-plugins": true,
+    "ngmthaq-mqcs@ngmthaq-plugins": true
+  }
 }
-function claude-personal {
-  $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-personal"
-  try { claude @args } finally { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
-}
 ```
 
-`claude` on its own still uses `$HOME\.claude`. If PowerShell refuses to load the profile ("running scripts is disabled"), run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
-
-**2. Sign in once per account.** Run `claude-work`, then `/login` with the work account. Do the same with `claude-personal`.
-
-**3. Install the plugins in each account.** Each account folder has its own marketplaces and plugins. This loop covers all three accounts, and runs the default one with `CLAUDE_CONFIG_DIR` cleared:
-
-```powershell
-foreach ($d in "$HOME\.claude", "$HOME\.claude-work", "$HOME\.claude-personal") {
-  if ($d -eq "$HOME\.claude") { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
-  else { $env:CLAUDE_CONFIG_DIR = $d }
-  claude plugin marketplace add ngmthaq/claude-desktop-plugin
-  claude plugin install ngmthaq-ccs@ngmthaq-plugins
-  claude plugin install ngmthaq-mqcs@ngmthaq-plugins
-}
-Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue
-```
-
-For a single account, use its shortcut: `claude-work plugin install ngmthaq-ccs@ngmthaq-plugins`.
-
-**4. Update all accounts** after new commits land on `main`:
-
-```powershell
-foreach ($d in "$HOME\.claude", "$HOME\.claude-work", "$HOME\.claude-personal") {
-  if ($d -eq "$HOME\.claude") { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
-  else { $env:CLAUDE_CONFIG_DIR = $d }
-  claude plugin marketplace update ngmthaq-plugins
-}
-Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue
-```
-
-Then run `/reload-plugins` in any open session.
+When someone opens the project in Claude Code and says "yes" to trusting the folder, the plugins turn on by themselves. This works with any account.
