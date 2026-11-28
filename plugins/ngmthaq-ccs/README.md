@@ -1,29 +1,65 @@
 # CCS Dev Workflow
 
-A set of software delivery skills for Claude. They work in Claude Desktop, claude.ai, Cowork and Claude Code. In Claude Desktop, project context (overview and coding conventions) is kept as Claude Project files, never written into your source code; in Claude Code it lives in `.claude/references/`.
+A set of software delivery skills for **Claude Code**. Run them from your repo. Project context (overview and coding conventions) lives in `.claude/references/`. Plans, story docs, reports and run logs go to the Doc Directory (default `docs/`).
+
+## Start here
+
+```
+/ngmthaq-ccs:pipeline implement PROJ-123
+```
+
+The pipeline works out which stages the request needs and runs them in order:
+
+1. `onboarding`, if the project has not been set up yet.
+2. `plan`, for big work. Stories are then built one per round.
+3. `build`, which writes the code.
+4. `verify`, for UI changes.
+5. A commit.
+6. `ship`, which opens the PR.
+
+It also handles "address the comments on PR #12" (`resolve`) and "review PR #12" (`review`).
+
+Every approval each skill asks for still applies: the plan, tickets, the browser, the commit, the push, the PR, and posted comments.
+
+A run log (`<date>-<name>-pipeline.md`) lets you pick a run up later.
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
-| `ngmthaq-ccs:onboarding` | Researches a project and writes short `PROJECT_OVERVIEW.md` and `CODING_CONVENTIONS.md` files that every other ccs skill reads. Run this first. |
-| `ngmthaq-ccs:agile-planning` | Takes an epic or user story, brainstorms with you, breaks it into stories and dev tasks, estimates in Fibonacci story points, writes a doc per story and can create tickets in Jira, Linear or GitHub Issues. Never writes code. |
-| `ngmthaq-ccs:party-mode` | User-invoked orchestration: brainstorm, plan, get your approval, then delegate to developer / tester / researcher sub-agents, review their work and report. Load only when you ask for party mode. |
-| `ngmthaq-ccs:pull-request` | Create a PR/MR from a filled template, review a PR with clean-code, security-scanner and AAA-testing checks, or resolve reviewer comments. Uses MCP, the gh / glab / Bitbucket CLI, or browser control. |
-| `ngmthaq-ccs:web-test` | Tests a web app in a real browser after asking permission: test plan, approval, run, Pass / Fail / Blocked report with evidence. Never changes code. |
+| `ngmthaq-ccs:pipeline` | Takes a ticket, bug or epic from request to pull request by running the skills below in order. |
+| `ngmthaq-ccs:onboarding` | Researches a project and writes short `PROJECT_OVERVIEW.md` and `CODING_CONVENTIONS.md` files that every other ccs skill reads. |
+| `ngmthaq-ccs:plan` | Plans an epic or story. It brainstorms with you, splits the work into stories and dev tasks, estimates in Fibonacci story points, writes a doc per story, and can create tickets in Jira, Linear or GitHub Issues. Never writes code. |
+| `ngmthaq-ccs:build` | Multi-agent development. It brainstorms, plans and gets your approval. Then developer, tester and researcher sub-agents do the work, and it reviews their output and reports. It only starts when you ask for it, or when the pipeline or `resolve` runs it. |
+| `ngmthaq-ccs:verify` | Tests a web app in a real browser, after asking permission. It writes a test plan, gets your approval, runs it, and reports Pass / Fail / Blocked with evidence. Never changes code. |
+| `ngmthaq-ccs:ship` | Opens a PR/MR with a fully filled template, built from your commits, the ticket and the plan. |
+| `ngmthaq-ccs:review` | Reviews a PR with clean-code, security-scanner and AAA-testing checks. With your OK, it posts file + line comments. |
+| `ngmthaq-ccs:resolve` | Fixes reviewer comments through `build`, then replies to and resolves each fixed thread. |
+
+`ship`, `review` and `resolve` use the platform MCP, the gh / glab / Bitbucket CLI, or browser control.
+
+## Upgrading from 1.x
+
+| 1.x | 2.0 |
+|---|---|
+| `agile-planning` | `plan` |
+| `party-mode` | `build` |
+| `web-test` | `verify` |
+| `pull-request create` / `review` / `resolve` | `ship` / `review` / `resolve` |
+
+The sub-agent role names (`party-mode-developer`, `party-mode-tester`, `party-mode-researcher`) are unchanged, so the agent files from ai-kit still match.
 
 ## What it runs and sends
 
-This plugin contains only instructions (Markdown) and a plain-text list of secret patterns, `guides/SECURITY_SCANNER/secret-patterns.txt`. During a security review Claude runs `grep` with that list over your own diff or files to find leaked secrets, and reports the matches locally. The plugin bundles no MCP servers and no hooks, and sends no data anywhere by itself. When you ask, Claude may use tools you have already connected (GitHub, Jira, Linear, a browser) to read or create tickets and pull requests; it asks before posting anything.
+This plugin contains only instructions (Markdown) and a plain-text list of secret patterns, `review/guides/SECURITY_SCANNER/secret-patterns.txt` (also in `build`). During a security review, Claude runs `grep` with that list over your own diff or files to find leaked secrets, and reports the matches locally.
+
+The plugin bundles no MCP servers and no hooks, and sends no data anywhere by itself. When you ask, Claude may use tools you have already connected (GitHub, Jira, Linear, a browser) to read or create tickets and pull requests. It asks before posting anything.
 
 ## Install
 
-**Claude Desktop / claude.ai:** Customize → Plugins → browse the directory → search for this plugin → Install.
-
-**Claude Code:**
-
 ```
-/plugin install ngmthaq-ccs --marketplace ngmthaq/claude-desktop-plugin
+/plugin marketplace add ngmthaq/claude-desktop-plugin
+/plugin install ngmthaq-ccs@ngmthaq-plugins
 ```
 
 ## License

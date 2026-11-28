@@ -11,7 +11,7 @@
     {
       "name": "ngmthaq-ccs",
       "source": "./plugins/ngmthaq-ccs",
-      "description": "Software delivery skills: onboarding, agile planning, party-mode, pull requests, web testing."
+      "description": "Software delivery skills: /pipeline from ticket to PR — onboarding, plan, build, verify, ship, review, resolve."
     },
     {
       "name": "ngmthaq-mqcs",

@@ -82,7 +82,7 @@ Ask the user:
 
 > "Where should the agent save plan files? (e.g. `docs/`, `.github/docs/`, `.claude/docs/`, `plans/`)"
 
-Note: Claude Code saves plans to this folder. Claude Desktop sends plans to the user as files instead (see [Project Context](./shared/PROJECT_CONTEXT.md)).
+Note: the ccs skills save plans, story docs, reports, and run logs to this folder.
 
 ## 1.7 — Testing Workflow
 
