@@ -98,8 +98,9 @@ A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` an
   "slug": "docker-60s",            // folder name under public/videos/  (comments here are explanatory — real JSON has none)
   "title": "Docker là gì?",
   "language": "vi",
-  "voice": "vi-VN-HoaiMyNeural",   // or vi-VN-NamMinhNeural
+  "voice": "Mai Anh",              // VieNeu voice (or "Hải Đăng"…); edge voices like en-US-AvaNeural use edge-tts
   "rate": "+8%",                   // TTS speed
+  "engine": "auto",                // optional: auto | vieneu | edge
   "fps": 30,
   "captions": true,                // false to hide burned-in captions
   "theme": { "accent": "#4f8cff", "accent2": "#ffb547" },   // optional overrides (see src/theme.ts)

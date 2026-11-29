@@ -36,9 +36,11 @@ fi
 chmod +x "$target"/scripts/*.sh
 (cd "$target" && npm install --no-fund --no-audit)
 
-if ! command -v edge-tts >/dev/null 2>&1; then
+py="${VIENEU_PYTHON:-$HOME/.vieneu/bin/python}"
+if ! "$py" -c "import vieneu" >/dev/null 2>&1 && ! python3 -c "import vieneu" >/dev/null 2>&1; then
   echo
-  echo "NOTE: edge-tts (free TTS) is not installed. Install it once with:"
-  echo "      pipx install edge-tts      (or: pip install --user edge-tts)"
+  echo "NOTE: VieNeu-TTS (free local Vietnamese voice) is not installed. Install it once with:"
+  echo "      uv venv ~/.vieneu && uv pip install --python ~/.vieneu/bin/python vieneu"
+  command -v edge-tts >/dev/null 2>&1 && echo "      (until then the voice step falls back to edge-tts)"
 fi
 echo "Studio ready at $target"

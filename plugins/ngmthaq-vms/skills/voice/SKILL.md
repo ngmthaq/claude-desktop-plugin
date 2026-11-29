@@ -1,6 +1,6 @@
 ---
 name: voice
-description: Generate the voiceover and caption timing for a vms video — runs free Microsoft Edge TTS (edge-tts, Vietnamese voices HoaiMy/NamMinh) on each scene of script.json, measures durations and writes timeline.json that drives the Remotion render. Use when the user wants to create or redo the giọng đọc / voiceover / lồng tiếng, change voice or speed, fix a mispronounced word, or as step 2 of ngmthaq-vms:pipeline.
+description: Generate the voiceover and caption timing for a vms video — runs VieNeu-TTS (free local Vietnamese model, voices like Mai Anh / Hải Đăng) on each scene of script.json, with Microsoft Edge TTS (edge-tts) for other languages or as fallback, measures durations and writes timeline.json that drives the Remotion render. Use when the user wants to create or redo the giọng đọc / voiceover / lồng tiếng, change voice or speed, fix a mispronounced word, or as step 2 of ngmthaq-vms:pipeline.
 ---
 
 # ngmthaq-vms:voice — script.json → audio + timeline.json
@@ -12,30 +12,61 @@ the user's own Terminal, where the command is `npm run tts -- <slug> [flags]`):
 node scripts/build-timeline.mjs <slug>                 # all scenes (skips ones already voiced)
 node scripts/build-timeline.mjs <slug> --force         # re-voice everything
 node scripts/build-timeline.mjs <slug> --only s03,s05 --force   # re-voice some scenes
-node scripts/build-timeline.mjs <slug> --voice vi-VN-NamMinhNeural --rate +10%
+node scripts/build-timeline.mjs <slug> --voice "Hải Đăng" --rate +10%
+node scripts/build-timeline.mjs <slug> --engine edge   # force edge-tts (vieneu forces VieNeu; default auto)
 node scripts/build-timeline.mjs <slug> --silent        # no TTS: estimate durations (preview only)
-node scripts/build-timeline.mjs <slug> --retries 12    # more tries per scene when the service is flaky (default 8)
+node scripts/build-timeline.mjs <slug> --retries 12    # edge-tts: more tries per scene when the service is flaky (default 8)
 ```
 
 It writes `public/videos/<slug>/audio/<id>.mp3` (+ `.vtt`) and `timeline.json` (scene durations in
 frames = audio length + 0.35s, plus phrase-level captions). **Re-run it after any change to
 script.json** — the renderer only reads timeline.json. It's cheap: unchanged scenes are not re-voiced.
 
-## Setup
-edge-tts is a free Python CLI that calls Microsoft's online TTS (needs internet, no API key):
-`pipx install edge-tts` (or `pip install --user edge-tts`). Claude's cloud workspace usually can't
-reach that service — voice on the user's computer. If it's missing or fails, tell the user
-the install command and continue with `--silent` so the rest of the pipeline can be previewed.
+## Engines
+`--engine auto` (default, or `"engine"` in script.json) uses **VieNeu-TTS** for Vietnamese when it is
+installed and **edge-tts** for other languages (`"language"` ≠ `vi`, or an edge voice such as
+`en-US-AvaNeural`) — and for Vietnamese too when VieNeu is missing (it prints a note).
 
-The Vietnamese voices sometimes fail in short bursts with `NoAudioReceived` (an empty file), even
+### VieNeu-TTS (Vietnamese, preferred)
+[VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) (Apache-2.0) runs the model on the user's own
+computer — CPU is fine (≈ 0.6× real time; Apple Silicon works), no account, no text leaves the
+machine. Install once (Python 3.10+):
+```bash
+uv venv ~/.vieneu && uv pip install --python ~/.vieneu/bin/python vieneu
+```
+The script looks for Python in `--python PATH`, `$VIENEU_PYTHON`, `~/.vieneu/bin/python`, then
+`python3`. The first run downloads the model from Hugging Face (a few hundred MB); after that it
+works offline. All scenes are voiced in one Python run (the model loads once, ~15–20 s), each
+sentence separately, so caption timing is per-sentence exact. VieNeu Turbo has no speed knob — the
+`rate` is applied afterwards with ffmpeg `atempo`. `"vieneuMode": "v3nano"` in script.json picks
+the smaller, faster Nano model (fewer voices). Claude's cloud workspace usually can't install it or
+download the model — voice on the user's computer.
+
+### edge-tts (other languages, fallback)
+A free Python CLI that calls Microsoft's online TTS (needs internet, no API key):
+`pipx install edge-tts` (or `pip install --user edge-tts`). Claude's cloud workspace usually can't
+reach that service either.
+
+If neither engine is available or both fail, tell the user the install command and continue with
+`--silent` so the rest of the pipeline can be previewed.
+
+The edge-tts Vietnamese voices sometimes fail in short bursts with `NoAudioReceived` (an empty file), even
 for text that works a minute later — it is not the text and not the network. The script retries each
 scene up to 8 times with growing waits (2s … 30s) and keeps the scenes it already voiced. If it still
 stops, wait a minute and run the same command again; do not rewrite the narration to dodge it.
 
 ## Voices
-- `vi-VN-HoaiMyNeural` — female, warm; default, good for explainers.
-- `vi-VN-NamMinhNeural` — male, calmer.
-- `edge-tts --list-voices | grep vi-VN` to check; English: `en-US-AndrewNeural`, `en-US-AvaNeural`…
+VieNeu (Turbo) — set `"voice"` to the name, exactly with diacritics:
+- `Mai Anh` — female, Northern, news style; **default**.
+- `Hải Đăng` — male, Northern, natural.
+- Others: Trúc Ly, Ngọc Huyền, Đoan Trang, Ngọc Linh (female, Northern); Thiện Minh, Minh Đức,
+  Quốc Tuấn (male, Northern); Quang Sơn / Ngọc Trân (Central); Thùy Dung, Mỹ Duyên, Thái Sơn,
+  Minh Triết (Southern) … An unknown name fails with the full list.
+- Old scripts with `vi-VN-HoaiMyNeural` / `vi-VN-NamMinhNeural` map to Mai Anh / Hải Đăng (and back
+  on edge-tts), so they keep working.
+
+edge-tts: `vi-VN-HoaiMyNeural` (female), `vi-VN-NamMinhNeural` (male);
+`edge-tts --list-voices | grep vi-VN`; English: `en-US-AndrewNeural`, `en-US-AvaNeural`…
 Speed `+5%`–`+12%` suits short-form; keep one voice per channel for recognisability.
 
 ## Fixing pronunciation
@@ -61,4 +92,5 @@ The script prints the total length. Compare it with the target from ngmthaq-vms:
   ~+12% hurts clarity.
 - too short → add a concrete example or a beat to the weakest scene.
 Re-run with `--only <ids>` for the scenes you changed. Measured with HoaiMy at +8%: ≈ 4 syllables
-per second, so 60s ≈ 230–240 syllables of narration.
+per second, so 60s ≈ 230–240 syllables of narration; VieNeu runs at a similar pace — trust the
+printed total, not the estimate.

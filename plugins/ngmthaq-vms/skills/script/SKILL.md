@@ -22,8 +22,7 @@ scenes; if you can't source a number, use a different scene type. Note sources i
 
 ## 3. Structure
 Target length: TikTok/Reels/Shorts default **50–70s** (Shorts accept up to 3 minutes, but
-short and dense performs better; if the user names a hard cap, stay ≥ 2s under it). At HoaiMy
-+8% the voice does ≈ 4 syllables/second, so 60s ≈ 230–240 syllables of narration. The real
+short and dense performs better; if the user names a hard cap, stay ≥ 2s under it). At +8% the voice does ≈ 4 syllables/second, so 60s ≈ 230–240 syllables of narration. The real
 length is only known after ngmthaq-vms:voice runs — expect one adjust-and-re-voice loop.
 
 For a ~60s short:
@@ -65,7 +64,7 @@ plus the outro CTA. No fake urgency or claims you can't back. Put the product na
   "slug": "docker-60s",
   "title": "Docker là gì? Giải thích trong 60 giây",
   "language": "vi",
-  "voice": "vi-VN-HoaiMyNeural",
+  "voice": "Mai Anh",
   "rate": "+8%",
   "fps": 30,
   "sources": ["https://docs.docker.com/get-started/"],

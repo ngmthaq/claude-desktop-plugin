@@ -35,8 +35,8 @@ and wait for "ok" or edits. Script changes are cheap now and expensive after ren
 checkpoint only if the user said to run fully automatically ("tự làm hết", "auto", "khỏi hỏi").
 
 ## 2. Voice — follow the ngmthaq-vms:voice skill
-Run `node scripts/build-timeline.mjs <slug>` → audio + `timeline.json`. If edge-tts is missing
-or offline, tell the user how to install it, and meanwhile continue with `--silent` so they can see
+Run `node scripts/build-timeline.mjs <slug>` → audio + `timeline.json`. If no TTS engine works
+(VieNeu-TTS not installed and edge-tts missing or offline), tell the user how to install VieNeu, and meanwhile continue with `--silent` so they can see
 a preview; re-run without `--silent` once TTS works.
 
 ## 3. Render — follow the ngmthaq-vms:render skill

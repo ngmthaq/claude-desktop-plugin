@@ -8,12 +8,13 @@ description: Build and render vms animated videos with Remotion (React + GSAP + 
 ## The studio
 A Remotion project (template in this skill's `assets/studio/`; the skill's base directory is shown
 when the skill loads). Requires Node 20+, ffmpeg, Chrome (Remotion downloads its own headless
-Chrome if none is found) and, for voice, edge-tts. Every command in the vms skills
+Chrome if none is found) and, for voice, VieNeu-TTS (edge-tts as fallback). Every command in the vms skills
 (`node scripts/…`, `bash scripts/…`, `npx …`) runs **inside the studio, wherever it lives**.
 
 ### Where the studio lives — pick the first that applies
 The studio must live where the user can get at the MP4s, and its commands need Node, ffmpeg,
-Chrome and (for voice) internet access to Microsoft's TTS service.
+Chrome and (for voice) VieNeu-TTS — a local Python model downloaded from Hugging Face on first use
+(edge-tts, the fallback, needs internet access to Microsoft's TTS service).
 
 1. **A normal shell on the user's computer** (Claude Code):
    `bash <render skill dir>/scripts/init-studio.sh [dir]` (default `~/vms-studio`).
@@ -30,12 +31,12 @@ Chrome and (for voice) internet access to Microsoft's TTS service.
      `src/custom/`, `scripts/`, config files) and leave `public/videos/`, `src/custom/`, `out/` alone.
    - **Who runs the commands.** `device_bash` is a Linux VM on the user's machine with the folder
      mounted at `$HOME/mnt/<folder>`; its network is allow-listed and often can't reach npm, the
-     Chrome download or Microsoft's TTS. Try it once (`cd $HOME/mnt/<folder>/vms-studio && npm install`
-     then `edge-tts --version`). If anything there is blocked or missing, switch the heavy steps to
+     Chrome download, Hugging Face or Microsoft's TTS. Try it once (`cd $HOME/mnt/<folder>/vms-studio && npm install`
+     then `~/.vieneu/bin/python -c "import vieneu"`). If anything there is blocked or missing, switch the heavy steps to
      **the user's own Terminal on the Mac** for this studio — give them one command at a time and
      wait for "xong" before continuing:
      ```
-     cd "<folder>/vms-studio" && npm install            # once (needs: brew install node ffmpeg pipx && pipx install edge-tts)
+     cd "<folder>/vms-studio" && npm install            # once (needs: brew install node ffmpeg uv && uv venv ~/.vieneu && uv pip install --python ~/.vieneu/bin/python vieneu)
      npm run tts -- <slug>                              # voice + timeline
      npm run stills -- <slug>                           # preview frames
      npm run render -- <slug> both                      # final MP4s
