@@ -5,25 +5,28 @@ description: "Resolve the review comments on a pull request (PR) or merge reques
 
 # Resolve
 
-> **Writing style:** Follow the writing rules in [AGENT_RULES](./references/shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
+> **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
 
-> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](./references/shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
+> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
 
 This skill fixes what reviewers asked for on a PR/MR, then replies to and resolves their threads. **It changes code, but never directly:** the developer and tester sub-agents of `ngmthaq-ccs:build` make every change. The Root Agent never edits files itself.
 
-> The shared step files describe three PR jobs: `create`, `review`, and `resolve`. This skill is the `resolve` job. Follow only what they say for `resolve`.
+## Before step 1
+
+Load the shared PR files from the plugin's `shared/` folder, in order. The other PR skills use them too: follow only what they say for `resolve`.
+
+1. [PR ACCESS METHOD](../../shared/PR_ACCESS_METHOD.md) — find the platform and choose how to read and write PR data.
+2. [FIND TARGET PR](../../shared/FIND_TARGET_PR.md) — find the PR to work on and get its details.
 
 ## Steps
 
 Load the step files in order. Do not skip them or only skim them.
 
-1. [Step 1 — Choose the Access Method](./references/shared/step-1-choose-access-method.md)
-2. [Step 2 — Find the Target PR](./references/shared/step-2-find-the-target-pr.md)
-3. [Step 3 — Fetch Reviewer Comments](./references/resolve/step-3-fetch-reviewer-comments.md)
-4. [Step 4 — Triage and Group Comments](./references/resolve/step-4-triage-and-group-comments.md)
-5. [Step 5 — Resolve via Build](./references/resolve/step-5-resolve-via-build.md)
-6. [Step 6 — Reply to and Resolve Threads](./references/resolve/step-6-reply-and-resolve-threads.md)
-7. [Step 7 — Summary Report](./references/resolve/step-7-summary-report.md)
+1. [Step 1 — Fetch Reviewer Comments](./references/step-01-fetch-reviewer-comments.md)
+2. [Step 2 — Triage and Group Comments](./references/step-02-triage-and-group-comments.md)
+3. [Step 3 — Resolve via Build](./references/step-03-resolve-via-build.md)
+4. [Step 4 — Reply to and Resolve Threads](./references/step-04-reply-to-and-resolve-threads.md)
+5. [Step 5 — Summary Report](./references/step-05-summary-report.md)
 
 ## Rules
 

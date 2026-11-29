@@ -5,28 +5,31 @@ description: "Review a pull request (PR) or merge request (MR): fetch its descri
 
 # Review
 
-> **Writing style:** Follow the writing rules in [AGENT_RULES](./references/shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
+> **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
 
-> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](./references/shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
+> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
 
 This skill reviews a PR/MR and writes a review report. Then, if the user wants, it posts the findings as file + line comments. **It is read-only:** it does not change any files unless the user clearly asks for fixes — and fixes are the job of `ngmthaq-ccs:resolve` or `ngmthaq-ccs:build`.
 
-> The shared step files describe three PR jobs: `create`, `review`, and `resolve`. This skill is the `review` job. Follow only what they say for `review`.
+## Before step 1
+
+Load the shared PR files from the plugin's `shared/` folder, in order. The other PR skills use them too: follow only what they say for `review`.
+
+1. [PR ACCESS METHOD](../../shared/PR_ACCESS_METHOD.md) — find the platform and choose how to read and write PR data.
+2. [FIND TARGET PR](../../shared/FIND_TARGET_PR.md) — find the PR to work on and get its details.
 
 ## Steps
 
 Load the step files in order. Do not skip them or only skim them.
 
-1. [Step 1 — Choose the Access Method](./references/shared/step-1-choose-access-method.md)
-2. [Step 2 — Find the Target PR](./references/shared/step-2-find-the-target-pr.md)
-3. [Step 3 — Fetch the Code Diff](./references/review/step-3-fetch-the-code-diff.md)
-4. [Step 4 — Check That the Code Matches the Requirements](./references/review/step-4-check-requirements-conformance.md)
-5. [Step 5 — Load Guides](./references/review/step-5-load-guides.md)
-6. [Step 6 — Apply Clean Code Review](./references/review/step-6-apply-clean-code-review.md)
-7. [Step 7 — Apply Security Scanner Review](./references/review/step-7-apply-security-scanner-review.md)
-8. [Step 8 — Apply AAA Testing Review](./references/review/step-8-apply-aaa-testing-review.md)
-9. [Step 9 — Write the Review Report](./references/review/step-9-produce-the-review-report.md)
-10. [Step 10 — Offer to Post Review (File + Line Comments)](./references/review/step-10-offer-to-post-review-via-mcp.md)
+1. [Step 1 — Fetch the Code Diff](./references/step-01-fetch-the-code-diff.md)
+2. [Step 2 — Check That the Code Matches the Requirements](./references/step-02-check-requirements.md)
+3. [Step 3 — Load Guides](./references/step-03-load-guides.md)
+4. [Step 4 — Apply Clean Code Review](./references/step-04-apply-clean-code-review.md)
+5. [Step 5 — Apply Security Scanner Review](./references/step-05-apply-security-scanner-review.md)
+6. [Step 6 — Apply AAA Testing Review](./references/step-06-apply-aaa-testing-review.md)
+7. [Step 7 — Write the Review Report](./references/step-07-write-the-review-report.md)
+8. [Step 8 — Offer to Post Review (File + Line Comments)](./references/step-08-offer-to-post-review.md)
 
 ## Rules
 

@@ -5,9 +5,9 @@ description: "End-to-end software delivery orchestrator for the ngmthaq-ccs skil
 
 # Pipeline
 
-> **Writing style:** Follow the writing rules in [AGENT_RULES](./references/shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
+> **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
 
-> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](./references/shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
+> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
 
 This skill runs the other ngmthaq-ccs skills in order, so the user only says **what** they want. Each stage still follows its own skill file. The pipeline adds only the order, the hand-over between stages, and a run log.
 
@@ -47,9 +47,11 @@ If `PROJECT_OVERVIEW.md` is only the bundled default (no onboarding yet), tell t
 
 ## Step 3 — Start the run log
 
-Write a short run log, so the user (or a later chat) can see where the run is and pick it up again:
+Create the **run folder** for this request (see [Project Context](../../shared/PROJECT_CONTEXT.md#where-to-save-files-the-run-folder)): `<Runs Folder>/<yyyy-mm-dd>-<slug>/`, default `ccs-runs/`. If the request is a story from an existing run folder (it has the story doc), use that folder instead. Tell the user the path, and give it to every stage.
 
-- File name: `<yyyy-mm-dd-hh-mm-ss>-<short-name>-pipeline.md`, saved in the **Doc Directory** (see [Project Context](./references/shared/PROJECT_CONTEXT.md)).
+Write a short run log in it, so the user (or a later chat) can see where the run is and pick it up again:
+
+- File name: `pipeline.md` in the run folder.
 - Content: the request, the stage list, and one line per stage: `⬜ not started` / `🔄 running` / `✅ done` / `⛔ stopped`, plus the file or link each stage made (plan file, story docs, tickets, test report, commit, PR link).
 
 Update it after each stage.
@@ -59,14 +61,14 @@ Update it after each stage.
 Load and follow each stage's own skill. Track the stages in the todo list (TodoWrite) as well as in the run log. The pipeline only adds these rules:
 
 1. **No "go on to the next skill?" questions.** The request already says how far to go. When a stage ends, start the next one. Do not tell the user to run another slash command.
-2. **Hand over the facts.** Give each stage what the last one made: the ticket and the story doc to `build`; the plan file and the changed pages to `verify` (its test cases come from the plan's acceptance criteria); the plan file, the ticket, and the test report to `ship`.
+2. **Hand over the facts.** Give each stage the run folder path and what the last one made: the ticket and the story doc to `build`; the plan file and the changed pages to `verify` (its test cases come from the plan's acceptance criteria); the plan file, the ticket, and the test report to `ship`.
 3. **Keep every gate of every stage.** The pipeline never skips an approval that a stage asks for. These are always required, also when the user says "auto" or "do not ask":
    - the plan approval in `build` (no code before it);
-   - creating or changing tickets (`plan`, phase 6);
+   - creating or changing tickets (`plan`, step 6);
    - opening a browser (`verify`, step 1) and the test case approval (`verify`, step 4);
    - the commit (Step 5 below), any `git push`, and creating the PR;
    - posting review comments or replies (`review`, `resolve`).
-   When the user says "auto", only the content reviews inside `plan` phases 1–5 may be shown together in one message instead of one by one.
+   When the user says "auto", only the content reviews inside `plan` steps 1–5 may be shown together in one message instead of one by one.
 4. **Did `plan` make several stories?** Show the story list with points and ask which story to build first (suggest the first one with no "blocked by" link). Build **one story per round** (build → verify → commit → ship). Then ask before the next story.
 5. **Does `verify` have FAIL cases?** Show the report. Ask: _"Start a fix round for the FAIL cases?"_ On "yes", run `build` with the report as a `bug` request, then run `verify` again for the failed cases only. Use the loop guard of `build`: after 2 fix rounds that still fail, stop and ask the user.
 6. **Skip `verify`** when the change has no UI, when `Playwright Check` is `None` and the user did not ask for a browser test, or when the user says no to the browser. Write the reason in the run log.
@@ -93,7 +95,7 @@ Then offer the next natural step, for example _"Build the next story S2?"_ or _"
 
 ## Pick up an old run
 
-If the user says "go on with the export run" or "build the next story", find the newest matching `*-pipeline.md` run log in the Doc Directory. Ask if there are many. Go on from the first stage that is not `✅ done`.
+If the user says "go on with the export run" or "build the next story", find the newest matching run folder (by slug) in the Runs Folder and read its `pipeline.md`. Ask if there are many. Go on from the first stage that is not `✅ done`.
 
 ## Constraints
 

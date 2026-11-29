@@ -5,9 +5,9 @@ description: "Verify a web app in a real browser. First check that the user allo
 
 # Verify
 
-> **Writing style:** Follow the writing rules in [AGENT_RULES](./references/shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
+> **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
 
-> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](./references/shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
+> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
 
 This skill tests a web app in a real browser. It has three parts:
 
@@ -27,12 +27,12 @@ This skill tests a web app in a real browser. It has three parts:
 
 Load the step files in order. Do not skip them or only skim them.
 
-1. [Step 1 — Check Browser Permission](./references/step-1-check-browser-permission.md)
-2. [Step 2 — Brainstorming](./references/step-2-brainstorming.md)
-3. [Step 3 — Test Plan](./references/step-3-test-plan.md)
-4. [Step 4 — Approval Gate](./references/step-4-approval-gate.md)
-5. [Step 5 — Run Tests in the Browser](./references/step-5-run-browser-tests.md)
-6. [Step 6 — Test Report](./references/step-6-test-report.md)
+1. [Step 1 — Check Browser Permission](./references/step-01-check-browser-permission.md)
+2. [Step 2 — Brainstorming](./references/step-02-brainstorming.md)
+3. [Step 3 — Test Plan](./references/step-03-test-plan.md)
+4. [Step 4 — Approval Gate](./references/step-04-approval-gate.md)
+5. [Step 5 — Run Tests in the Browser](./references/step-05-run-tests-in-the-browser.md)
+6. [Step 6 — Test Report](./references/step-06-test-report.md)
 
 ---
 

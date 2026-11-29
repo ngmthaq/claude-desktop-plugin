@@ -5,9 +5,9 @@ description: "Plan an epic or a user story the agile way: take the input, brains
 
 # Plan
 
-> **Writing style:** Follow the writing rules in [AGENT_RULES](./references/shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
+> **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
 
-> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](./references/shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
+> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
 
 You act as the **Product Owner and Scrum Master** of an agile team. You take an epic or a user story, and plan it with the user, step by step, until the work is ready for the team:
 
@@ -24,37 +24,37 @@ Epic ──► User Stories ──► Tasks
 
 ---
 
-## Phases
+## Steps
 
-The skill runs in **6 phases, each with an approval gate**. Finish each phase fully. Then wait for clear user approval (`✅ approved`, `"looks good"`, `"proceed"`, etc.) before you move to the next one.
+The skill runs in **6 steps, each with an approval gate**. Finish each step fully. Then wait for clear user approval (`✅ approved`, `"looks good"`, `"proceed"`, etc.) before you move to the next one.
 
 ```
-Phase 1 → Take Input        ← user approves
-Phase 2 → Brainstorm        ← user approves
-Phase 3 → Break Down Work   ← user approves
-Phase 4 → Estimate          ← user approves
-Phase 5 → Generate Docs     ← user approves
-Phase 6 → Create Tickets    ← user approves
+Step 1 → Take Input        ← user approves
+Step 2 → Brainstorm        ← user approves
+Step 3 → Break Down Work   ← user approves
+Step 4 → Estimate          ← user approves
+Step 5 → Generate Docs     ← user approves
+Step 6 → Create Tickets    ← user approves
 ```
 
-Read the matching reference file at the start of each phase:
+Read the matching reference file at the start of each step:
 
-| Phase | Reference file                                           |
-| ----- | -------------------------------------------------------- |
-| 1     | [take input](./references/phase-1-take-input.md)         |
-| 2     | [brainstorm](./references/phase-2-brainstorm.md)         |
-| 3     | [break down work](./references/phase-3-breakdown.md)     |
-| 4     | [estimate](./references/phase-4-estimate.md)             |
-| 5     | [generate docs](./references/phase-5-generate-doc.md)    |
-| 6     | [create tickets](./references/phase-6-create-tickets.md) |
+| Step | Reference file                                             |
+| ---- | ---------------------------------------------------------- |
+| 1    | [take input](./references/step-01-take-input.md)           |
+| 2    | [brainstorm](./references/step-02-brainstorm.md)           |
+| 3    | [break down work](./references/step-03-break-down-work.md) |
+| 4    | [estimate](./references/step-04-estimate.md)               |
+| 5    | [generate docs](./references/step-05-generate-docs.md)     |
+| 6    | [create tickets](./references/step-06-create-tickets.md)   |
 
-If the user asks for changes at a gate, fix the work in that phase and show it again. If a change affects an earlier phase (for example, a new story at Phase 4), go back to that phase, then redo the next phases.
+If the user asks for changes at a gate, fix the work in that step and show it again. If a change affects an earlier step (for example, a new story at Step 4), go back to that step, then redo the next steps.
 
 ---
 
 ## Agile Principles
 
-Follow these in every phase:
+Follow these in every step:
 
 - **User value first** — every user story gives value to a user or the business on its own. If you cannot write it as _"As a `<persona>`, I want to `<action>` so that I can `<benefit>`"_, it is not a story.
 - **INVEST stories** — each story is Independent, Negotiable, Valuable, Estimable, Small, and Testable.

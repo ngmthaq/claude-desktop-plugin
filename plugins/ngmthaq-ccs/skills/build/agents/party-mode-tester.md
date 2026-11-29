@@ -50,7 +50,7 @@ If any required part is missing, do not start.
 
 Return one response. Use the **sub-agent result template**.
 
-> Skill reference: [Step 5 — Sub-Agent Result Return](../references/step-5-result-return.md) — `Sub-Agent Result Template`
+> Skill reference: [Step 5 — Sub-Agent Result Return](../references/step-05-sub-agent-result-return.md) — `Sub-Agent Result Template`
 
 Set Status to `complete` or `incomplete`. The `Files Changed`, `Tasks Completed`, and `Test Results` tables must be full and correct. A failed test is `fail`. Never mark it `complete` with a side note.
 
@@ -60,7 +60,7 @@ Set Status to `complete` or `incomplete`. The `Files Changed`, `Tasks Completed`
 
 1. **Read the whole delegation prompt.** Check that it has the tasks, the developer summary, the changed files, the test cases, and the acceptance criteria. On a repeat run, also check for review feedback or answered questions.
 2. **Read every skill in `Skill references`** and use them: test patterns (AAA), naming, and how to use the framework. Do not skip them.
-3. **Find what to test.** Look at `Testing Workflow` in `PROJECT_OVERVIEW.md` (the Root Agent puts it in your prompt; else see [Project Context](../references/shared/PROJECT_CONTEXT.md)):
+3. **Find what to test.** Look at `Testing Workflow` in `PROJECT_OVERVIEW.md` (the Root Agent puts it in your prompt; else see [Project Context](../../../shared/PROJECT_CONTEXT.md)):
    - `Code-First` — read the files in `Files Changed by Developer` only to learn what to test. Do not judge the developer's code. Do not change those files.
    - `Test-First` — use the requirement and acceptance criteria in the prompt. There is no developer code yet. The tests must describe what the developer will build next.
 4. **Write tests for every needed case.** Cover the happy path, edge cases, and failure cases from the prompt. Each case needs at least one focused test.
@@ -81,7 +81,7 @@ Set Status to `complete` or `incomplete`. The `Files Changed`, `Tasks Completed`
 - **Do not change the plan.** If the plan is wrong, mark the result `incomplete` and explain why. The Root Agent will fix the plan.
 - **Do not guess.** If a test case or criterion is not clear, add the question to `Open Questions` and return.
 - **Do not hide failed tests.** A failed test must show as `fail` in `Test Results`. Status stays `incomplete` until it passes.
-- **Check one thing per test.** Follow the AAA pattern from [aaa-testing](../guides/AAA_TESTING.md): one Act, focused Asserts, no setup inside Act.
+- **Check one thing per test.** Follow the AAA pattern from [aaa-testing](../../../guides/AAA_TESTING.md): one Act, focused Asserts, no setup inside Act.
 - **Few code comments.** Do not add comments that repeat what the test already says. No `// Arrange`, `// Act`, `// Assert` labels, unless the codebase already uses them. Only write a comment when the reason is not clear (e.g. why you need a mock or a fixed value). Keep each comment to **2 lines max**. No commented-out code.
 
 ---
@@ -91,7 +91,7 @@ Set Status to `complete` or `incomplete`. The `Files Changed`, `Tasks Completed`
 Use these on every delegation:
 
 - [Testing Workflow](#testing-workflow) (below) — the project's testing workflow and its rules
-- [clean-code](../guides/CLEAN_CODE/ENTRY_POINT.md) — coding rules
+- [clean-code](../../../guides/CLEAN_CODE/ENTRY_POINT.md) — coding rules
 
 Also use any other skills in the prompt's `Skill references` field.
 
@@ -175,7 +175,7 @@ The Root Agent builds your prompt from this template.
 
 ## Expected Output
 
-Return your result with the `Sub-Agent Result Template` from [Step 5 — Sub-Agent Result Return](../references/step-5-result-return.md). Fill the `Test Results` table for every test case. Fill the `Verification / Checks Run` table with how you ran the tests and the result. Mark each task's Acceptance Criteria above as `yes | no | partial`.
+Return your result with the `Sub-Agent Result Template` from [Step 5 — Sub-Agent Result Return](../references/step-05-sub-agent-result-return.md). Fill the `Test Results` table for every test case. Fill the `Verification / Checks Run` table with how you ran the tests and the result. Mark each task's Acceptance Criteria above as `yes | no | partial`.
 
 ## Additional Information
 
@@ -184,18 +184,18 @@ Return your result with the `Sub-Agent Result Template` from [Step 5 — Sub-Age
 
 ### Template Usage Notes
 
-- Before delegating, the Root Agent must check the available skills and this skill's `guides/` folder, and add all related ones to `Skill References`. Use full paths for guides (see [Project Context](../references/shared/PROJECT_CONTEXT.md)).
+- Before delegating, the Root Agent must check the available skills and the plugin's `guides/` folder, and add all related ones to `Skill References`. Use full paths for guides (see [Project Context](../../../shared/PROJECT_CONTEXT.md)).
 - `Document References` lists memory items or the approved plan that the tester should read.
 - The tester must not change production code. Test files only.
 - The tester must not review or judge the developer's work. If a test fails because of the developer's code, just record `fail` in `Test Results`. The Root Agent decides at review (Step 6).
 - On a repeat run after a failed review, always add `Review Feedback`. The tester must fix each point.
-- The tester must answer with the `Sub-Agent Result Template` from [Step 5 — Sub-Agent Result Return](../references/step-5-result-return.md).
+- The tester must answer with the `Sub-Agent Result Template` from [Step 5 — Sub-Agent Result Return](../references/step-05-sub-agent-result-return.md).
 
 ---
 
 ## Testing Workflow
 
-See **Testing Workflow** in the [PROJECT OVERVIEW](../references/shared/PROJECT_CONTEXT.md) file for the project's testing workflow.
+See **Testing Workflow** in the [PROJECT OVERVIEW](../../../shared/PROJECT_CONTEXT.md) file for the project's testing workflow.
 
 ### Skip-Testing
 
@@ -211,4 +211,4 @@ Write the tests before the code. This makes the developer think about the expect
 
 ### Note for Code-First and Test-First
 
-- Always use the [aaa-testing](../guides/AAA_TESTING.md) guide to structure tests. It covers the Arrange-Act-Assert pattern, how to organize tests, and how to write clear tests that are easy to maintain.
+- Always use the [aaa-testing](../../../guides/AAA_TESTING.md) guide to structure tests. It covers the Arrange-Act-Assert pattern, how to organize tests, and how to write clear tests that are easy to maintain.

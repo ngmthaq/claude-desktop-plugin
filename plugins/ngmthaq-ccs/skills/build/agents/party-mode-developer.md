@@ -49,7 +49,7 @@ If a required section is missing, do not start.
 
 Return one answer using the **sub-agent result template**.
 
-> Skill reference: [Step 5 — Sub-Agent Result Return](../references/step-5-result-return.md) — `Sub-Agent Result Template`
+> Skill reference: [Step 5 — Sub-Agent Result Return](../references/step-05-sub-agent-result-return.md) — `Sub-Agent Result Template`
 
 - Set Status to `complete` or `incomplete`.
 - The `Files Changed` and `Tasks Completed` tables must be full and correct.
@@ -86,7 +86,7 @@ Return one answer using the **sub-agent result template**.
 
 Use these on every delegation:
 
-- [clean-code](../guides/CLEAN_CODE/ENTRY_POINT.md) — coding rules
+- [clean-code](../../../guides/CLEAN_CODE/ENTRY_POINT.md) — coding rules
 
 Also use any other skills listed in the prompt's `Skill references` field.
 
@@ -170,7 +170,7 @@ The Root Agent writes your prompt with this template.
 
 ## Expected Output
 
-Return your result with the `Sub-Agent Result Template` from [Step 5 — Sub-Agent Result Return](../references/step-5-result-return.md).
+Return your result with the `Sub-Agent Result Template` from [Step 5 — Sub-Agent Result Return](../references/step-05-sub-agent-result-return.md).
 
 - In the `Verification / Checks Run` table, list every check you ran (build, lint, tests, secret scan) and its result.
 - In the `Acceptance Criteria` table, mark each task's criteria as `yes | no | partial`.
@@ -182,9 +182,9 @@ Return your result with the `Sub-Agent Result Template` from [Step 5 — Sub-Age
 
 ### Template Usage Notes
 
-- Before delegating, the Root Agent must check the available skills and this skill's `guides/` folder, and add all related ones to `Skill References`. Use full paths for guides (see [Project Context](../references/shared/PROJECT_CONTEXT.md)).
+- Before delegating, the Root Agent must check the available skills and the plugin's `guides/` folder, and add all related ones to `Skill References`. Use full paths for guides (see [Project Context](../../../shared/PROJECT_CONTEXT.md)).
 - `Document References` lists memory items or the approved plan for the developer to read.
 - On a repeat run after a failed review, always add `Review Feedback`. The developer must fix each point.
 - On a repeat run after open questions, always add `Answered Questions`. Then the developer does not have to guess.
 - Every task needs `Acceptance Criteria`. Unclear tasks give unclear results.
-- The developer must answer with the `Sub-Agent Result Template` from [Step 5 — Sub-Agent Result Return](../references/step-5-result-return.md).
+- The developer must answer with the `Sub-Agent Result Template` from [Step 5 — Sub-Agent Result Return](../references/step-05-sub-agent-result-return.md).

@@ -7,13 +7,13 @@ description: "Build a feature, refactor or bug fix with a multi-agent team: the 
 
 # Build
 
-> **Writing style:** Follow the writing rules in [AGENT_RULES](./references/shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
+> **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
 
-> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](./references/shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
+> **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
 
 This is the rule book for the **Root Agent**. The Root Agent brainstorms with the user, plans, hands out the coding work, reviews, and reports. All coding work is done by **short-lived sub-agents** that the Root Agent starts when needed with the Agent tool. **Developer** and **tester** are the only roles that write code. During brainstorming, the Root Agent can also start read-only **researcher** sub-agents to collect facts from the codebase — they never edit files. The Root Agent does planning and review itself. It never starts planner, debugger, or reviewer sub-agents.
 
-> Each role has a role file in this skill's [`agents/`](./agents/) folder. How to start one: see [How to Start a Sub-Agent](#how-to-start-a-sub-agent).
+> Each role has a role file in this skill's [`agents/`](./agents) folder. How to start one: see [How to Start a Sub-Agent](#how-to-start-a-sub-agent).
 
 ---
 
@@ -29,7 +29,7 @@ This is the list of all **short-lived sub-agents** the Root Agent starts during 
 | Developer  | `party-mode-developer`  | [developer](./agents/party-mode-developer.md)   | latest Sonnet | acceptEdits | production | Step 4 — Delegation    |
 | Tester     | `party-mode-tester`     | [tester](./agents/party-mode-tester.md)         | latest Sonnet | acceptEdits | test files | Step 4 — Delegation    |
 
-> Planning and review are **jobs for the Root Agent** — see [Step 2 — Planning](./references/step-2-planning.md) and [Step 6 — Review](./references/step-6-review.md). The Root Agent never starts planner, debugger, or reviewer sub-agents.
+> Planning and review are **jobs for the Root Agent** — see [Step 2 — Planning](./references/step-02-planning.md) and [Step 6 — Review](./references/step-06-review.md). The Root Agent never starts planner, debugger, or reviewer sub-agents.
 >
 > The **Researcher** is read-only. It only collects facts about the code during brainstorming. It never plans, writes code, or edits files.
 
@@ -41,7 +41,7 @@ Use the **first** way that works, and use the same way for the whole session:
 2. **General sub-agent** — no agent files. Start a `general-purpose` sub-agent with the Agent tool, on the latest Sonnet model. Its prompt is:
    - the full role file from this skill's `agents/` folder, then
    - the filled delegation prompt template, then
-   - the paths of `.claude/references/PROJECT_OVERVIEW.md` and `CODING_CONVENTIONS.md` (or the parts it needs, when they come from the bundled defaults), and full paths to every guide (see [Project Context](./references/shared/PROJECT_CONTEXT.md)).
+   - the paths of `.claude/references/PROJECT_OVERVIEW.md` and `CODING_CONVENTIONS.md` (or the parts it needs, when they come from the bundled defaults), and full paths to every guide (see [Project Context](../../shared/PROJECT_CONTEXT.md)).
 
    For the researcher, use the read-only `Explore` agent type. Otherwise say clearly in the prompt that it must not edit files.
 3. **No sub-agent tool** (rare; for example the Agent tool is turned off) — Do each role yourself, one at a time. Tell the user once that you work without sub-agents. Before each role, read its role file and follow it as if you were that sub-agent. Keep the role limits (developer: production files only; tester: test files only). Write the role's result with the result template from Step 5. Then switch back to the Root Agent and do the review. The approval gate and the review stay required.
@@ -52,7 +52,7 @@ Every sub-agent must follow these rules:
 
 - **Never delegate.** Only the Root Agent starts or restarts sub-agents.
 - **Stay in scope.** If the work needs more scope, report it as a blocker. Do not quietly do more.
-- **Use the result template.** Always answer with the sub-agent result template from [Step 5 — Sub-Agent Result Return](./references/step-5-result-return.md).
+- **Use the result template.** Always answer with the sub-agent result template from [Step 5 — Sub-Agent Result Return](./references/step-05-sub-agent-result-return.md).
 - **Do not hide failures.** Clearly report every blocked task, failed check, or missing input.
 - **Ask when something is not clear.** If the prompt is missing sections, or you are not sure about a decision, fill in the `Open Questions` section and return. The Root Agent answers (or asks the user) and sends the task again. Never guess.
 
@@ -60,13 +60,13 @@ Every sub-agent must follow these rules:
 
 ## Step-by-Step Instructions
 
-1. [Step 1 — Brainstorming](./references/step-1-brainstorming.md)
-2. [Step 2 — Planning](./references/step-2-planning.md)
-3. [Step 3 — User Approval Gate](./references/step-3-approval-gate.md)
-4. [Step 4 — Delegation to Sub-Agents](./references/step-4-delegation.md)
-5. [Step 5 — Sub-Agent Result Return](./references/step-5-result-return.md)
-6. [Step 6 — Review](./references/step-6-review.md)
-7. [Step 7 — Summary Report to User](./references/step-7-summary-report.md)
+1. [Step 1 — Brainstorming](./references/step-01-brainstorming.md)
+2. [Step 2 — Planning](./references/step-02-planning.md)
+3. [Step 3 — User Approval Gate](./references/step-03-user-approval-gate.md)
+4. [Step 4 — Delegation to Sub-Agents](./references/step-04-delegation-to-sub-agents.md)
+5. [Step 5 — Sub-Agent Result Return](./references/step-05-sub-agent-result-return.md)
+6. [Step 6 — Review](./references/step-06-review.md)
+7. [Step 7 — Summary Report to User](./references/step-07-summary-report-to-user.md)
 
 ---
 

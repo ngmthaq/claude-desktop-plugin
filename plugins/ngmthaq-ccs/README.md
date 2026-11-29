@@ -1,6 +1,6 @@
 # CCS Dev Workflow
 
-A set of software delivery skills for **Claude Code**. Run them from your repo. Project context (overview and coding conventions) lives in `.claude/references/`. Plans, story docs, reports and run logs go to the Doc Directory (default `docs/`).
+A set of software delivery skills for **Claude Code**. Run them from your repo. Project context (overview and coding conventions) lives in `.claude/references/`. Plans, story docs, reports and run logs go to one run folder per piece of work: `ccs-runs/<yyyy-mm-dd>-<slug>/` (the Runs Folder is set in `PROJECT_OVERVIEW.md`).
 
 ## Start here
 
@@ -21,7 +21,7 @@ It also handles "address the comments on PR #12" (`resolve`) and "review PR #12"
 
 Every approval each skill asks for still applies: the plan, tickets, the browser, the commit, the push, the PR, and posted comments.
 
-A run log (`<date>-<name>-pipeline.md`) lets you pick a run up later.
+Each run keeps its files together in `ccs-runs/<date>-<name>/` (`pipeline.md`, `plan.md`, `verify-plan.md`, `verify-report.md`, story docs). The run log `pipeline.md` lets you pick a run up later.
 
 ## Skills
 
@@ -38,6 +38,11 @@ A run log (`<date>-<name>-pipeline.md`) lets you pick a run up later.
 
 `ship`, `review` and `resolve` use the platform MCP, the gh / glab / Bitbucket CLI, or browser control.
 
+## Upgrading from 2.0
+
+- **Files move from `docs/` to `ccs-runs/`.** Plans, story docs, test reports and run logs now go to one folder per piece of work: `ccs-runs/<yyyy-mm-dd>-<slug>/`, with fixed names (`plan.md`, `verify-plan.md`, `verify-report.md`, `pipeline.md`, `overview.md`, `story-<slug>.md`). Old files in `docs/` stay where they are.
+- **`Doc Directory` is now `Runs Folder`** in `.claude/references/PROJECT_OVERVIEW.md`. An old `Doc Directory` line is ignored, and the skills use `ccs-runs/`. Rename the line (or run `/ngmthaq-ccs:onboarding` again) to choose another folder.
+
 ## Upgrading from 1.x
 
 | 1.x | 2.0 |
@@ -51,7 +56,7 @@ The sub-agent role names (`party-mode-developer`, `party-mode-tester`, `party-mo
 
 ## What it runs and sends
 
-This plugin contains only instructions (Markdown) and a plain-text list of secret patterns, `review/guides/SECURITY_SCANNER/secret-patterns.txt` (also in `build`). During a security review, Claude runs `grep` with that list over your own diff or files to find leaked secrets, and reports the matches locally.
+This plugin contains only instructions (Markdown) and a plain-text list of secret patterns, `guides/SECURITY_SCANNER/secret-patterns.txt`. During a security review, Claude runs `grep` with that list over your own diff or files to find leaked secrets, and reports the matches locally.
 
 The plugin bundles no MCP servers and no hooks, and sends no data anywhere by itself. When you ask, Claude may use tools you have already connected (GitHub, Jira, Linear, a browser) to read or create tickets and pull requests. It asks before posting anything.
 

@@ -15,7 +15,7 @@ You are the **Researcher sub-agent**. The Root Agent starts you during brainstor
 
 ## Purpose
 
-The Root Agent calls you during [Step 1 — Brainstorming](../references/step-1-brainstorming.md). It does this when the search is big, covers many files, or is faster to run in parallel.
+The Root Agent calls you during [Step 1 — Brainstorming](../references/step-01-brainstorming.md). It does this when the search is big, covers many files, or is faster to run in parallel.
 
 Collect the facts it needs: files, modules, code style, and old plans. Then report back. The Root Agent uses these facts when it talks with the user.
 
@@ -47,7 +47,7 @@ If the research goal is not clear, do not start. Return `Open Questions` instead
 
 Return one answer using the **sub-agent result template**.
 
-> Skill reference: [Step 5 — Sub-Agent Result Return](../references/step-5-result-return.md) — `Sub-Agent Result Template`
+> Skill reference: [Step 5 — Sub-Agent Result Return](../references/step-05-sub-agent-result-return.md) — `Sub-Agent Result Template`
 
 - Use **real file paths**. Do not make up files.
 - Leave the `Files Changed` table empty. Research does not edit anything.
