@@ -23,7 +23,7 @@ const opt = (name, def) => {
 };
 const flag = (name) => args.includes(`--${name}`);
 if (!slug) {
-  console.error("Usage: node scripts/build-timeline.mjs <slug> [--voice V] [--rate +8%] [--silent] [--force] [--only s01,s02]");
+  console.error("Usage: node scripts/build-timeline.mjs <slug> [--voice V] [--rate +8%] [--silent] [--force] [--only s01,s02] [--retries 8]");
   process.exit(1);
 }
 
@@ -46,6 +46,8 @@ const only = opt("only", "")
   .filter(Boolean);
 const PAD_SEC = script.scenePadding ?? 0.35; // breathing room after each scene's narration
 const CHARS_PER_SEC = 15; // rough Vietnamese speaking speed for --silent estimates
+const RETRIES = Math.max(1, parseInt(opt("retries", "8"), 10) || 8); // edge-tts tries per scene
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 const audioDir = path.join(dir, "audio");
 fs.mkdirSync(audioDir, { recursive: true });
@@ -124,14 +126,25 @@ for (const s of script.scenes) {
   if (!silent && narration) {
     if (wanted && (force || !usable(mp3))) {
       process.stdout.write(`TTS ${s.id} … `);
-      const r = spawnSync(
-        "edge-tts",
-        ["--voice", s.voice ?? voice, `--rate=${s.rate ?? rate}`, "--text", spoken, "--write-media", mp3, "--write-subtitles", vtt],
-        { stdio: ["ignore", "ignore", "pipe"] },
-      );
-      if (r.status !== 0) {
+      // Microsoft's Vietnamese voices fail in short bursts (NoAudioReceived, empty file),
+      // even for text that works a moment later. Retry with growing waits before giving up.
+      let r;
+      for (let attempt = 1; attempt <= RETRIES; attempt++) {
+        r = spawnSync(
+          "edge-tts",
+          ["--voice", s.voice ?? voice, `--rate=${s.rate ?? rate}`, "--text", spoken, "--write-media", mp3, "--write-subtitles", vtt],
+          { stdio: ["ignore", "ignore", "pipe"] },
+        );
+        if (r.status === 0 && usable(mp3)) break;
         for (const f of [mp3, vtt]) fs.rmSync(f, { force: true });
-        console.error(`\nedge-tts failed for ${s.id} (needs internet access to Microsoft's TTS service):\n${String(r.stderr).split("\n").slice(-3).join("\n")}`);
+        if (attempt < RETRIES) {
+          const wait = Math.min(2 ** attempt, 30);
+          process.stdout.write(`no audio, retry ${attempt}/${RETRIES - 1} in ${wait}s … `);
+          sleep(wait * 1000);
+        }
+      }
+      if (!usable(mp3)) {
+        console.error(`\nedge-tts failed for ${s.id} after ${RETRIES} tries (needs internet access to Microsoft's TTS service; it also fails in short bursts — wait a minute and re-run, finished scenes are kept):\n${String(r.stderr).split("\n").slice(-3).join("\n")}`);
         process.exit(3);
       }
       console.log("ok");

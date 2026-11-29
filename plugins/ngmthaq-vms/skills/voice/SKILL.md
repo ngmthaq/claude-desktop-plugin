@@ -14,6 +14,7 @@ node scripts/build-timeline.mjs <slug> --force         # re-voice everything
 node scripts/build-timeline.mjs <slug> --only s03,s05 --force   # re-voice some scenes
 node scripts/build-timeline.mjs <slug> --voice vi-VN-NamMinhNeural --rate +10%
 node scripts/build-timeline.mjs <slug> --silent        # no TTS: estimate durations (preview only)
+node scripts/build-timeline.mjs <slug> --retries 12    # more tries per scene when the service is flaky (default 8)
 ```
 
 It writes `public/videos/<slug>/audio/<id>.mp3` (+ `.vtt`) and `timeline.json` (scene durations in
@@ -25,6 +26,11 @@ edge-tts is a free Python CLI that calls Microsoft's online TTS (needs internet,
 `pipx install edge-tts` (or `pip install --user edge-tts`). Claude's cloud workspace usually can't
 reach that service — voice on the user's computer. If it's missing or fails, tell the user
 the install command and continue with `--silent` so the rest of the pipeline can be previewed.
+
+The Vietnamese voices sometimes fail in short bursts with `NoAudioReceived` (an empty file), even
+for text that works a minute later — it is not the text and not the network. The script retries each
+scene up to 8 times with growing waits (2s … 30s) and keeps the scenes it already voiced. If it still
+stops, wait a minute and run the same command again; do not rewrite the narration to dodge it.
 
 ## Voices
 - `vi-VN-HoaiMyNeural` — female, warm; default, good for explainers.

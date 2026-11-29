@@ -1,7 +1,7 @@
 {
   "name": "ngmthaq-vms",
   "displayName": "VMS Video Maker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Video maker skills for Claude: turn a topic into an animated explainer video — script, free Vietnamese voiceover, Remotion (React + GSAP + Three.js) animation rendered to MP4 in 9:16 and 16:9, plus captions, covers and publish copy for TikTok and YouTube.",
   "author": { "name": "ngmthaq", "url": "https://github.com/ngmthaq" },
   "homepage": "https://github.com/ngmthaq/claude-desktop-plugin",
