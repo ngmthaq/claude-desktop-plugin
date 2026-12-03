@@ -1,6 +1,6 @@
 ---
 name: pipeline
-description: End-to-end "make me a video" orchestrator for the vms (video maker skill) set — turns a topic into finished animated explainer videos (9:16 for TikTok/Shorts, 16:9 for YouTube) with voiceover, captions and publish copy, by running ngmthaq-vms:script → ngmthaq-vms:voice → ngmthaq-vms:render → ngmthaq-vms:publish in order. Use whenever the user asks to make, produce or render a video/clip/short/TikTok/YouTube video about a topic, says "làm video", "tạo video", "video giải thích", "/ngmthaq-vms:pipeline", or hands over a topic and expects a finished MP4 — even if they don't name the individual steps.
+description: End-to-end "make me a video" orchestrator for the vms (video maker skill) set — turns a topic into finished animated explainer videos (9:16 for TikTok/Shorts, 16:9 for YouTube) with voiceover, captions and publish copy, by running ngmthaq-vms:script → ngmthaq-vms:voice → live preview and edits in Remotion Studio (opened automatically in a browser panel) → ngmthaq-vms:render → ngmthaq-vms:publish in order. Use whenever the user asks to make, produce or render a video/clip/short/TikTok/YouTube video about a topic, says "làm video", "tạo video", "video giải thích", "/ngmthaq-vms:pipeline", or hands over a topic and expects a finished MP4 — even if they don't name the individual steps.
 ---
 
 # ngmthaq-vms:pipeline — topic → finished video
@@ -10,8 +10,8 @@ script, a free TTS voices it, Remotion (React) animates and renders it. The user
 to write code; your job is to drive the steps and only stop where a human decision adds value.
 
 ```
-topic ──ngmthaq-vms:script──▶ script.json ──ngmthaq-vms:voice──▶ audio + timeline.json ──ngmthaq-vms:render──▶ MP4 (9:16, 16:9)
-                                                                           └──ngmthaq-vms:publish──▶ publish.md + cover/thumbnail
+topic ──script──▶ script.json ──voice──▶ audio + timeline.json ──render: live Studio preview & edits──▶ MP4 (9:16, 16:9)
+                                                    └──publish──▶ publish.md + cover/thumbnail
 ```
 
 ## 0. Find or create the studio
@@ -39,9 +39,23 @@ Run `node scripts/build-timeline.mjs <slug>` → audio + `timeline.json`. If no 
 (VieNeu-TTS not installed and edge-tts missing or offline), tell the user how to install VieNeu, and meanwhile continue with `--silent` so they can see
 a preview; re-run without `--silent` once TTS works.
 
-## 3. Render — follow the ngmthaq-vms:render skill
-Write any custom scenes, run `scripts/stills.sh <slug>`, **look at the stills** and fix layout
-problems, then `scripts/render.sh <slug> both`.
+## 3. Live preview & edit — ngmthaq-vms:render, "Live preview & editing in Remotion Studio"
+Write any custom scenes (`npx tsc --noEmit`), then **open the live page automatically**. Don't render
+first and ask the user to review the MP4:
+`bash scripts/studio.sh <slug>`, then open the printed `VMS_LIVE_URL` in a browser the user can see:
+Studio on the left, this Claude session live on the right, with a message box. Start
+`node scripts/live-bridge.mjs wait` in the background so panel messages reach you. Walk through
+the scenes there: seek each one, take a screenshot, fix obvious layout problems yourself, and tell
+the user it's ready for their comments, in the terminal or in the panel.
+
+**Checkpoint (default):** the user reviews in the page and asks for changes, in the terminal or the
+panel. You make each change in the files and show it in the open page (hot reload, or re-voice one
+scene and restart `studio.sh`), re-arming `wait` after each panel message. Repeat until they say to render.
+With no browser, or in fully automatic runs, use `scripts/stills.sh <slug>` and look at the stills instead.
+
+## 3b. Render — follow the ngmthaq-vms:render skill
+`bash scripts/studio.sh stop`, then `scripts/render.sh <slug> both` (in the background for long
+videos), then check the MP4 files.
 
 ## 4. Publish copy — follow the ngmthaq-vms:publish skill
 Write `out/<slug>/publish.md` and export cover/thumbnail with `scripts/cover.sh <slug>`.

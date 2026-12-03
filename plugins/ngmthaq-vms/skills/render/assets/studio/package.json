@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio",
+    "live": "bash scripts/studio.sh",
     "check": "tsc --noEmit",
     "tts": "node scripts/build-timeline.mjs",
     "stills": "bash scripts/stills.sh",

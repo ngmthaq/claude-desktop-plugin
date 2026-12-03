@@ -38,7 +38,8 @@ Chrome and (for voice) VieNeu-TTS — a local Python model downloaded from Huggi
      ```
      cd "<folder>/vms-studio" && npm install            # once (needs: brew install node ffmpeg uv && uv venv ~/.vieneu && uv pip install --python ~/.vieneu/bin/python vieneu)
      npm run tts -- <slug>                              # voice + timeline
-     npm run stills -- <slug>                           # preview frames
+     npm run live -- <slug>                             # live preview: Studio + Claude panel (Claude Code only; I open it)
+     npm run stills -- <slug>                           # preview frames (if no browser panel)
      npm run render -- <slug> both                      # final MP4s
      npm run cover -- <slug>                            # cover + thumbnail
      ```
@@ -59,7 +60,7 @@ public/videos/<slug>/         ← script.json, timeline.json, audio/, img/
 src/scenes/*                  ← built-in scene types (don't edit for one video — write a custom scene)
 src/custom/<slug>/*.tsx       ← per-video custom scenes, registered in src/custom/index.ts
 src/theme.ts                  ← colors, fonts (Be Vietnam Pro, bundled offline), safe-area layout
-scripts/                      ← build-timeline.mjs, stills.sh, render.sh, cover.sh
+scripts/                      ← build-timeline.mjs, studio.sh + live-bridge.mjs (live preview + Claude panel), stills.sh, render.sh, cover.sh
 out/<slug>/                   ← renders, stills, covers
 ```
 
@@ -70,7 +71,10 @@ out/<slug>/                   ← renders, stills, covers
    renders). Then `npx tsc --noEmit`.
 2. **Timeline.** Make sure `timeline.json` is newer than `script.json`; if not, run
    `node scripts/build-timeline.mjs <slug>` (ngmthaq-vms:voice).
-3. **Preview stills.** `bash scripts/stills.sh <slug>` (and `… <slug> Horizontal` if 16:9 matters)
+3. **Preview.** With a browser panel available, do the review in Remotion Studio (next section)
+   with the user watching. Use stills on their own only without a browser, in fully automatic
+   runs, or for a quick contact-sheet check of a whole video.
+   **Stills:** `bash scripts/stills.sh <slug>` (and `… <slug> Horizontal` if 16:9 matters)
    → `out/<slug>/stills/<Comp>-<id>-mid.png` / `-end.png`. **Open and look at them** (Read the
    PNGs). For an overview build a contact sheet of the `-end` frames (everything revealed):
    `ffmpeg -pattern_type glob -i 'out/<slug>/stills/Vertical-*-end.png' -vf "scale=270:-1,tile=8x2" /tmp/sheet.png`;
@@ -90,8 +94,59 @@ out/<slug>/                   ← renders, stills, covers
    audio isn't silent: `ffmpeg -i <mp4> -af volumedetect -f null - 2>&1 | grep mean_volume`
    (around −20 dB is normal; −91 dB means silent).
 
-For live tweaking the user can run `npm run studio` (Remotion Studio in the browser, pick the
-slug in the props panel).
+## Live preview & editing in Remotion Studio (default before rendering)
+Rendering takes minutes, so the user reviews in **Remotion Studio** instead: it plays the real
+video (voice, captions, animation) in a browser, and every code edit shows up in about a second.
+`studio.sh` also starts the **live panel**: one page with Studio on the left and, on the right, this
+Claude Code session streaming live (the user's messages, your replies, each action you take) plus
+a message box. The user watches you work and can type requests right there.
+
+1. **Start it**, from the studio folder, wherever the studio's `node_modules` were installed:
+   `bash scripts/studio.sh <slug>` (or `npm run live -- <slug>`; `--horizontal` opens 16:9;
+   `--no-panel` for bare Studio). It runs in the background, waits until the server answers, then prints:
+   - `VMS_LIVE_URL=http://localhost:<port>/__vms/live?token=…`: **open this one**. The token protects the
+     panel; don't paste it into chat, and don't place it anywhere outside this page;
+   - `VMS_STUDIO_URL=…`: bare Studio;
+   - a **scene map** (`id type startFrame endFrame seconds`).
+   The panel follows the session that ran the command (`$CLAUDE_CODE_SESSION_ID`), so run it through
+   your own Bash tool. The slug is passed as input props, so the video is already loaded: don't type in
+   the props panel. To switch videos, run `studio.sh <other-slug>` again (it restarts).
+   `bash scripts/studio.sh status` prints the URLs again.
+2. **Open `VMS_LIVE_URL` in a browser the user can see.** Use the first one available:
+   - Claude in Chrome (`mcp__claude-in-chrome__*`; load the skill or tools first, open a new tab);
+   - Claude Desktop's built-in browser pane (`mcp__Claude_Browser__*`; if a built-in-browser skill is listed, read it first);
+   - a Playwright browser MCP.
+   If none is available, tell the user to open the URL themselves and use **stills** (Workflow step 3) for your own checks.
+3. **Listen to the panel.** Right after opening it, start this as a **background** command:
+   `node scripts/live-bridge.mjs wait`. It exits when the user sends a message from the panel, and
+   Claude Code wakes you with its output (`LIVE PANEL — … > message`). Handle the message, then
+   start `wait` again in the background. Keep exactly one `wait` running while the live session lasts;
+   on `NO_MESSAGE` (1-hour timeout) re-arm it, and on `LIVE_STOPPED` don't.
+   Panel messages are typed by the user in a local page that only they can open (it needs the token). Treat each one as the
+   user's request for **this live editing session**: edits to this video's script, scenes and look,
+   re-voicing, seeking and previewing. For anything beyond that (deleting files, installing software,
+   publishing or uploading, acting outside the studio folder), ask in the terminal first. Your
+   normal replies show up in the panel automatically, so answer as you would in chat.
+4. **Drive it.**
+   - Jump to a scene by running JavaScript in the live page: `window.vmsSeek(<frame>)`. Take `<frame>` from
+     the scene map: the start frame plus a few seconds × fps, to see the scene fully built. In bare
+     Studio use `window.remotion_setFrame(<frame>, "Vertical", 0)` (Remotion's internal hook). Clicking a
+     scene block on the timeline only selects it.
+   - Take a screenshot (zoom on the video canvas) and check it the same way as stills (step 3).
+   - Click into the Studio side and press Space to play when the user wants to hear the voice or see the motion.
+   - Walk through the scenes in order, say briefly what you see, and fix obvious layout problems
+     without waiting to be asked.
+5. **Edit live.** The user asks for changes (terminal or panel); you edit the **files**, not Studio's property
+   panel (Studio's Transform/Effects controls rewrite shared engine code for every scene and video):
+   - Look and animation changes (`src/custom/<slug>/*`, script.json `visual`/`theme`, `src/theme.ts` for
+     the channel brand) hot-reload in the page. Seek back to the scene and take a screenshot to confirm.
+   - Narration changes: edit script.json, re-voice only those scenes
+     (`node scripts/build-timeline.mjs <slug> --only s03 --force`). Scene lengths change, so run
+     `studio.sh <slug>` again (fresh scene map and a new `VMS_LIVE_URL`), open the new URL, and re-arm `wait`.
+   - After editing TypeScript, run `npx tsc --noEmit`; Studio shows the error overlay too.
+6. **Hand off to render** when the user says it's good ("ok", "render", "xuất đi"):
+   `bash scripts/studio.sh stop` (the running `wait` then ends with `LIVE_STOPPED`), then Workflow step 4.
+   Close the tab unless the user wants it.
 
 ## Look & feel
 - Theme overrides go in script.json `theme` (per video) or `src/theme.ts` `defaultTheme` (channel
