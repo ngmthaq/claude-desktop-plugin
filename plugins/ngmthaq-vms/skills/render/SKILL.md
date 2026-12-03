@@ -1,6 +1,6 @@
 ---
 name: render
-description: Build and render vms animated videos with Remotion (React + GSAP + Three.js) — set up the vms studio project, write custom animated scenes, preview stills, and render MP4 in 9:16 (TikTok/Reels/Shorts) and 16:9 (YouTube). Use when the user wants to render/export a vms video, set up or update the video studio, add or fix an animation/scene, change the look (colors, fonts, captions), or as step 3 of ngmthaq-vms:pipeline. Also use for "dựng video", "xuất video", "render lại", "sửa cảnh".
+description: Build and render vms animated videos with Remotion (React + Motion + GSAP + Three.js) — set up the vms studio project, write custom animated scenes, preview stills, and render MP4 in 9:16 (TikTok/Reels/Shorts) and 16:9 (YouTube). Use when the user wants to render/export a vms video, set up or update the video studio, add or fix an animation/scene, change the look (colors, fonts, captions), or as step 3 of ngmthaq-vms:pipeline. Also use for "dựng video", "xuất video", "render lại", "sửa cảnh".
 ---
 
 # ngmthaq-vms:render — timeline.json → MP4

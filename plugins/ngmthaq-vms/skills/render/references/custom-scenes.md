@@ -45,16 +45,18 @@ The voice decides when things should appear. `useCue("root")` returns the frame 
 at which the narration says "root", estimated from the caption timings — so make the visual land on
 that word. Put the cue words in `visual` (as above) so script and animation stay linked. Other helpers
 in `src/lib/anim.ts`: `useStagger(n)` (even spread — fine for lists the voice reads in order),
-`useEnter(delay)` (spring 0→1), `useExit()` (fade at the end), `useGsap(build)`, `fitSize(text, base, chars)`.
+`useEnter(delay)` (spring 0→1), `useExit()` (fade at the end), `useMotion(build)`, `useGsap(build)`,
+`fitSize(text, base, chars)`.
 Check the `-mid` still: what's on screen should match what the voice is saying at that moment.
 
 ## Rules (why they matter)
 Remotion renders each frame independently, possibly out of order and in parallel tabs. Anything
 that depends on wall-clock time or hidden state produces flicker or different output per render.
 
-- **Derive everything from `frame`.** Use `interpolate`, `spring`, or `useGsap` (GSAP timeline that
-  is *seeked* to `frame / fps`). No CSS transitions/animations, no `setTimeout`, no
-  `requestAnimationFrame`, no GSAP running on its own ticker.
+- **Derive everything from `frame`.** Use `interpolate`, `spring`, `useMotion` or `useGsap` (both
+  pause the animation and set it to `frame / fps`). No CSS transitions/animations, no `setTimeout`, no
+  `requestAnimationFrame`, no GSAP running on its own ticker, and no Motion React API (`<motion.div>`,
+  `AnimatePresence`, `whileInView`, `useAnimate`): those run on the browser clock and flicker in renders.
 - **No `Math.random()`** — use `random("seed")` from `remotion` or a fixed list.
 - **Size with `L.unit`**, not pixels, so the scene works at 1080×1920 and 1920×1080. Check
   `L.vertical` to change layout direction. Stay inside `SceneShell` so content respects the TikTok
@@ -67,6 +69,36 @@ that depends on wall-clock time or hidden state produces flicker or different ou
   `<Img src={staticFile("videos/<slug>/img/x.svg")} />` (`Img` waits for loading; plain `<img>` may
   render blank). Inline SVG in JSX is often simplest.
 - Keep text in Vietnamese with the theme font (`t.font`) so diacritics render correctly.
+
+## Which animation tool
+Pick by need, in this order, and stay consistent within a scene:
+
+| Need | Use |
+|---|---|
+| One value fading, sliding or scaling in, synced to a cue | `interpolate` / `spring` (or `useEnter`) |
+| Several steps or elements in sequence, keyframes, colour tweens | **`useMotion`** (Motion `animate()` sequence) |
+| Text split into letters/words, SVG morphing or line drawing, long timelines with labels and nesting | **`useGsap`** (GSAP timeline; SplitText, MorphSVG and DrawSVG are free) |
+
+## Motion example
+```tsx
+import { animate } from "motion";
+const { fps } = useVideoConfig();
+const card = useRef<HTMLDivElement>(null);
+const badge = useRef<HTMLDivElement>(null);
+const at = useCue("container") / fps;           // seconds into the scene, from the narration
+useMotion(() => animate([
+  [card.current!, { y: [L.unit * 20, 0], opacity: [0, 1] }, { duration: 0.6, ease: "easeOut" }],
+  [badge.current!, { scale: [0, 1.15, 1] }, { duration: 0.5, at }],
+  [badge.current!, { backgroundColor: [t.accent, t.accent2] }, { duration: 0.4, at: "+0.3" }],
+]));
+return (<>
+  <div ref={card} style={{ opacity: 0 }} />     {/* initial style = the first keyframe */}
+  <div ref={badge} style={{ transform: "scale(0)" }} />
+</>);
+```
+Give every value its start and end as a keyframe array (`[from, to]`): there is no earlier state to
+animate from in a render. `at` takes seconds, `"+0.3"`/`"-0.2"` (relative to the previous step) or a label.
+`build` runs once when the scene mounts, so read `useCue` values before calling `useMotion`, not inside `build`.
 
 ## GSAP example
 ```tsx

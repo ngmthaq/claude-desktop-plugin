@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useRef } from "react";
 import type { CaptionChunk } from "../types";
 import gsap from "gsap";
+import type { AnimationPlaybackControls } from "motion";
 import {
   Easing,
   interpolate,
@@ -59,6 +60,34 @@ export const useGsap = (build: (tl: gsap.core.Timeline) => void) => {
   }, []);
   useLayoutEffect(() => {
     tlRef.current?.seek(frame / fps, false);
+  }, [frame, fps]);
+};
+
+/**
+ * Drive a Motion (motion.dev) animation from Remotion's frame clock — the Motion twin of useGsap.
+ * `build` creates the animation with Motion's `animate()` (one element or a sequence); the hook
+ * pauses it and sets its time to frame / fps on every frame, so renders are deterministic.
+ * Never use <motion.*> components, AnimatePresence or whileInView: they run on their own clock.
+ *
+ *   const box = useRef<HTMLDivElement>(null);
+ *   useMotion(() => animate([
+ *     [box.current!, { y: [80, 0], opacity: [0, 1] }, { duration: 0.6, ease: "easeOut" }],
+ *     [box.current!, { scale: [1, 1.1, 1] }, { duration: 0.4, at: 1.2 }],
+ *   ]));
+ */
+export const useMotion = (build: () => AnimationPlaybackControls) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const ctlRef = useRef<AnimationPlaybackControls | null>(null);
+  useLayoutEffect(() => {
+    const ctl = build();
+    ctl.pause();
+    ctlRef.current = ctl;
+    return () => ctl.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useLayoutEffect(() => {
+    if (ctlRef.current) ctlRef.current.time = frame / fps;
   }, [frame, fps]);
 };
 

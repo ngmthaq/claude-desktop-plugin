@@ -1,6 +1,6 @@
 # VMS Video Maker
 
-Video maker skills for Claude. Give it a topic and it produces an animated explainer video: Claude writes the script, a free local TTS ([VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS)) reads it in Vietnamese, and Remotion (React + GSAP + Three.js) animates and renders MP4 in 9:16 (TikTok, Reels, Shorts) and 16:9 (YouTube). No coding needed from you.
+Video maker skills for Claude. Give it a topic and it produces an animated explainer video: Claude writes the script, a free local TTS ([VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS)) reads it in Vietnamese, and Remotion (React + Motion + GSAP + Three.js) animates and renders MP4 in 9:16 (TikTok, Reels, Shorts) and 16:9 (YouTube). No coding needed from you.
 
 ## Skills
 
