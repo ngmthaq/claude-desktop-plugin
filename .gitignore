@@ -1,3 +1,8 @@
 .DS_Store
 Thumbs.db
 __MACOSX/
+
+# vms studio template: generated when an example video is built (only script.json is source)
+plugins/ngmthaq-vms/skills/render/assets/studio/public/videos/example-*/timeline.json
+plugins/ngmthaq-vms/skills/render/assets/studio/public/videos/example-*/credits.json
+plugins/ngmthaq-vms/skills/render/assets/studio/public/videos/example-*/img/
