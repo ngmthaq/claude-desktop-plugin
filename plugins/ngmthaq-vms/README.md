@@ -14,6 +14,8 @@ Kinds of video (they mix):
 | News clippings (cắt báo) | paper, web and tabloid clippings dropped on a desk or cork board, a highlighter and red pen that follow the voice, rubber stamps; headlines are written as summaries with the source named |
 | 3D | free CC0 `.glb` models with their animations, a globe with country borders, orbits, camera fly-throughs |
 
+Every video opens **hook-first**: the first ~7 seconds show the result (a real screenshot behind a big result card and a stamp headline, or a score gauge jumping), with the voice starting at 0:00, instead of a static title card. Viewers decide in the first 2 seconds whether to keep watching.
+
 ## Skills
 
 | Skill | What it does |
