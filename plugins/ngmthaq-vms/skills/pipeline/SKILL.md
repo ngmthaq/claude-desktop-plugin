@@ -1,6 +1,6 @@
 ---
 name: pipeline
-description: End-to-end "make me a video" orchestrator for the vms (video maker skill) set — turns a topic or a story into finished animated videos (tech explainers, fairy tales/fables with talking characters and several voices, image slideshows with voiceover, general-knowledge videos with maps, charts, timelines and quizzes, 3D) in 9:16 for TikTok/Shorts and 16:9 for YouTube, with voiceover, captions and publish copy, by running ngmthaq-vms:script → ngmthaq-vms:voice → live preview and edits in Remotion Studio (opened automatically in a browser panel) → ngmthaq-vms:render → ngmthaq-vms:publish in order. Use whenever the user asks to make, produce or render a video/clip/short/TikTok/YouTube video about a topic or story, says "làm video", "tạo video", "video giải thích", "video kể chuyện", "video truyện cổ tích", "video kiến thức", "video slideshow ảnh", "/ngmthaq-vms:pipeline", or hands over a topic and expects a finished MP4 — even if they don't name the individual steps.
+description: End-to-end "make me a video" orchestrator for the vms (video maker skill) set — turns a topic or a story into finished animated videos (tech explainers, fairy tales/fables with talking characters and several voices, image slideshows with voiceover, general-knowledge videos with maps, charts, timelines and quizzes, 3D) in 9:16 for TikTok/Shorts and 16:9 for YouTube, with voiceover, captions and publish copy, by running ngmthaq-vms:script → ngmthaq-vms:voice → live preview and edits in Remotion Studio (opened automatically in a browser panel) → ngmthaq-vms:render → ngmthaq-vms:publish in order. Use whenever the user asks to make, produce or render a video/clip/short/TikTok/YouTube video about a topic or story, says "làm video", "tạo video", "video giải thích", "video kể chuyện", "video truyện cổ tích", "video kiến thức", "video slideshow ảnh", "video cắt báo", "điểm tin", "/ngmthaq-vms:pipeline", or hands over a topic and expects a finished MP4 — even if they don't name the individual steps.
 ---
 
 # ngmthaq-vms:pipeline — topic → finished video
@@ -9,7 +9,7 @@ The vms set makes faceless animated videos entirely from code and free tools: Cl
 script, a free TTS voices it, Remotion (React) animates and renders it. Four kinds (they mix):
 tech **explainers**, **stories** (SVG characters that talk with their own voices), image
 **slideshows** (free CC0 images, the user's photos or local AI images), and general-**knowledge**
-videos (timeline, chart, ranking, map, quiz, globe). Nothing in the pipeline costs money. The user should not have
+videos (timeline, chart, ranking, map, quiz, globe), and **news-clipping** ("cắt báo") recaps. Nothing in the pipeline costs money. The user should not have
 to write code; your job is to drive the steps and only stop where a human decision adds value.
 
 ```

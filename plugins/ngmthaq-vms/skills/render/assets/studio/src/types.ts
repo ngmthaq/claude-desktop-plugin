@@ -20,6 +20,7 @@ export type SceneType =
   | "ranking"
   | "map"
   | "quiz"
+  | "news"
   | "custom";
 
 export type TimelineScene = {
@@ -70,6 +71,8 @@ export type Theme = {
   mono: string;
   /** condensed display font for cinematic titles */
   display: string;
+  /** serif font for newspaper clippings */
+  serif: string;
 };
 
 export type VideoProps = { slug: string; timeline?: Timeline | null; hideCaptions?: boolean };

@@ -7,12 +7,17 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "@fontsource/oswald/500.css";
 import "@fontsource/oswald/700.css";
+import "@fontsource/noto-serif/400.css";
+import "@fontsource/noto-serif/400-italic.css";
+import "@fontsource/noto-serif/700.css";
+import "@fontsource/noto-serif/900.css";
 import { continueRender, delayRender, useVideoConfig } from "remotion";
 import type { Theme } from "./types";
 
 const SANS = "Be Vietnam Pro";
 const MONO = "JetBrains Mono";
-const DISPLAY = "Oswald"; // condensed cinematic titles (cinematic story style); has Vietnamese glyphs
+const DISPLAY = "Oswald";
+const SERIF = "Noto Serif"; // newspaper clippings; full Vietnamese support // condensed cinematic titles (cinematic story style); has Vietnamese glyphs
 
 // Block the first frame until every face is loaded (otherwise early frames use a fallback font).
 if (typeof document !== "undefined") {
@@ -22,6 +27,8 @@ if (typeof document !== "undefined") {
     ...["400", "600", "800"].map((w) => document.fonts.load(`${w} 40px "${SANS}"`, sample)),
     ...["400", "700"].map((w) => document.fonts.load(`${w} 40px "${MONO}"`, "Aa{}")),
     ...["500", "700"].map((w) => document.fonts.load(`${w} 40px "${DISPLAY}"`, sample)),
+    ...["400", "700", "900"].map((w) => document.fonts.load(`${w} 40px "${SERIF}"`, sample)),
+    document.fonts.load(`italic 400 40px "${SERIF}"`, sample),
   ])
     .catch((e) => console.warn("font load failed", e))
     .finally(() => continueRender(handle));
@@ -38,6 +45,7 @@ export const defaultTheme: Theme = {
   font: `"${SANS}", system-ui, sans-serif`,
   mono: `"${MONO}", ui-monospace, monospace`,
   display: `"${DISPLAY}", "${SANS}", sans-serif`,
+  serif: `"${SERIF}", Georgia, serif`,
 };
 
 let current: Theme = defaultTheme;

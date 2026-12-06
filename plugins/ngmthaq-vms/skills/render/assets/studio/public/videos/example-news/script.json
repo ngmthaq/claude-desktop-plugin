@@ -1,0 +1,41 @@
+{
+  "slug": "example-news",
+  "title": "Ngày iPhone ra đời — xem lại qua các mẩu tin",
+  "kind": "news",
+  "language": "vi",
+  "voice": "Mai Anh",
+  "rate": "+5%",
+  "fps": 30,
+  "sources": [
+    "Apple Newsroom, 09/01/2007 — Apple giới thiệu iPhone tại Macworld",
+    "Apple Newsroom, 29/06/2007 — iPhone bắt đầu bán tại Mỹ",
+    "Apple Newsroom, 10/09/2007 — Apple bán được một triệu iPhone"
+  ],
+  "scenes": [
+    { "id": "s01", "type": "news",
+      "narration": "Ngày chín tháng một năm 2007, Apple giới thiệu một thiết bị gộp điện thoại, iPod và máy lướt web trong một. Đó là chiếc iPhone đầu tiên.",
+      "visual": { "board": "desk", "clips": [
+        { "outlet": "Apple Newsroom", "section": "CÔNG NGHỆ", "date": "09/01/2007",
+          "headline": "Apple giới thiệu iPhone: điện thoại, iPod và máy lướt web trong một",
+          "dek": "Thiết bị màn hình cảm ứng được Steve Jobs công bố tại Macworld San Francisco.",
+          "highlight": ["điện thoại, iPod và máy lướt web"],
+          "note": "Tóm tắt theo thông cáo của Apple — không phải nguyên văn" } ] } },
+    { "id": "s02", "type": "news",
+      "narration": "Sáu tháng sau, iPhone lên kệ tại Mỹ, với giá từ 499 USD cho bản bốn gigabyte.",
+      "visual": { "board": "desk", "clips": [
+        { "outlet": "Apple Newsroom", "section": "KINH DOANH", "date": "29/06/2007", "style": "web",
+          "headline": "iPhone chính thức lên kệ tại Mỹ",
+          "dek": "Hai phiên bản 4 GB và 8 GB, giá 499 USD và 599 USD.",
+          "circle": ["499 USD"],
+          "note": "Tóm tắt theo Apple — không phải nguyên văn" } ] } },
+    { "id": "s03", "type": "news",
+      "narration": "Và chỉ sau 74 ngày, Apple thông báo đã bán được một triệu chiếc iPhone. Một kỷ lục mở ra cả kỷ nguyên điện thoại thông minh.",
+      "visual": { "board": "cork", "stamp": { "text": "1 triệu máy", "cue": "một triệu" }, "clips": [
+        { "outlet": "Apple Newsroom", "date": "09/01/2007", "headline": "Apple giới thiệu iPhone", "tilt": -6 },
+        { "outlet": "Apple Newsroom", "date": "10/09/2007", "style": "tabloid",
+          "headline": "Một triệu iPhone sau 74 ngày", "cue": "74 ngày",
+          "body": ["Apple cho biết đã bán được chiếc iPhone thứ một triệu, 74 ngày sau khi máy lên kệ tại Mỹ."],
+          "highlight": ["74 ngày"],
+          "note": "Tóm tắt theo Apple — không phải nguyên văn" } ] } }
+  ]
+}

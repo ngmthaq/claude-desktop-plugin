@@ -12,6 +12,7 @@ Which types suit which kind of video (mix freely):
 | image slideshow (ảnh + giọng đọc) | **image** (Ken Burns), title, quote, outro |
 | general knowledge / chia sẻ kiến thức | **timeline, chart, ranking, map, quiz**, image, stat, three (globe) |
 | 3D | **three** (model, globe, orbit + camera moves) |
+| news recap / cắt báo | **news** (clippings + highlighter), timeline, chart, map, quote |
 
 Timing is automatic: a scene lasts as long as its narration audio (+0.35s). Animations inside a
 scene spread themselves across that duration, so longer narration = slower reveals.
@@ -203,6 +204,26 @@ Question + 2–4 options + countdown ring; the correct answer lights up when the
 { "question": "Thủ đô của Úc?", "options": ["Sydney", "Canberra", "Melbourne"], "answer": 1,
   "reveal": "đáp án", "explain": "Canberra được chọn để dung hoà Sydney và Melbourne." }
 ```
+
+## news
+"Cắt báo": newspaper clippings land on a desk or cork board one after another (older ones slide
+back), a yellow highlighter runs across a phrase exactly when the narration says it, a red pen
+circles a number, a rubber stamp slams down. All drawn in code — no screenshots of real articles.
+```json
+{ "board": "desk", "stamp": { "text": "Đã xác nhận", "cue": "xác nhận" },
+  "clips": [ { "outlet": "Reuters", "section": "KINH TẾ", "date": "05/12/2026", "style": "paper",
+               "headline": "Tiêu đề viết lại bằng lời của bạn",
+               "dek": "Một câu tóm tắt.", "body": ["Tối đa 1–3 đoạn ngắn, diễn đạt lại."],
+               "image": "videos/<slug>/img/s02.jpg", "imageCaption": "Ảnh: … / CC0",
+               "highlight": ["cụm từ được đọc"], "circle": ["499 USD"], "cue": "cụm từ khi mẩu báo xuất hiện",
+               "note": "Tóm tắt theo Reuters — không phải nguyên văn" } ] }
+```
+- `style`: `paper` (old newsprint, torn edges, default) | `web` (online article card) | `tabloid` (red masthead).
+- `board`: `desk` (default) | `cork` (pins instead of tape) | `dark`.
+- ≤ 5 clips per scene; `highlight`/`circle` phrases must appear in the clip's text **and** in the
+  narration (that's what times them); `cue` on a clip times its landing.
+- `outlet` is plain text (no logos), `note` makes clear it's a summary. Write headlines in your
+  own words, quote at most one short sentence, and put the article links in `sources`.
 
 ## custom
 A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` and registered in

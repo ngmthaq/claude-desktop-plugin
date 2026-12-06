@@ -17,6 +17,7 @@ import { ChartScene } from "./ChartScene";
 import { RankingScene } from "./RankingScene";
 import { MapScene } from "./MapScene";
 import { QuizScene } from "./QuizScene";
+import { NewsScene } from "./NewsScene";
 
 const builtIn: Record<Exclude<SceneType, "custom">, React.FC<{ visual: any }>> = {
   title: TitleScene,
@@ -35,6 +36,7 @@ const builtIn: Record<Exclude<SceneType, "custom">, React.FC<{ visual: any }>> =
   ranking: RankingScene,
   map: MapScene,
   quiz: QuizScene,
+  news: NewsScene,
 };
 
 export const resolveScene = (type: SceneType, visual: Record<string, unknown>): React.FC<{ visual: any }> => {

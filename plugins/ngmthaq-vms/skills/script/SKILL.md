@@ -20,6 +20,7 @@ Vietnamese), and whether there's a product to mention for affiliate. Set `"kind"
 | `story` | fairy tale, fable, short story, "kể chuyện" | `story` scenes + `cast` | 3b |
 | `slideshow` | places, history, people, products shown with pictures | `image` scenes | 3c |
 | `knowledge` | facts, history, geography, science, top-N, quizzes | timeline, chart, ranking, map, quiz, image, three | 3d |
+| `news` | "cắt báo": news recap, "điều gì đã xảy ra", story told through press coverage | `news` clippings + timeline, chart, map | 3e |
 
 A video can mix kinds (a knowledge video with a short story bit, an explainer with a map).
 
@@ -114,6 +115,25 @@ globe for a dramatic opener); "did you know" → `quiz` near the start or the en
 Facts and numbers must be checked with a web search and listed in `sources`; chart and stat
 numbers need a `source` line on screen. For maps of Việt Nam, Hoàng Sa and Trường Sa are drawn
 automatically as part of Việt Nam.
+
+## 3e. News-clipping videos (`kind: "news"`, "cắt báo")
+1. **Research first**: find the real articles with a web search; every clipping must match a real
+   article (outlet, date, what it reported). List each URL in `sources`. Prefer the original source
+   (the company's announcement, an official body, a major outlet). For recent or disputed news, use
+   two outlets and say so when they differ.
+2. **Clippings are summaries, not copies**: headline in your own words, a one-sentence `dek`,
+   0–2 short paraphrased paragraphs, at most one short quote (≤ 15 words) per video, and a `note`
+   such as "Tóm tắt theo <outlet> — không phải nguyên văn". Outlet names as plain text; never
+   imitate an outlet's logo or layout, never invent an article, a quote or a date.
+3. **Shape** (~60–90 s): hook (the most striking clipping + a question) → clippings in time order,
+   one or two per scene, each read briefly → what it means (chart / map / timeline from the same
+   sources) → takeaway + question to viewers. 
+4. **Sync**: put the phrase the narration stresses in `highlight` (or `circle` for a number),
+   written exactly as in the narration; give later clippings a `cue`. A `stamp` ("ĐÃ XÁC NHẬN",
+   "BÁC BỎ", "1 TRIỆU MÁY") for the punchline.
+5. Images inside clippings follow 3c (own, CC0, or none) — not photos taken from the article.
+6. Sensitive news (accidents, crime, politics, health): stick to what the sources say, no
+   speculation, no names of private people, and avoid sensational framing.
 
 ## 4. Pick visuals
 - On-screen text = keywords, narration = explanation. Don't put the narration sentence on screen.
