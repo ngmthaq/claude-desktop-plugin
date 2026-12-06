@@ -87,7 +87,9 @@ export const HookScene: React.FC<Props> = ({ visual }) => {
     const cut = spot.indexOf(":");
     const label = cut >= 0 ? spot.slice(0, cut + 1) : "";
     const value = cut >= 0 ? spot.slice(cut + 1).trim() : spot;
-    const cardFs = cardW * 0.15;
+    // The card grows with its text up to 88% of the width; longer results get smaller type so it never overflows.
+    const maxW = L.width * 0.88;
+    const cardFs = Math.min(cardW * 0.15, (maxW * 0.9) / (label.length * 0.48 + value.length * 0.72 + 1.3));
     return (
       <AbsoluteFill style={{ fontFamily: t.font, background: "#0b0b0c", overflow: "hidden" }}>
         <Img src={staticFile(visual.src)} style={{ position: "absolute", left: bx, top: by, width: bw, height: bh, maxWidth: "none", filter: "blur(2px) brightness(0.62) saturate(0.85)" }} />
@@ -97,10 +99,11 @@ export const HookScene: React.FC<Props> = ({ visual }) => {
           <div
             style={{
               position: "absolute",
-              left: (L.width - cardW) / 2,
+              left: L.width / 2,
               top: cardCy,
-              width: cardW,
-              transform: "translateY(-50%)",
+              minWidth: cardW,
+              maxWidth: maxW,
+              transform: "translate(-50%, -50%)",
               boxSizing: "border-box",
               padding: `${cardFs * 0.42}px ${cardFs * 0.5}px`,
               borderRadius: L.unit * 2.6,
@@ -120,6 +123,15 @@ export const HookScene: React.FC<Props> = ({ visual }) => {
           </div>
         ) : null}
         <Stamp text={visual.text} bg={BAD} fg="#fff" top={L.vertical ? L.height * 0.14 : L.height * 0.1} />
+      </AbsoluteFill>
+    );
+  }
+
+  if (visual.mode !== "gauge") {
+    // "shot" without src/size: show the stamp alone rather than an unrelated gauge.
+    return (
+      <AbsoluteFill style={{ fontFamily: t.font }}>
+        <Stamp text={visual.text} bg={BAD} fg="#fff" top={L.vertical ? L.height * 0.4 : L.height * 0.4} />
       </AbsoluteFill>
     );
   }
