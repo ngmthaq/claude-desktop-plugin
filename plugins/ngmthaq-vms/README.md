@@ -10,6 +10,7 @@ Kinds of video (they mix):
 | Story (cổ tích, ngụ ngôn) | scenery and characters drawn in code (rabbit, tortoise, fox, cat, dog, bear, mouse, bird, lion, frog, people), each with its own voice; the speaker's mouth moves with the voice, plus blinking, walking, jumping, moods, speech bubbles and camera moves. Default look: cinematic cel-shaded style (natural-looking animals in profile, painterly scenery, dramatic light, film framing), good for "what if" retellings; a bright storybook look is available too |
 | Image slideshow | photos with slow Ken Burns zoom/pan and captions, from your own photos, free CC0 / public-domain images (Openverse, Wikimedia Commons) or AI images made on your own computer (ComfyUI / AUTOMATIC1111) |
 | General knowledge | timelines, bar/line/donut charts, top-N countdowns, world maps with pins and routes (Hoàng Sa and Trường Sa drawn as part of Việt Nam), quizzes with a countdown |
+| Collage explainer (cắt dán) | a big paper canvas with black-and-white cut-out photos (sticker border + coloured outline), condensed tags on tape, red headline strips, torn paper, photo timelines and marker arrows; the camera flies between them with the narration; free local background removal with rembg |
 | News clippings (cắt báo) | paper, web and tabloid clippings dropped on a desk or cork board, a highlighter and red pen that follow the voice, rubber stamps; headlines are written as summaries with the source named |
 | 3D | free CC0 `.glb` models with their animations, a globe with country borders, orbits, camera fly-throughs |
 

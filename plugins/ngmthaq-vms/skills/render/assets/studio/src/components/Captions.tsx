@@ -12,7 +12,9 @@ export const Captions: React.FC<{
   speaker?: string;
   /** film-subtitle look: no box, white text with a soft shadow, inside the letterbox area */
   cinematic?: boolean;
-}> = ({ captions, speaker, cinematic }) => {
+  /** paper look (collage scenes): no box, dark ink text, active word in red */
+  paper?: boolean;
+}> = ({ captions, speaker, cinematic, paper }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = useTheme();
@@ -46,8 +48,12 @@ export const Captions: React.FC<{
           color: t.fg,
           padding: `${unit * 1.2}px ${unit * 2.4}px`,
           borderRadius: unit * 2,
-          background: cinematic ? "transparent" : "rgba(0,0,0,0.55)",
-          textShadow: cinematic ? "0 2px 6px rgba(0,0,0,0.9), 0 0 24px rgba(0,0,0,0.6)" : undefined,
+          background: cinematic || paper ? "transparent" : "rgba(0,0,0,0.55)",
+          textShadow: paper
+            ? "0 0 10px rgba(255,255,255,0.95), 0 0 22px rgba(255,255,255,0.9)"
+            : cinematic
+              ? "0 2px 6px rgba(0,0,0,0.9), 0 0 24px rgba(0,0,0,0.6)"
+              : undefined,
         }}
       >
         {speaker ? (
@@ -69,7 +75,14 @@ export const Captions: React.FC<{
           acc += w.length;
           const active = progress >= startFrac;
           return (
-            <span key={i} style={{ color: active ? (cinematic ? "#fff6dc" : t.accent2) : cinematic ? "rgba(255,255,255,0.72)" : t.fg }}>
+            <span
+              key={i}
+              style={{
+                color: paper
+                  ? active ? "#161412" : "rgba(22,20,18,0.32)"
+                  : active ? (cinematic ? "#fff6dc" : t.accent2) : cinematic ? "rgba(255,255,255,0.72)" : t.fg,
+              }}
+            >
               {w}
               {i < words.length - 1 ? " " : ""}
             </span>

@@ -13,6 +13,7 @@ Which types suit which kind of video (mix freely):
 | general knowledge / chia sẻ kiến thức | **timeline, chart, ranking, map, quiz**, image, stat, three (globe) |
 | 3D | **three** (model, globe, orbit + camera moves) |
 | news recap / cắt báo | **news** (clippings + highlighter), timeline, chart, map, quote |
+| collage explainer / cắt dán | **collage** (cut-out photos, tags, torn paper, photo timeline, camera flying over one big canvas) |
 
 Timing is automatic: a scene lasts as long as its narration audio (+0.35s). Animations inside a
 scene spread themselves across that duration, so longer narration = slower reveals.
@@ -224,6 +225,37 @@ circles a number, a rubber stamp slams down. All drawn in code — no screenshot
   narration (that's what times them); `cue` on a clip times its landing.
 - `outlet` is plain text (no logos), `note` makes clear it's a summary. Write headlines in your
   own words, quote at most one short sentence, and put the article links in `sources`.
+
+## collage
+Cut-and-paste collage on a big paper canvas ("hoạt hình cắt dán", documentary-explainer style):
+black-and-white cut-out photos with a white sticker border and a coloured offset outline, condensed
+tags on tape, a big red headline strip, torn paper sheets, a photo timeline with big red years,
+red marker arrows and circles. The camera flies between `camera` stops as the narration reaches
+their `cue`; items with a `cue` pop in at that phrase (items without one are there from the start —
+always have something on screen in the first second).
+```json
+{ "camera": [ { "x": 0.32, "y": 0.4, "zoom": 1.7 }, { "x": 0.6, "y": 0.5, "zoom": 1.3, "cue": "năm 1821" } ],
+  "items": [
+    { "type": "paper", "x": 0.32, "y": 0.42, "w": 0.52, "h": 0.42, "rotate": -1.5 },
+    { "type": "photo", "src": "videos/<slug>/img/braille.png", "cutout": true, "w": 0.4, "x": 0.32, "y": 0.42,
+      "label": "Louis Braille", "sub": "Sinh ở Pháp" },
+    { "type": "tag", "text": "Năm 1809", "style": "black", "x": 0.18, "y": 0.18, "rotate": -3 },
+    { "type": "tag", "text": "Xong lúc mới 15 tuổi", "style": "red", "x": 0.55, "y": 0.2, "cue": "15 tuổi" },
+    { "type": "timeline", "x": 0.5, "y": 0.75, "w": 0.82, "events": [ { "year": "1821", "text": "Biết bộ mã 12 chấm", "src": "…", "cue": "1821" } ] },
+    { "type": "text", "text": "mất dần thị lực", "x": 0.73, "y": 0.42, "cue": "mất dần" },
+    { "type": "arrow", "x": 0.55, "y": 0.5, "to": [0.68, 0.44], "cue": "mất dần" },
+    { "type": "circle", "x": 0.77, "y": 0.6, "w": 0.3, "h": 0.2, "cue": "15 tuổi" } ] }
+```
+- Canvas: `canvas` `{ "w": 1.8, "h": 2.6 }` (default) in units of the frame's short side — the
+  same layout for 9:16 and 16:9; x, y, w, h of items are fractions of it.
+- Camera `zoom`: ≤ 1 shows the whole canvas; 1.3–2 frames one group of items. 16:9 sees wider
+  around the same point. Keep the subject above y ≈ 0.75 of the view (captions sit below).
+- `photo`: `cutout: true` for a PNG with a transparent background (make one with
+  `node scripts/assets.mjs cutout <slug> <name>`), otherwise it's a torn print. Black-and-white by
+  default (`color: true` keeps colour), `outline` colour, `label` / `sub` tags.
+- `tag` styles: `black` (default), `white` and `yellow` (tape), `red` (big headline strip); `size` multiplier.
+- A missing image file shows a striped "thiếu ảnh" placeholder instead of failing the render.
+- Captions on collage scenes use dark ink text with no box automatically.
 
 ## custom
 A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` and registered in

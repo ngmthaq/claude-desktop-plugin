@@ -20,6 +20,7 @@ Vietnamese), and whether there's a product to mention for affiliate. Set `"kind"
 | `story` | fairy tale, fable, short story, "kể chuyện" | `story` scenes + `cast` | 3b |
 | `slideshow` | places, history, people, products shown with pictures | `image` scenes | 3c |
 | `knowledge` | facts, history, geography, science, top-N, quizzes | timeline, chart, ranking, map, quiz, image, three | 3d |
+| `collage` | "cắt dán", documentary explainer about a person, an invention, a piece of history | `collage` scenes (+ timeline, map, chart) | 3f |
 | `news` | "cắt báo": news recap, "điều gì đã xảy ra", story told through press coverage | `news` clippings + timeline, chart, map | 3e |
 
 A video can mix kinds (a knowledge video with a short story bit, an explainer with a map).
@@ -134,6 +135,24 @@ automatically as part of Việt Nam.
 5. Images inside clippings follow 3c (own, CC0, or none) — not photos taken from the article.
 6. Sensitive news (accidents, crime, politics, health): stick to what the sources say, no
    speculation, no names of private people, and avoid sensational framing.
+
+## 3f. Collage videos (`kind: "collage"`, "cắt dán")
+One idea per scene, each scene one canvas the camera explores. Per scene:
+1. **Layout first**: sketch the canvas — a torn `paper` sheet under each group, one hero `photo`
+   (cut-out portrait or object) with `label`/`sub`, 1–3 `tag`s (black for dates/places, yellow for
+   a key fact, `red` for the scene's punchline), and the supporting `timeline` / `text` / `arrow` /
+   `circle`. Keep groups apart (≥ 0.15 of the canvas) so the camera can frame each one.
+2. **Camera**: start framed on the hero (zoom 1.5–2) with the hero visible from frame 0, then one
+   stop per new idea, cued on the phrase that introduces it; end wider (zoom 1–1.2) if the scene
+   sums up. 2–4 stops per scene; never move faster than every ~2 s.
+3. **Cues**: tags, arrows, circles and timeline events pop in on the exact phrase that mentions
+   them — write the cue exactly as in the narration.
+4. **Images**: real people and objects → public-domain or CC0 photos (old portraits on Wikimedia
+   Commons are usually public domain; check each), then `cutout` for a transparent PNG. List every
+   file the script needs in a top-level `images` map (`"img/x.png": "what it shows, where from"`)
+   so they can be fetched before rendering. Don't use photos of living private people; for living
+   public figures prefer CC-licensed photos and credit them.
+5. Big red numbers and short tags carry the facts on screen; the narration carries the story.
 
 ## 4. Pick visuals
 - On-screen text = keywords, narration = explanation. Don't put the narration sentence on screen.

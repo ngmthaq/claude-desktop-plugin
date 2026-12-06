@@ -32,6 +32,7 @@ export const Video: React.FC<VideoProps> = ({ timeline, hideCaptions }) => {
                 <Captions
                   captions={s.captions}
                   cinematic={(timeline.storyStyle ?? "cinematic") === "cinematic" && (s.type === "story" || s.type === "image")}
+                  paper={s.type === "collage"}
                   speaker={speaker && cast[speaker]?.kind !== "none" ? cast[speaker]?.name ?? speaker : undefined} />
               )}
             </Series.Sequence>

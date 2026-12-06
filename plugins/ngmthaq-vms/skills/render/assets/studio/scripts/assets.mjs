@@ -9,6 +9,8 @@
 //   node scripts/assets.mjs url <slug> <https-url> --as <name> --license "<license>" [--credit "<who / where>"] [--dir img|models]
 //        any file you found yourself (an image, or a .glb/.gltf model from Poly Pizza, Kenney, Quaternius…)
 //   node scripts/assets.mjs add <slug> <local-file> --as <name> [--credit "…"]     the user's own image or model (license "own")
+//   node scripts/assets.mjs cutout <slug> <name>               remove the background of img/<name>.* → img/<name>.png
+//        (for collage cut-outs; uses rembg locally: pip install "rembg[cli]" — free, MIT, nothing uploaded)
 //   node scripts/assets.mjs credits <slug>                     credit lines to paste into the video description
 //
 // --license free (default): CC0 and public-domain only — no attribution needed, commercial use OK.
@@ -255,6 +257,29 @@ if (cmd === "search") {
   const free = /^(cc0|pdm|public domain|own)/i.test(license);
   writeCredit({ file: rel, title: name, creator: opt("credit", cmd === "add" ? "own" : "unknown"), license, source: cmd === "url" ? new URL(from).hostname : "own file", url: cmd === "url" ? from : undefined, needsAttribution: !free });
   console.log(`→ public/${rel}   use in script.json: "src": "${rel}"`);
+} else if (cmd === "cutout") {
+  const name = safeName(a3 ?? "");
+  const found = fs.existsSync(imgDir) ? fs.readdirSync(imgDir).find((f) => f.replace(/\.[^.]+$/, "") === name && !f.endsWith("-cut.png")) : null;
+  if (!found) {
+    console.error(`No image named ${name}.* in public/videos/${slug}/img/ — get one first (search/get, add or url).`);
+    process.exit(1);
+  }
+  const input = path.join(imgDir, found);
+  const output = path.join(imgDir, found.endsWith(".png") ? `${name}-cut.png` : `${name}.png`);
+  const has = spawnSync("rembg", ["--help"], { stdio: "ignore" }).status === 0;
+  if (!has) {
+    console.error(
+      'rembg is not installed. Install it once (free, MIT, runs on this computer):\n  pip install "rembg[cli]"\n' +
+        "The first run downloads its model (~170 MB). Then run this command again.",
+    );
+    process.exit(2);
+  }
+  const r = spawnSync("rembg", ["i", "-m", opt("model", "isnet-general-use"), input, output], { stdio: "inherit" });
+  if (r.status !== 0) process.exit(r.status ?? 1);
+  const list = readCredits();
+  const src = list.find((c) => c.file === `videos/${slug}/img/${found}`);
+  if (src) writeCredit({ ...src, file: `videos/${slug}/img/${path.basename(output)}`, title: `${src.title} (đã tách nền)` });
+  console.log(`→ public/videos/${slug}/img/${path.basename(output)}   use with "cutout": true in a collage photo`);
 } else if (cmd === "credits") {
   const list = readCredits();
   if (!list.length) {

@@ -1,0 +1,179 @@
+{
+  "slug": "example-collage",
+  "title": "Cậu bé 15 tuổi phát minh ra chữ nổi",
+  "kind": "collage",
+  "language": "vi",
+  "voice": "Mai Anh",
+  "rate": "+5%",
+  "fps": 30,
+  "sources": [
+    "https://www.britannica.com/biography/Louis-Braille",
+    "https://en.wikipedia.org/wiki/Louis_Braille"
+  ],
+  "images": {
+    "img/braille.png": "Chân dung Louis Braille (Wikimedia Commons, phạm vi công cộng) → tách nền: node scripts/assets.mjs cutout example-collage braille",
+    "img/barbier.png": "Chân dung Charles Barbier (Wikimedia Commons, phạm vi công cộng) → tách nền",
+    "img/braille-book.jpg": "Trang sách chữ nổi Braille (Wikimedia Commons, CC0 / phạm vi công cộng)"
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "type": "collage",
+      "narration": "Năm 1809, Louis Braille sinh ra ở Pháp. Năm lên ba, cậu bị thương ở mắt trong xưởng của cha, rồi mất dần thị lực.",
+      "visual": {
+        "camera": [
+          {
+            "x": 0.32,
+            "y": 0.4,
+            "zoom": 1.7
+          },
+          {
+            "x": 0.5,
+            "y": 0.4,
+            "zoom": 1.15,
+            "cue": "năm lên ba"
+          }
+        ],
+        "items": [
+          {
+            "type": "paper",
+            "x": 0.32,
+            "y": 0.42,
+            "w": 0.52,
+            "h": 0.42,
+            "rotate": -1.5
+          },
+          {
+            "type": "tag",
+            "text": "Năm 1809",
+            "style": "black",
+            "x": 0.18,
+            "y": 0.18,
+            "rotate": -3
+          },
+          {
+            "type": "photo",
+            "src": "videos/example-collage/img/braille.png",
+            "cutout": true,
+            "w": 0.4,
+            "x": 0.32,
+            "y": 0.42,
+            "rotate": -2,
+            "label": "Louis Braille",
+            "sub": "Sinh ở Pháp"
+          },
+          {
+            "type": "tag",
+            "text": "Lên 3 tuổi",
+            "style": "yellow",
+            "x": 0.72,
+            "y": 0.3,
+            "rotate": 4,
+            "size": 1.3,
+            "cue": "năm lên ba"
+          },
+          {
+            "type": "text",
+            "text": "mất dần thị lực",
+            "x": 0.73,
+            "y": 0.42,
+            "size": 1.3,
+            "cue": "mất dần"
+          },
+          {
+            "type": "arrow",
+            "x": 0.55,
+            "y": 0.5,
+            "to": [
+              0.68,
+              0.44
+            ],
+            "cue": "mất dần"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "type": "collage",
+      "narration": "Năm 1821, cậu biết đến hệ mã 12 chấm của Charles Barbier. Và đến năm 1824, khi mới 15 tuổi, cậu hoàn thành hệ chữ nổi của riêng mình.",
+      "visual": {
+        "camera": [
+          {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.1
+          },
+          {
+            "x": 0.62,
+            "y": 0.36,
+            "zoom": 1.35,
+            "cue": "1824"
+          }
+        ],
+        "items": [
+          {
+            "type": "paper",
+            "x": 0.5,
+            "y": 0.5,
+            "w": 0.9,
+            "h": 0.5,
+            "rotate": 0.8
+          },
+          {
+            "type": "tag",
+            "text": "Xong lúc mới 15 tuổi",
+            "style": "red",
+            "x": 0.55,
+            "y": 0.2,
+            "rotate": -2,
+            "cue": "15 tuổi"
+          },
+          {
+            "type": "tag",
+            "text": "Năm 1824",
+            "style": "black",
+            "x": 0.38,
+            "y": 0.13,
+            "rotate": -4,
+            "size": 0.9,
+            "cue": "1824"
+          },
+          {
+            "type": "timeline",
+            "x": 0.5,
+            "y": 0.52,
+            "w": 0.82,
+            "events": [
+              {
+                "year": "1809",
+                "text": "Sinh ở Pháp",
+                "src": "videos/example-collage/img/braille.png"
+              },
+              {
+                "year": "1821",
+                "text": "Biết bộ mã 12 chấm",
+                "src": "videos/example-collage/img/barbier.png",
+                "cue": "1821"
+              },
+              {
+                "year": "1824",
+                "text": "Hoàn thành hệ chữ",
+                "src": "videos/example-collage/img/braille-book.jpg",
+                "cue": "1824"
+              }
+            ]
+          },
+          {
+            "type": "circle",
+            "x": 0.77,
+            "y": 0.4,
+            "w": 0.3,
+            "h": 0.2,
+            "cue": "15 tuổi"
+          }
+        ]
+      }
+    }
+  ]
+}

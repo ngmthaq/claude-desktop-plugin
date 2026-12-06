@@ -148,3 +148,34 @@ export type SceneMeta = {
 };
 export const SceneMetaContext = createContext<SceneMeta>({ audio: null, speaker: null, cast: {}, storyStyle: "cinematic" });
 export const useSceneMeta = () => useContext(SceneMetaContext);
+
+// ---- Phrase cues (multi-word, across caption chunks) ------------------------------
+
+/** Frame at which `phrase` is spoken, searching the whole scene narration (across caption chunks). */
+export const phraseFrame = (captions: CaptionChunk[], phrase: string, fps: number): number | null => {
+  if (!phrase) return null;
+  let text = "";
+  const map: { start: number; startMs: number; endMs: number; len: number }[] = [];
+  for (const c of captions) {
+    map.push({ start: text.length, startMs: c.startMs, endMs: c.endMs, len: c.text.length });
+    text += c.text + " ";
+  }
+  const norm = (s: string) => s.toLocaleLowerCase().replace(/[.,!?;:"“”'‘’…()]/g, "").replace(/\s+/g, " ");
+  const hay = norm(text);
+  const needle = norm(phrase).trim();
+  // normalising may shift indexes slightly; search in the normalised text and map back proportionally
+  const idx = hay.indexOf(needle);
+  if (idx < 0) {
+    const first = needle.split(" ").slice(0, 2).join(" ");
+    const j = first ? hay.indexOf(first) : -1;
+    if (j < 0) return null;
+    return phraseFrame(captions, first === needle ? "" : first, fps);
+  }
+  const ratio = text.length / Math.max(1, hay.length);
+  const pos = idx * ratio;
+  const m = [...map].reverse().find((x) => x.start <= pos) ?? map[0];
+  if (!m) return null;
+  const frac = Math.min(1, (pos - m.start) / Math.max(1, m.len));
+  return Math.round(((m.startMs + frac * (m.endMs - m.startMs)) / 1000) * fps);
+};
+

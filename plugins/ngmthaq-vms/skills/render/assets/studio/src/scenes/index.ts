@@ -18,6 +18,7 @@ import { RankingScene } from "./RankingScene";
 import { MapScene } from "./MapScene";
 import { QuizScene } from "./QuizScene";
 import { NewsScene } from "./NewsScene";
+import { CollageScene } from "./CollageScene";
 
 const builtIn: Record<Exclude<SceneType, "custom">, React.FC<{ visual: any }>> = {
   title: TitleScene,
@@ -37,6 +38,7 @@ const builtIn: Record<Exclude<SceneType, "custom">, React.FC<{ visual: any }>> =
   map: MapScene,
   quiz: QuizScene,
   news: NewsScene,
+  collage: CollageScene,
 };
 
 export const resolveScene = (type: SceneType, visual: Record<string, unknown>): React.FC<{ visual: any }> => {

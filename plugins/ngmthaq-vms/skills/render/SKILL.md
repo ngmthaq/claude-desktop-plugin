@@ -166,6 +166,10 @@ without knowing where it came from.
   contact sheet `out/<slug>/thumbs/sheet.jpg` — **look at it** and pick the picture that really shows
   the subject, then `node scripts/assets.mjs get <slug> <n> --as s03` (resized to ≤ 2400 px JPEG).
   NC/ND licenses are never offered: a monetised channel can't use them.
+- **Cut-outs for collage scenes:** `node scripts/assets.mjs cutout <slug> <name>` removes the
+  background with **rembg** on the user's computer (free, MIT; `pip install "rembg[cli]"` once — the
+  first run downloads a ~170 MB model). Look at the result: hair and thin edges sometimes need a
+  second try with `--model u2net_human_seg` for people.
 - **3D models:** CC0 `.glb` from Kenney, Quaternius or Poly Pizza (CC0 filter):
   `node scripts/assets.mjs url <slug> <https-url-to.glb> --as fox --license CC0 --credit "Quaternius"`
   → `public/models/fox.glb`, used as `{ "shape": "model", "src": "models/fox.glb" }`. For an animated model, name the clip in
