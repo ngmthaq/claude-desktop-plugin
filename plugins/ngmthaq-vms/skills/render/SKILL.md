@@ -90,6 +90,11 @@ out/<slug>/                   ← renders, stills, covers
    Check: text overflowing or wrapping badly, elements overlapping the caption bar, empty-looking
    scenes, unreadably small text, Vietnamese diacritics clipped. Fix by shortening text in
    script.json (then re-run build-timeline) or adjusting the custom scene. Repeat until clean.
+   **The hook (h01/h02) gets extra care:** most viewers decide in the first 2 seconds. Render
+   frames 0, 15 and 60 of h01 and the middle of h02, in 9:16 and 16:9, and check that at frame 0
+   everything is already on screen and readable: no fade-in from black, no headline larger than the
+   frame, nothing cropped (e.g. "Điểm" cut to "iểm"), the key result sharp (typeset in `spot`, not
+   an upscaled screenshot crop).
 4. **Render.** `bash scripts/render.sh <slug> both` → `out/<slug>/<slug>-9x16.mp4` and
    `<slug>-16x9.mp4` (`vertical` / `horizontal` for one). `--preview` renders half resolution to
    `…-preview.mp4` — never hand those over as final. A 60s video takes roughly 2–5 minutes per

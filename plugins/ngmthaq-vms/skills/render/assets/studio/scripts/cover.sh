@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Export cover/thumbnail stills for publishing (captions hidden).
-# Usage: scripts/cover.sh <slug> [sceneId=s01]
+# Usage: scripts/cover.sh <slug> [sceneId=first scene: h01 hook, or s01]
 # Output: out/<slug>/<slug>-cover-9x16.png (TikTok cover), out/<slug>/<slug>-thumb-16x9.png (YouTube)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 slug="${1:?usage: scripts/cover.sh <slug> [sceneId]}"
-scene="${2:-s01}"
+scene="${2:-}"
 tl="public/videos/$slug/timeline.json"
 [[ -f "$tl" ]] || { echo "Missing $tl" >&2; exit 1; }
 mkdir -p "out/$slug"
@@ -19,7 +19,8 @@ done
 # frame just before the chosen scene's exit fade, when everything has animated in
 frame=$(node -e '
 const t=require(process.argv[1]); let st=0;
-for (const s of t.scenes){ if(s.id===process.argv[2]){ console.log(st+Math.max(0,s.durationInFrames-12)); process.exit(0);} st+=s.durationInFrames; }
+const want=process.argv[2]||t.scenes[0].id;
+for (const s of t.scenes){ if(s.id===want){ console.log(st+Math.max(0,s.durationInFrames-12)); process.exit(0);} st+=s.durationInFrames; }
 console.error("scene not found"); process.exit(1);' "$PWD/$tl" "$scene")
 
 bundle="out/$slug/.bundle-cover"

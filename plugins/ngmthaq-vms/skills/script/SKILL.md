@@ -38,14 +38,35 @@ short and dense performs better; if the user names a hard cap, stay ≥ 2s under
 length is only known after ngmthaq-vms:voice runs — expect one adjust-and-re-voice loop.
 
 For a ~60s short:
-1. **Hook (0–3s)** — `title` scene; a question, a pain, or a surprising claim. Not "Xin chào các bạn".
-2. **Problem / why it matters** — 1 scene.
+1. **Hook-first opening (0–≈7s)** — two `hook` scenes, never a static `title` card ("X là gì?") and
+   never "Xin chào các bạn". See "Hook-first opening" below.
+2. **Problem / why it matters** — at most 1 scene, after the hook. Cut slow setup scenes (e.g. a
+   "Tự ôn vs Thử thật" compare) that show nothing before the demo starts.
 3. **Core explanation** — 3–5 scenes; one idea per scene. Prefer diagrams, code and comparisons
    over bullet lists: show, don't list.
 4. **Payoff / takeaway** — the one sentence viewers should remember (`quote` scene).
 5. **Outro** — CTA (follow, part 2, link in bio / giỏ hàng for affiliate).
 
 Long-form YouTube: same shape, 10–30 scenes, with a mini-hook every ~60s.
+
+### Hook-first opening (every video)
+TikTok analytics on the channel showed most viewers leaving at **0:02** when a video opened on a
+static title card. The first 2 seconds must show a result and start talking.
+- **h01 (≈0–3.5s) — the result as proof.** Open on the most striking outcome of the video (a real
+  demo screenshot when there is one), visible from frame 0. Narration starts at 0.0s, first person,
+  a pain or a surprise: "Mình vừa để Claude phỏng vấn mình. Và nó chấm mình ba điểm." The stamp
+  `text` says the same in ≤ ~20 characters: "AI chấm mình 3/10 😬".
+- **h02 (≈3.5–7s) — open loop / twist.** Tease the payoff, then promise the how: "Năm phút sau,
+  mình lên bảy rưỡi. Đây là cách làm." Keep the full payoff scene later, so viewers stay for it.
+- Both `"type": "hook"` (see SCENES.md: `mode: "shot"` with `spot`, or `mode: "gauge"`) with
+  `"pad": 0.2` instead of the usual scene padding. When the result isn't a score, write a custom
+  hook scene in the same spirit (result first, stamp headline, readable at frame 0) and vary it
+  between videos so the channel doesn't look templated.
+- Any "X là gì" definition moves after the hook.
+- Prefer outcome framing in the title and hook ("Claude tự làm slide cho mình") over concept names
+  ("Artifact là gì").
+- Story, knowledge, news and collage videos keep their own shapes below, but the same rule applies:
+  frame 0 shows the most striking image or claim and the voice starts at once, with no slow title.
 
 Narration per scene: ~1–3 sentences (≈ 4–12 seconds). A scene longer than ~15s feels static —
 split it. Write for the ear: short sentences, spoken Vietnamese, tech terms kept in English
@@ -190,13 +211,15 @@ plus the outro CTA. No fake urgency or claims you can't back. Put the product na
   "sources": ["https://docs.docker.com/get-started/"],
   "affiliate": null,
   "scenes": [
-    { "id": "s01", "type": "title", "narration": "…", "visual": { "heading": "…" } }
+    { "id": "h01", "type": "hook", "pad": 0.2, "narration": "…", "visual": { "mode": "shot", "text": "…", "spot": "…", "src": "…", "size": [0, 0], "mark": [0, 0, 0, 0] } },
+    { "id": "h02", "type": "hook", "pad": 0.2, "narration": "…", "visual": { "mode": "gauge", "text": "…", "from": 3, "to": 7.5 } },
+    { "id": "s01", "type": "diagram", "narration": "…", "visual": { "heading": "…" } }
   ]
 }
 ```
 For a story, also `"kind": "story"`, `"cast": {…}`, and `"speaker"` on every scene (see 3b and
 the studio's `SCENES.md`; `public/videos/example-story/` and `example-knowledge/` in the studio are
-complete examples). Scene ids are `s01`, `s02`… in order. Validate it parses (`node -e "JSON.parse(require('fs').readFileSync('<path>','utf8'))"`).
+complete examples). Hook scene ids are `h01`, `h02`; the rest are `s01`, `s02`… in order. Validate it parses (`node -e "JSON.parse(require('fs').readFileSync('<path>','utf8'))"`).
 
 Then present it to the user as a compact list (id · type · speaker · narration) for approval,
 plus, for slideshows, the list of images to find or generate, unless running in automatic mode.

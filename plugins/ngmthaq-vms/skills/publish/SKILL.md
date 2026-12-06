@@ -11,9 +11,10 @@ cover images. Write in the video's language (default Vietnamese).
 
 ## 1. Covers
 `bash scripts/cover.sh <slug> [sceneId]` → `out/<slug>/<slug>-cover-9x16.png` (TikTok cover) and
-`<slug>-thumb-16x9.png` (YouTube thumbnail, 1280×720), with captions hidden. Default uses the title scene; pick another
-scene id if it reads better at thumbnail size. Look at both images; if the title text is too long
-to read on a small thumbnail, suggest a shorter `heading` for s01 and re-render the cover.
+`<slug>-thumb-16x9.png` (YouTube thumbnail, 1280×720), with captions hidden. Default uses the first scene (the `h01` hook: result card + stamp
+headline, no captions); pick another scene id if it reads better at thumbnail size. Look at both
+images; if the headline is too long to read on a small thumbnail, suggest a shorter `text` for h01
+and re-render the cover.
 
 ## 2. publish.md
 Use this structure:

@@ -40,8 +40,27 @@ Limits that look good on a phone (9:16 is the tight one):
 automatically, but shorter text always reads better. Avoid hyphenated words in headings
 (they break at the hyphen).
 
+## hook
+**The default opening of every video** (ids `h01`, `h02`, with `"pad": 0.2`). Most viewers leave at
+0:02 on a static title card, so the first ~7 s show the result instead. Visible from frame 0 (no
+fade-in), readable inside the frame at frame 0, hard cut out.
+- `mode: "shot"` — a real screenshot fills the frame (blurred, darkened, centred on `mark`
+  [x, y, w, h] in image pixels), a big crisp card shows `spot` as typeset text ("Label: value"; the
+  value is red), and a red rubber-stamp headline `text` (≤ ~20 chars) sits on top, tilted -4°.
+  Typeset the key line in `spot` instead of upscaling small screenshot text, which turns blurry.
+- `mode: "gauge"` — a score counts `from` → `to` (out of `max`, label `unit`, default "điểm") in
+  about 1 s, red → green, with a green stamp headline.
+```json
+{ "mode": "shot", "text": "AI chấm mình 3/10 😬", "spot": "Điểm: 3/10",
+  "src": "videos/<slug>/shots/03-score.jpg", "size": [1568, 703], "mark": [414, 140, 92, 28] }
+{ "mode": "gauge", "text": "5 phút sau: 7,5", "from": 3, "to": 7.5, "max": 10 }
+```
+Check stills at frames 0, 15 and 60 of h01 and mid h02 in both 9:16 and 16:9. Not every video has a
+score: for other results write a custom hook in the same spirit (result first, stamp headline,
+readable at frame 0) so videos don't look templated.
+
 ## title
-Opening hook card.
+Title card. Not as the opening of a video (use `hook`); fine for a chapter break in long videos.
 ```json
 { "kicker": "60 GIÂY", "heading": "Docker là gì?", "subheading": "Hết cảnh 'máy tôi chạy được mà'" }
 ```

@@ -22,6 +22,7 @@ export type SceneType =
   | "quiz"
   | "news"
   | "collage"
+  | "hook"
   | "custom";
 
 export type TimelineScene = {
