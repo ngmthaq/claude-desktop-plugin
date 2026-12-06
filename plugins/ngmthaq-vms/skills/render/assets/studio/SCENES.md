@@ -61,6 +61,7 @@ readable at frame 0) so videos don't look templated.
 
 ## title
 Title card. Not as the opening of a video (use `hook`); fine for a chapter break in long videos.
+The same card, from the top-level `cover` field, is the default cover/thumbnail (`scripts/cover.sh`).
 ```json
 { "kicker": "60 GIÂY", "heading": "Docker là gì?", "subheading": "Hết cảnh 'máy tôi chạy được mà'" }
 ```
@@ -304,6 +305,7 @@ A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` an
   "captions": true,                // false to hide burned-in captions
   "theme": { "accent": "#4f8cff", "accent2": "#ffb547" },   // optional overrides (see src/theme.ts)
   "music": { "src": "music/lofi.mp3", "volume": 0.08 },      // optional, file in public/
+  "cover": { "kicker": "CLAUDE", "heading": "Docker là gì?", "subheading": "…" },  // cover/thumbnail title card, not in the video
   "kind": "explainer",             // explainer | story | slideshow | knowledge — informs the other skills, not the renderer
   "cast": {                        // story videos: who speaks (voice) and how they look (kit character)
     "narrator": { "name": "Người kể", "kind": "none", "voice": "Mai Anh" },

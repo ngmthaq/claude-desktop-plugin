@@ -2,13 +2,23 @@ import { AbsoluteFill, Html5Audio, Series, staticFile } from "remotion";
 import { Background } from "./components/Background";
 import { Captions } from "./components/Captions";
 import { resolveScene } from "./scenes";
+import { TitleScene } from "./scenes/TitleScene";
 import { SceneCaptionsContext, SceneMetaContext } from "./lib/anim";
 import { setTheme } from "./theme";
 import type { VideoProps } from "./types";
 
-export const Video: React.FC<VideoProps> = ({ timeline, hideCaptions }) => {
+export const Video: React.FC<VideoProps> = ({ timeline, hideCaptions, coverOnly }) => {
   if (!timeline) return null;
   setTheme(timeline.theme);
+  if (coverOnly && timeline.cover) {
+    // Cover / thumbnail: the classic title card, so viewers browsing the profile see what the video is about.
+    return (
+      <AbsoluteFill>
+        <Background />
+        <TitleScene visual={timeline.cover} />
+      </AbsoluteFill>
+    );
+  }
   const cast = timeline.cast ?? {};
   return (
     <AbsoluteFill>

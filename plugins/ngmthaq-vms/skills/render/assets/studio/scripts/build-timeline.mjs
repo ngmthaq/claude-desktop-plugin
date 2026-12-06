@@ -310,6 +310,7 @@ const timeline = {
   music: script.music ?? null,
   cast: Object.keys(cast).length ? cast : undefined,
   storyStyle: script.storyStyle ?? undefined,
+  cover: script.cover ?? undefined,
   scenes,
 };
 fs.writeFileSync(path.join(dir, "timeline.json"), JSON.stringify(timeline, null, 2));

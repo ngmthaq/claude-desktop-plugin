@@ -58,6 +58,8 @@ export type Timeline = {
   cast?: Record<string, CastMember>;
   /** look of story scenes: "cinematic" (default: cel-shaded, painterly, film framing, natural animals) or "cute" (flat storybook) */
   storyStyle?: "cute" | "cinematic";
+  /** title card for the TikTok cover / YouTube thumbnail only (not shown in the video): tells viewers what the video is about */
+  cover?: { kicker?: string; heading: string; subheading?: string };
   scenes: TimelineScene[];
 };
 
@@ -77,4 +79,4 @@ export type Theme = {
   serif: string;
 };
 
-export type VideoProps = { slug: string; timeline?: Timeline | null; hideCaptions?: boolean };
+export type VideoProps = { slug: string; timeline?: Timeline | null; hideCaptions?: boolean; /** render only the cover title card (scripts/cover.sh) */ coverOnly?: boolean };

@@ -63,6 +63,10 @@ static title card. The first 2 seconds must show a result and start talking.
   hook scene in the same spirit (result first, stamp headline, readable at frame 0) and vary it
   between videos so the channel doesn't look templated.
 - Any "X là gì" definition moves after the hook.
+- The classic title card lives on as the **cover only**: set a top-level `"cover": { "kicker":
+  "CLAUDE", "heading": "Phỏng vấn thử với Claude", "subheading": "Chấm điểm từng câu" }`. It is not
+  shown in the video; `scripts/cover.sh` renders it as the TikTok cover and YouTube thumbnail, so
+  people browsing the profile know what each video does.
 - Prefer outcome framing in the title and hook ("Claude tự làm slide cho mình") over concept names
   ("Artifact là gì").
 - Story, knowledge, news and collage videos keep their own shapes below, but the same rule applies:
@@ -210,6 +214,7 @@ plus the outro CTA. No fake urgency or claims you can't back. Put the product na
   "fps": 30,
   "sources": ["https://docs.docker.com/get-started/"],
   "affiliate": null,
+  "cover": { "kicker": "…", "heading": "…", "subheading": "…" },
   "scenes": [
     { "id": "h01", "type": "hook", "pad": 0.2, "narration": "…", "visual": { "mode": "shot", "text": "…", "spot": "…", "src": "…", "size": [0, 0], "mark": [0, 0, 0, 0] } },
     { "id": "h02", "type": "hook", "pad": 0.2, "narration": "…", "visual": { "mode": "gauge", "text": "…", "from": 3, "to": 7.5 } },
