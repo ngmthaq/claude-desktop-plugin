@@ -155,6 +155,14 @@ a message box. The user watches you work and can type requests right there.
    Close the tab unless the user wants it.
 
 ## Images and 3D models
+
+**Maps of Việt Nam — always with Hoàng Sa and Trường Sa.** Every scene that shows a map of Việt Nam
+(built-in `map` and `three` globe, a `custom` scene, a collage or news clipping, a CC0 photo or an AI
+image) must show the Hoàng Sa (Paracel) and Trường Sa (Spratly) archipelagos in the sea (Biển Đông) as
+part of Việt Nam, labelled when the map is zoomed in enough to read them. The built-in `map` and globe
+draw them automatically. A downloaded or AI-generated map image that leaves them out, or that shows
+any line or label claiming them for another country, is never used: draw the map in code instead. Check every still of a map scene for them before rendering.
+
 All free; every outside file gets a line in `public/videos/<slug>/credits.json` (source, license,
 creator) that ngmthaq-vms:publish turns into the description credits. Never put an image in a video
 without knowing where it came from.
@@ -168,8 +176,10 @@ without knowing where it came from.
   NC/ND licenses are never offered: a monetised channel can't use them.
 - **Cut-outs for collage scenes:** `node scripts/assets.mjs cutout <slug> <name>` removes the
   background with **rembg** on the user's computer (free, MIT; `pip install "rembg[cli]"` once — the
-  first run downloads a ~170 MB model). Look at the result: hair and thin edges sometimes need a
-  second try with `--model u2net_human_seg` for people.
+  first run downloads a ~170 MB model). The default model, `u2net_human_seg`, is made for people and
+  portraits (old engravings and paintings too); for objects, animals or buildings use
+  `--model isnet-general-use`. Look at the result on a coloured background: if a faded halo of the
+  old background is left, or part of the body is cut away, try the other model or a cleaner photo.
 - **3D models:** CC0 `.glb` from Kenney, Quaternius or Poly Pizza (CC0 filter):
   `node scripts/assets.mjs url <slug> <https-url-to.glb> --as fox --license CC0 --credit "Quaternius"`
   → `public/models/fox.glb`, used as `{ "shape": "model", "src": "models/fox.glb" }`. For an animated model, name the clip in

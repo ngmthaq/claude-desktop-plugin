@@ -7,6 +7,7 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
 import { SceneShell } from "../components/SceneShell";
 import { useCue, useStagger } from "../lib/anim";
+import { nearVietnam, VN_ISLANDS } from "../lib/vnIslands";
 import { useLayout, useTheme } from "../theme";
 
 // World map from Natural Earth (public domain) via the world-atlas package — bundled, works offline.
@@ -23,7 +24,8 @@ export type MapVisual = {
   routes?: { from: [number, number]; to: [number, number]; cue?: string }[];
   /** "auto" (default: zoom to the highlights and pins) | "world" | { lon, lat, zoom } */
   focus?: "auto" | "world" | { lon: number; lat: number; zoom?: number };
-  /** draw Hoàng Sa and Trường Sa as part of Việt Nam (default: on whenever Vietnam is highlighted) */
+  /** Hoàng Sa and Trường Sa are always drawn as part of Việt Nam. true also keeps them in the camera
+   *  frame (automatic when Việt Nam is highlighted or a pin/route is in or near Việt Nam). */
   vnIslands?: boolean;
   caption?: string;
 };
@@ -39,11 +41,6 @@ const ALIASES: Record<string, string> = {
 };
 const canon = (name: string) => ALIASES[name.toLocaleLowerCase().trim()] ?? name;
 
-// Hoàng Sa (Paracel) and Trường Sa (Spratly) — too small for the 110m data, drawn as island groups.
-const VN_ISLANDS: { label: string; pts: [number, number][] }[] = [
-  { label: "Hoàng Sa", pts: [[111.6, 16.5], [112.3, 16.8], [112.0, 16.2], [111.2, 16.0], [112.6, 16.4]] },
-  { label: "Trường Sa", pts: [[114.3, 10.4], [113.8, 9.6], [115.0, 9.9], [114.6, 8.7], [112.9, 8.6], [115.8, 10.9]] },
-];
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
@@ -62,7 +59,12 @@ export const MapScene: React.FC<{ visual: MapVisual }> = ({ visual }) => {
 
   const hl = (visual.highlight ?? []).map((h) => (typeof h === "string" ? { name: canon(h) } : { ...h, name: canon(h.name) }));
   const hlNames = new Set(hl.map((h) => h.name.toLowerCase()));
-  const vnIslands = visual.vnIslands ?? hlNames.has("vietnam");
+  // Hoàng Sa and Trường Sa are always drawn; this decides whether the camera also frames them.
+  const vnFocus =
+    visual.vnIslands === true ||
+    hlNames.has("vietnam") ||
+    (visual.pins ?? []).some((p) => nearVietnam(p.lon, p.lat)) ||
+    (visual.routes ?? []).some((r) => nearVietnam(...r.from) || nearVietnam(...r.to));
   const projection = useMemo(() => geoNaturalEarth1().fitExtent([[10, 10], [W - 10, H - 10]], { type: "Sphere" }), [H]);
   const path = geoPath(projection);
 
@@ -86,7 +88,7 @@ export const MapScene: React.FC<{ visual: MapVisual }> = ({ visual }) => {
     }
     for (const p of visual.pins ?? []) add(projection([p.lon, p.lat]));
     for (const r of visual.routes ?? []) { add(projection(r.from)); add(projection(r.to)); }
-    if (vnIslands) for (const g of VN_ISLANDS) for (const p of g.pts) add(projection(p));
+    if (vnFocus) for (const g of VN_ISLANDS) for (const p of g.pts) add(projection(p));
     if (!Number.isFinite(x0)) return { x: W / 2, y: H / 2, k: 1 };
     const bw = Math.max(20, x1 - x0);
     const bh = Math.max(20, y1 - y0);
@@ -141,27 +143,36 @@ export const MapScene: React.FC<{ visual: MapVisual }> = ({ visual }) => {
                   />
                 );
               })}
-              {vnIslands
-                ? VN_ISLANDS.map((g) => {
-                    const vi = hl.findIndex((h) => h.name.toLowerCase() === "vietnam");
-                    const color = vi >= 0 ? hl[vi].color ?? palette[vi % palette.length] : t.accent2;
-                    const on = vi >= 0 ? interpolate(frame, [hlAt[vi], hlAt[vi] + 12], [0, 1], clamp) : 1;
-                    const [lx, ly] = projection(g.pts[0]) ?? [0, 0];
-                    return (
-                      <g key={g.label} opacity={on}>
-                        {g.pts.map((p, j) => {
-                          const [x, y] = projection(p) ?? [0, 0];
-                          return <circle key={j} cx={x} cy={y} r={2.4 / k + 0.25} fill={color} />;
-                        })}
-                        {k > 2.5 ? (
-                          <text x={lx + 8 / k} y={ly - 6 / k} fill={t.fg} fontFamily={t.font} fontWeight={600} fontSize={labelSize * 0.7}>
-                            {g.label}
-                          </text>
-                        ) : null}
-                      </g>
-                    );
-                  })
-                : null}
+              {VN_ISLANDS.map((g) => {
+                // same colour and timing as Việt Nam when it is highlighted, plain land colour otherwise
+                const vi = hl.findIndex((h) => h.name.toLowerCase() === "vietnam");
+                const on = vi >= 0 ? interpolate(frame, [hlAt[vi], hlAt[vi] + 12], [0, 1], clamp) : 0;
+                const color = vi >= 0 && on > 0 ? hl[vi].color ?? palette[vi % palette.length] : "rgba(255,255,255,0.55)";
+                const [lx, ly] = projection(g.pts[0]) ?? [0, 0];
+                return (
+                  <g key={g.label}>
+                    {g.pts.map((p, j) => {
+                      const [x, y] = projection(p) ?? [0, 0];
+                      return <circle key={j} cx={x} cy={y} r={2.4 / k + 0.25} fill={color} />;
+                    })}
+                    {k > 2.5 ? (
+                      <text
+                        x={lx + 8 / k}
+                        y={ly - 6 / k}
+                        fill={t.fg}
+                        stroke={t.bg}
+                        strokeWidth={3 / k}
+                        paintOrder="stroke"
+                        fontFamily={t.font}
+                        fontWeight={600}
+                        fontSize={labelSize * 0.7}
+                      >
+                        {g.label}
+                      </text>
+                    ) : null}
+                  </g>
+                );
+              })}
               {(visual.routes ?? []).slice(0, 4).map((r, i) => {
                 const interp = geoInterpolate(r.from, r.to);
                 const prog = interpolate(frame, [routeAt[i], routeAt[i] + 30], [0, 1], clamp);

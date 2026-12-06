@@ -69,6 +69,9 @@ that depends on wall-clock time or hidden state produces flicker or different ou
   `<Img src={staticFile("videos/<slug>/img/x.svg")} />` (`Img` waits for loading; plain `<img>` may
   render blank). Inline SVG in JSX is often simplest.
 - Keep text in Vietnamese with the theme font (`t.font`) so diacritics render correctly.
+- **Maps of Việt Nam** must show Hoàng Sa and Trường Sa in the sea as part of Việt Nam. Import
+  `VN_ISLANDS` (and `nearVietnam`) from `src/lib/vnIslands` and draw every group with its label, in
+  Việt Nam's colour; never draw a line or label that gives them to another country.
 
 ## Which animation tool
 Pick by need, in this order, and stay consistent within a scene:

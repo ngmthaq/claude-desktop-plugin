@@ -9,7 +9,7 @@
 //   node scripts/assets.mjs url <slug> <https-url> --as <name> --license "<license>" [--credit "<who / where>"] [--dir img|models]
 //        any file you found yourself (an image, or a .glb/.gltf model from Poly Pizza, Kenney, Quaternius…)
 //   node scripts/assets.mjs add <slug> <local-file> --as <name> [--credit "…"]     the user's own image or model (license "own")
-//   node scripts/assets.mjs cutout <slug> <name>               remove the background of img/<name>.* → img/<name>.png
+//   node scripts/assets.mjs cutout <slug> <name> [--model m] [--soft|--alpha-cut 96]   remove the background of img/<name>.* → img/<name>.png
 //        (for collage cut-outs; uses rembg locally: pip install "rembg[cli]" — free, MIT, nothing uploaded)
 //   node scripts/assets.mjs credits <slug>                     credit lines to paste into the video description
 //
@@ -27,6 +27,7 @@ const opt = (name, def) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 && args[i + 1] !== undefined && !args[i + 1].startsWith("--") ? args[i + 1] : def;
 };
+const flag = (name) => args.includes(`--${name}`);
 const pos = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--")));
 const [cmd, slug, a3] = pos;
 const usage = () => {
@@ -53,7 +54,14 @@ const writeCredit = (c) => {
   list.push(c);
   fs.writeFileSync(creditsPath, JSON.stringify(list, null, 2));
 };
-const stripHtml = (s) => String(s ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+// Commons wraps metadata in HTML with hidden twins (<span style="display:none">Unknown author</span>,
+// "label QS:…" divs): drop hidden elements first, or names come out doubled ("AnonymousUnknown author").
+const stripHtml = (s) =>
+  String(s ?? "")
+    .replace(/<(\w+)[^>]*style="[^"]*display:\s*none[^"]*"[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 const safeName = (n) => {
   if (!n || !/^[A-Za-z0-9._-]+$/.test(n)) {
     console.error(`--as must be a simple file name (letters, digits, . _ -), e.g. --as s03`);
@@ -274,8 +282,18 @@ if (cmd === "search") {
     );
     process.exit(2);
   }
-  const r = spawnSync("rembg", ["i", "-m", opt("model", "isnet-general-use"), input, output], { stdio: "inherit" });
+  const r = spawnSync("rembg", ["i", "-m", opt("model", "u2net_human_seg"), input, output], { stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status ?? 1);
+  // Old engravings and photos leave a faint, half-transparent ghost of their background; the collage's
+  // white sticker border then outlines it as a coloured smudge. Drop alpha below the cut (0–255,
+  // default 96) so only the subject is left; --soft keeps rembg's mask as it is.
+  if (!flag("soft") && hasFfmpeg()) {
+    const cut = Math.max(0, Math.min(254, parseInt(opt("alpha-cut", "96"), 10) || 96));
+    const tmp = output.replace(/\.png$/, ".tmp.png");
+    const c = spawnSync("ffmpeg", ["-y", "-v", "error", "-i", output, "-vf", `format=rgba,lut=a='if(lt(val,${cut}),0,val)'`, tmp], { stdio: ["ignore", "ignore", "inherit"] });
+    if (c.status === 0) fs.renameSync(tmp, output);
+    else fs.rmSync(tmp, { force: true });
+  }
   const list = readCredits();
   const src = list.find((c) => c.file === `videos/${slug}/img/${found}`);
   if (src) writeCredit({ ...src, file: `videos/${slug}/img/${path.basename(output)}`, title: `${src.title} (đã tách nền)` });
@@ -286,8 +304,16 @@ if (cmd === "search") {
     console.log("No third-party assets recorded.");
     process.exit(0);
   }
+  // one line per source: a cut-out (or any re-saved copy) of the same picture shares its URL
+  const seen = new Set();
   const lines = list
     .filter((c) => !/^own/i.test(c.license))
+    .filter((c) => {
+      const key = c.url || `${c.title}|${c.creator}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
     .map((c) => `- ${c.title}${c.creator && c.creator !== "unknown" ? ` — ${c.creator}` : ""} (${c.license}${c.source ? `, ${c.source}` : ""})${c.url ? ` ${c.url}` : ""}`);
   const ai = list.filter((c) => /^ai/i.test(c.source ?? ""));
   console.log(lines.length ? `Hình ảnh / mô hình:\n${lines.join("\n")}` : "Only own / AI-generated assets.");

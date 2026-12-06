@@ -114,8 +114,15 @@ the data: dates → `timeline`; quantities → `chart` (bar for comparing, line 
 donut for shares); top-N → `ranking` (countdown builds suspense); places → `map` (or a `three`
 globe for a dramatic opener); "did you know" → `quiz` near the start or the end (it drives comments).
 Facts and numbers must be checked with a web search and listed in `sources`; chart and stat
-numbers need a `source` line on screen. For maps of Việt Nam, Hoàng Sa and Trường Sa are drawn
-automatically as part of Việt Nam.
+numbers need a `source` line on screen.
+
+**Maps of Việt Nam — always with Hoàng Sa and Trường Sa.** Every scene that shows a map of Việt Nam
+(built-in `map` and `three` globe, a `custom` scene, a collage or news clipping, a CC0 photo or an AI
+image) must show the Hoàng Sa (Paracel) and Trường Sa (Spratly) archipelagos in the sea (Biển Đông) as
+part of Việt Nam, labelled when the map is zoomed in enough to read them. The built-in `map` and globe
+draw them automatically. A downloaded or AI-generated map image that leaves them out, or that shows
+any line or label claiming them for another country, is never used: draw the map in code instead. In the script, prefer the built-in `map` for Việt Nam; when a scene needs a
+map picture, write in its `brief` that Hoàng Sa and Trường Sa must be on it.
 
 ## 3e. News-clipping videos (`kind: "news"`, "cắt báo")
 1. **Research first**: find the real articles with a web search; every clipping must match a real

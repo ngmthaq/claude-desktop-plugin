@@ -9,6 +9,7 @@ import world from "world-atlas/countries-110m.json";
 import { cancelRender, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneShell } from "../components/SceneShell";
 import { useEnter } from "../lib/anim";
+import { nearVietnam, VN_ISLANDS } from "../lib/vnIslands";
 import { useLayout, useTheme } from "../theme";
 
 export type ThreeVisual = {
@@ -144,6 +145,13 @@ const Globe: React.FC<{ color: string; accent: string; pins: NonNullable<ThreeVi
           </bufferGeometry>
           <lineBasicMaterial color="#ffffff" transparent opacity={0.75} />
         </lineSegments>
+        {/* Hoàng Sa and Trường Sa: always on the globe as part of Việt Nam */}
+        {VN_ISLANDS.flatMap((g) => g.pts).map(([lon, lat], j) => (
+          <mesh key={`vn${j}`} position={onSphere(lon, lat, R * 1.004)}>
+            <sphereGeometry args={[pins.some((p) => nearVietnam(p.lon, p.lat)) ? 0.018 : 0.012, 8, 8]} />
+            <meshBasicMaterial color={pins.some((p) => nearVietnam(p.lon, p.lat)) ? accent : "#ffffff"} />
+          </mesh>
+        ))}
         {pins.map((p, i) => {
           const pos = onSphere(p.lon, p.lat, R * 1.01);
           const pop = interpolate(frame, [dur * 0.45 + i * 8, dur * 0.45 + i * 8 + 10], [0, 1], clamp);

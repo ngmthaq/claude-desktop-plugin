@@ -15,6 +15,13 @@ Which types suit which kind of video (mix freely):
 | news recap / cắt báo | **news** (clippings + highlighter), timeline, chart, map, quote |
 | collage explainer / cắt dán | **collage** (cut-out photos, tags, torn paper, photo timeline, camera flying over one big canvas) |
 
+**Maps of Việt Nam — always with Hoàng Sa and Trường Sa.** Every scene that shows a map of Việt Nam
+(built-in `map` and `three` globe, a `custom` scene, a collage or news clipping, a CC0 photo or an AI
+image) must show the Hoàng Sa (Paracel) and Trường Sa (Spratly) archipelagos in the sea (Biển Đông) as
+part of Việt Nam, labelled when the map is zoomed in enough to read them. The built-in `map` and globe
+draw them automatically. A downloaded or AI-generated map image that leaves them out, or that shows
+any line or label claiming them for another country, is never used: draw the map in code instead.
+
 Timing is automatic: a scene lasts as long as its narration audio (+0.35s). Animations inside a
 scene spread themselves across that duration, so longer narration = slower reveals.
 
@@ -87,7 +94,7 @@ The payoff / "remember this" sentence. Words fade in; wrap key words in `*asteri
 3D (Three.js via @remotion/three).
 `shape`: `cube` | `sphere` (wireframe) | `torus` | `network` (nodes + links — good for "internet",
 "AI", "distributed") | `stack` (layers dropping in — give `layers` bottom→top) |
-`globe` (Earth with country borders; turns to face the first of `pins`) |
+`globe` (Earth with country borders, Hoàng Sa and Trường Sa always marked; turns to face the first of `pins`) |
 `orbit` (a sun with `bodies` circling it — atoms, planets, "everything revolves around X") |
 `model` (a .glb/.gltf file under `public/`; its animation `clip` plays in sync with the frame).
 `camera`: `spin` (object turns — default for the classic shapes) | `orbit` (camera circles — default
@@ -190,8 +197,9 @@ World map (Natural Earth data, bundled offline) that flies from the whole world 
 "Trung Quốc", "Mỹ", "Nhật Bản"…), or `{ "name", "color", "cue" }`. `pins`: `{ lon, lat, label, cue }`.
 `routes`: `{ "from": [lon, lat], "to": [lon, lat] }` (great-circle arc that draws itself).
 `focus`: `auto` (default) | `world` | `{ "lon", "lat", "zoom" }`.
-When Việt Nam is highlighted, Hoàng Sa and Trường Sa are drawn as part of Việt Nam
-(`"vnIslands": false` to turn off; `true` to show them without highlighting Việt Nam).
+Hoàng Sa and Trường Sa are **always** drawn in the sea as part of Việt Nam (same colour as Việt Nam
+when it is highlighted) and cannot be turned off. The camera keeps them in frame whenever Việt Nam is
+highlighted or a pin/route is in Việt Nam; `"vnIslands": true` forces that for other framings.
 ```json
 { "heading": "Hà Nội → Tokyo", "highlight": ["Việt Nam", "Nhật Bản"],
   "pins": [ { "lon": 105.85, "lat": 21.03, "label": "Hà Nội" }, { "lon": 139.69, "lat": 35.69, "label": "Tokyo" } ],
