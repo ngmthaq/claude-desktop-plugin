@@ -1,5 +1,5 @@
 import { createContext, useContext, useLayoutEffect, useRef } from "react";
-import type { CaptionChunk } from "../types";
+import type { CaptionChunk, CastMember } from "../types";
 import gsap from "gsap";
 import type { AnimationPlaybackControls } from "motion";
 import {
@@ -133,3 +133,16 @@ export const useCue = (word: string, fallback = 0, occurrence = 0) => {
   }
   return Math.round(fallback * durationInFrames);
 };
+
+// ---- Scene metadata (story videos) ----------------------------------------------
+
+export type SceneMeta = {
+  /** this scene's voice file, relative to public/ (null when silent) */
+  audio: string | null;
+  /** cast id of who speaks this scene, if any */
+  speaker: string | null;
+  /** the whole cast of the video (script.json "cast") */
+  cast: Record<string, CastMember>;
+};
+export const SceneMetaContext = createContext<SceneMeta>({ audio: null, speaker: null, cast: {} });
+export const useSceneMeta = () => useContext(SceneMetaContext);

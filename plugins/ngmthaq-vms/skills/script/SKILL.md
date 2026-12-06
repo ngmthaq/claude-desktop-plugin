@@ -1,6 +1,6 @@
 ---
 name: script
-description: Write the scene-by-scene script (script.json) for a vms animated explainer video — hook, narration per scene, and which built-in or custom visual each scene uses — for TikTok/Shorts (≈45–75s) or YouTube (2–8 min). Use when the user wants a video script, kịch bản video, storyboard, or wants to plan/rewrite the scenes of a vms video, and as step 1 of ngmthaq-vms:pipeline. Use it even when the user only gives a topic ("làm kịch bản về Docker").
+description: Write the scene-by-scene script (script.json) for a vms video — tech explainer, story (fairy tale/fable with talking SVG characters and several voices), image slideshow with voiceover, or general-knowledge video (timeline, chart, map, ranking, quiz) — hook, narration per scene, cast, images and which visual each scene uses, for TikTok/Shorts (≈45–75s) or YouTube (2–8 min). Use when the user wants a video script, kịch bản video, kịch bản truyện, storyboard, or wants to plan/rewrite the scenes of a vms video, and as step 1 of ngmthaq-vms:pipeline. Use it even when the user only gives a topic ("làm kịch bản về Docker", "kể truyện Rùa và Thỏ").
 ---
 
 # ngmthaq-vms:script — topic → script.json
@@ -9,9 +9,19 @@ Output: `public/videos/<slug>/script.json` inside the vms studio (see ngmthaq-vm
 find it). Read the studio's `SCENES.md` first: it lists every scene type and its `visual` fields.
 
 ## 1. Understand the brief
-From the request (ask only if genuinely unclear): topic, platform/length (default: one 60s
-vertical video that also renders as 16:9), audience (default: Vietnamese developers / tech-curious
-people), language (default Vietnamese), and whether there's a product to mention for affiliate.
+From the request (ask only if genuinely unclear): topic, **kind of video** (below), platform/length
+(default: one 60s vertical video that also renders as 16:9), audience (default: Vietnamese
+developers / tech-curious people; for stories: families and children), language (default
+Vietnamese), and whether there's a product to mention for affiliate. Set `"kind"` in script.json.
+
+| kind | when | built mostly from | section |
+|---|---|---|---|
+| `explainer` (default) | how a technology works | diagram, code, compare, stat, custom | 3 |
+| `story` | fairy tale, fable, short story, "kể chuyện" | `story` scenes + `cast` | 3b |
+| `slideshow` | places, history, people, products shown with pictures | `image` scenes | 3c |
+| `knowledge` | facts, history, geography, science, top-N, quizzes | timeline, chart, ranking, map, quiz, image, three | 3d |
+
+A video can mix kinds (a knowledge video with a short story bit, an explainer with a map).
 
 ## 2. Get the facts right
 Explainers live or die on accuracy, and the channel's audience is technical — one wrong claim in
@@ -41,10 +51,58 @@ split it. Write for the ear: short sentences, spoken Vietnamese, tech terms kept
 `tts` field with how to say it (same sentence breaks), keep `narration` as it should appear in
 captions. Leave ordinary English words alone (see ngmthaq-vms:voice).
 
+## 3b. Story videos (`kind: "story"`)
+Use public-domain tales (Aesop, Grimm, Andersen, Vietnamese folk tales such as Thánh Gióng, Sự tích
+cây khế, Cây tre trăm đốt) or the user's own story. Don't retell copyrighted modern stories or use
+known characters (Disney, Doraemon…): the kit draws generic animals and people only.
+
+1. **Cast** — top-level `cast`: one entry per character plus an off-screen narrator
+   (`"kind": "none"`). Each has `name`, `kind` (rabbit, tortoise, fox, cat, dog, bear, mouse, bird,
+   lion, frog, human), optional `color`/`color2`/`accessory`/`hair`, and a **distinct voice**
+   (see ngmthaq-vms:voice for names — e.g. narrator Mai Anh, a child-like character Ngọc Huyền
+   at +10%, a slow old character Hải Đăng at −5%).
+2. **Shape** (~60–90s short): title shot (story scene with `title`) → setup (who, where) →
+   conflict → 2–4 beats → turn → ending + the moral (`quote` scene) → outro. Long-form: 3–8 min,
+   same shape with more beats.
+3. **One speaker per scene.** Every `story` scene has `"speaker"`: the narrator for narration, a
+   character id for dialogue. A back-and-forth exchange = one scene per line. Dialogue lines are
+   short (≤ 2 sentences) and spoken; narration carries the action.
+4. **Staging** — per scene: `bg` + `time` (keep the same place across consecutive scenes, change it
+   to mark a new place or time), characters with `x`, `facing` (towards whoever they talk to),
+   `mood` and an `action` that matches the narration (walk when travelling, jump when excited,
+   sleep, shake when refusing…). `camera: "focus"` on dialogue, `"pan"` on travel. A `bubble` with
+   2–4 words for the punchline lines only.
+5. Optionally an `image` scene with an AI illustration for a big moment (see 3c) — keep the style
+   consistent with `imageStyle`.
+
+## 3c. Slideshow videos (`kind: "slideshow"`)
+Every `image` scene needs pictures that exist before rendering. Plan them in the script: for each
+image write in `visual` the `src` it will have (`videos/<slug>/img/s03.jpg`) and a `brief` (what
+it must show). Where they come from, in order of preference:
+1. **The user's own photos** (`scripts/assets.mjs add`) — always fine.
+2. **Free images, CC0 / public domain** (`scripts/assets.mjs search` on Openverse or Wikimedia
+   Commons; English keywords work best). Look at the contact sheet and pick the image that actually
+   shows the thing — never use a picture of something else as if it were the real place/person.
+   `--license by` adds CC BY images, which then MUST be credited in the description.
+3. **AI images on the user's computer** (`scripts/gen-image.mjs`, local ComfyUI/AUTOMATIC1111) —
+   for stories, illustrations and concepts, never to fake a real place, event or person. Set a
+   top-level `imageStyle` so all images match. AI images mean the video must carry the AI label.
+4. **Code-drawn visuals** (story scenery, diagrams, maps) when nothing else fits.
+2–3 images per scene, each 3–6 s on screen; `caption` = 2–5 keywords, not the narration.
+
+## 3d. Knowledge videos (`kind: "knowledge"`)
+Hook with a surprising fact or a quiz question, then one idea per scene with the visual that fits
+the data: dates → `timeline`; quantities → `chart` (bar for comparing, line for change over time,
+donut for shares); top-N → `ranking` (countdown builds suspense); places → `map` (or a `three`
+globe for a dramatic opener); "did you know" → `quiz` near the start or the end (it drives comments).
+Facts and numbers must be checked with a web search and listed in `sources`; chart and stat
+numbers need a `source` line on screen. For maps of Việt Nam, Hoàng Sa and Trường Sa are drawn
+automatically as part of Việt Nam.
+
 ## 4. Pick visuals
 - On-screen text = keywords, narration = explanation. Don't put the narration sentence on screen.
 - Vary scene types; avoid more than 2 `bullets` scenes in a short.
-- At least one **custom** scene per video (see ngmthaq-vms:render `references/custom-scenes.md`) for the
+- At least one **custom** scene per explainer video (see ngmthaq-vms:render `references/custom-scenes.md`) for the
   idea that most needs a bespoke animation — this is what makes the channel look original rather
   than templated, which matters for YouTube's repetitive-content policy. Describe it in `visual`
   (component name + props + a `brief` sentence of what should move) so ngmthaq-vms:render can build it.
@@ -74,7 +132,9 @@ plus the outro CTA. No fake urgency or claims you can't back. Put the product na
   ]
 }
 ```
-Scene ids are `s01`, `s02`… in order. Validate it parses (`node -e "JSON.parse(require('fs').readFileSync('<path>','utf8'))"`).
+For a story, also `"kind": "story"`, `"cast": {…}`, and `"speaker"` on every scene (see 3b and
+the studio's `SCENES.md`; `public/videos/example-story/` and `example-knowledge/` in the studio are
+complete examples). Scene ids are `s01`, `s02`… in order. Validate it parses (`node -e "JSON.parse(require('fs').readFileSync('<path>','utf8'))"`).
 
-Then present it to the user as a compact list (id · type · narration) for approval, unless
-running in automatic mode.
+Then present it to the user as a compact list (id · type · speaker · narration) for approval,
+plus, for slideshows, the list of images to find or generate, unless running in automatic mode.

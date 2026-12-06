@@ -6,7 +6,10 @@ import { useLayout, useTheme } from "../theme";
  * Phrase-level captions. The active chunk is shown; the word currently being
  * spoken (estimated by character position inside the chunk) is highlighted.
  */
-export const Captions: React.FC<{ captions: CaptionChunk[] }> = ({ captions }) => {
+export const Captions: React.FC<{ captions: CaptionChunk[]; /** name tag above the caption (story dialogue) */ speaker?: string }> = ({
+  captions,
+  speaker,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = useTheme();
@@ -43,6 +46,19 @@ export const Captions: React.FC<{ captions: CaptionChunk[] }> = ({ captions }) =
           background: "rgba(0,0,0,0.55)",
         }}
       >
+        {speaker ? (
+          <div
+            style={{
+              fontSize: (vertical ? unit * 6.2 : unit * 4.6) * 0.6,
+              fontWeight: 800,
+              color: t.accent,
+              letterSpacing: 1,
+              marginBottom: unit * 0.4,
+            }}
+          >
+            {speaker}
+          </div>
+        ) : null}
         {words.map((w, i) => {
           const startFrac = acc / total;
           acc += w.length;

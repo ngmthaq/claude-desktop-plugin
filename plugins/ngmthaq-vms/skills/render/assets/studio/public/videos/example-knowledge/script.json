@@ -1,0 +1,211 @@
+{
+  "slug": "example-knowledge",
+  "title": "5 điều thú vị về Việt Nam",
+  "kind": "knowledge",
+  "language": "vi",
+  "voice": "Mai Anh",
+  "rate": "+8%",
+  "fps": 30,
+  "sources": [
+    "https://www.gso.gov.vn",
+    "https://www.worldbank.org"
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "type": "map",
+      "narration": "Việt Nam nằm ở Đông Nam Á, với đường bờ biển dài hơn ba nghìn ki lô mét.",
+      "visual": {
+        "heading": "Việt Nam ở đâu?",
+        "highlight": [
+          "Việt Nam",
+          "Lào",
+          "Campuchia"
+        ],
+        "pins": [
+          {
+            "lon": 105.85,
+            "lat": 21.03,
+            "label": "Hà Nội"
+          },
+          {
+            "lon": 106.66,
+            "lat": 10.76,
+            "label": "TP.HCM"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "type": "timeline",
+      "narration": "Một vài mốc lịch sử: năm 1010 dời đô ra Thăng Long, năm 1945 độc lập, năm 1986 Đổi Mới.",
+      "visual": {
+        "heading": "Các mốc chính",
+        "events": [
+          {
+            "label": "1010",
+            "text": "Dời đô ra Thăng Long",
+            "cue": "1010"
+          },
+          {
+            "label": "1945",
+            "text": "Tuyên ngôn Độc lập",
+            "cue": "1945"
+          },
+          {
+            "label": "1986",
+            "text": "Bắt đầu Đổi Mới",
+            "cue": "1986"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "type": "chart",
+      "narration": "Ví dụ biểu đồ cột, số liệu minh hoạ.",
+      "visual": {
+        "heading": "Biểu đồ minh hoạ",
+        "kind": "bar",
+        "unit": "%",
+        "highlight": 2,
+        "data": [
+          {
+            "label": "Năm A",
+            "value": 12
+          },
+          {
+            "label": "Năm B",
+            "value": 18.5
+          },
+          {
+            "label": "Năm C",
+            "value": 27
+          },
+          {
+            "label": "Năm D",
+            "value": 22
+          }
+        ],
+        "source": "Số liệu minh hoạ"
+      }
+    },
+    {
+      "id": "s04",
+      "type": "chart",
+      "narration": "Biểu đồ đường và biểu đồ tròn cũng có sẵn.",
+      "visual": {
+        "heading": "Xu hướng",
+        "kind": "line",
+        "data": [
+          {
+            "label": "2019",
+            "value": 3
+          },
+          {
+            "label": "2020",
+            "value": 5
+          },
+          {
+            "label": "2021",
+            "value": 4
+          },
+          {
+            "label": "2022",
+            "value": 8
+          },
+          {
+            "label": "2023",
+            "value": 9
+          }
+        ],
+        "source": "Số liệu minh hoạ"
+      }
+    },
+    {
+      "id": "s05",
+      "type": "chart",
+      "narration": "Biểu đồ tròn cho tỷ lệ phần trăm.",
+      "visual": {
+        "heading": "Tỷ lệ",
+        "kind": "donut",
+        "highlight": 0,
+        "data": [
+          {
+            "label": "Dịch vụ",
+            "value": 42
+          },
+          {
+            "label": "Công nghiệp",
+            "value": 38
+          },
+          {
+            "label": "Nông nghiệp",
+            "value": 20
+          }
+        ],
+        "source": "Số liệu minh hoạ"
+      }
+    },
+    {
+      "id": "s06",
+      "type": "ranking",
+      "narration": "Top ba ngọn núi cao nhất, đếm ngược từ số ba tới số một.",
+      "visual": {
+        "heading": "Núi cao nhất VN",
+        "unit": " m",
+        "items": [
+          {
+            "name": "Fansipan",
+            "value": 3143,
+            "note": "Lào Cai"
+          },
+          {
+            "name": "Pu Si Lung",
+            "value": 3083,
+            "note": "Lai Châu"
+          },
+          {
+            "name": "Pu Ta Leng",
+            "value": 3049,
+            "note": "Lai Châu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "type": "quiz",
+      "narration": "Câu hỏi: thủ đô của Việt Nam là thành phố nào? Đáp án là Hà Nội.",
+      "visual": {
+        "question": "Thủ đô của Việt Nam?",
+        "options": [
+          "TP.HCM",
+          "Hà Nội",
+          "Đà Nẵng",
+          "Huế"
+        ],
+        "answer": 1,
+        "reveal": "đáp án",
+        "explain": "Hà Nội là thủ đô từ năm 1945."
+      }
+    },
+    {
+      "id": "s08",
+      "type": "three",
+      "narration": "Và Việt Nam trên quả địa cầu.",
+      "visual": {
+        "heading": "Trên địa cầu",
+        "shape": "globe",
+        "pins": [
+          {
+            "lat": 16,
+            "lon": 107,
+            "label": "Việt Nam"
+          }
+        ]
+      }
+    }
+  ]
+}

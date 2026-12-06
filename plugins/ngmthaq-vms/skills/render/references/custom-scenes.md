@@ -110,6 +110,18 @@ useGsap((tl) => {
 return <div ref={box} style={{ opacity: 0 }} />;  // initial style = GSAP "from" state
 ```
 
+## Reusing the story kit
+A custom scene can draw the same scenery and characters as `story` scenes:
+```tsx
+import { Backdrop } from "../../story/Backdrop";
+import { Character } from "../../story/Character";
+import { useSceneMeta } from "../../lib/anim";   // { audio, speaker, cast } of this scene
+// <Backdrop name="forest" time="night" width={L.width} height={L.height} frame={frame} groundY={L.height * 0.66} />
+// <svg viewBox="0 0 200 260" width={w} height={h}><Character kind="fox" mood="angry" talk={0.5} wave={60} /></svg>
+```
+All `Character` props are plain numbers/strings (talk 0–1, blink 0–1, wave degrees, walk phase), so
+drive them from `frame` like everything else.
+
 ## Verify
 `npx tsc --noEmit` must pass, then `bash scripts/stills.sh <slug>` and **look at** the PNGs for
 that scene (mid + end frames) before doing a full render.

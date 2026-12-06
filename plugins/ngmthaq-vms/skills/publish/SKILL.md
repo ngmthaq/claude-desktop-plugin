@@ -56,6 +56,16 @@ scenes so there are ≥ 3 chapters, the first at 00:00, each ≥ 10s.
 - **Kids**: explainers for a general audience are **not** "Made for Kids"; only mark it if the
   video is genuinely aimed at children (fewer ad options, comments off).
 - Sources from script.json go in the YouTube description.
+- **Image / model credits**: run `node scripts/assets.mjs credits <slug>` in the studio and put its
+  lines in the YouTube description (and the TikTok caption when it says a credit is REQUIRED —
+  CC BY files must be credited wherever the video is posted). CC0 / public-domain files need no
+  credit, but listing them is good practice.
+- **AI images**: if `credits.json` has AI-generated images (`gen-image.mjs`), the AI label is not
+  optional — tell the user to switch on TikTok's "AI-generated content" and YouTube's
+  "altered or synthetic content" when the images look realistic.
+- **Stories for children**: a fairy tale aimed at kids may have to be marked "Made for Kids" on
+  YouTube (COPPA): ask the user who the audience is rather than guessing; say what it changes
+  (no personalised ads, comments off).
 
 ## 4. Hand-off
 List the files (MP4s, cover, thumbnail, publish.md) — by path if the studio is on the user's

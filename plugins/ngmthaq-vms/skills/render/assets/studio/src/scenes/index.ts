@@ -10,6 +10,13 @@ import { QuoteScene } from "./QuoteScene";
 import { StatScene } from "./StatScene";
 import { ThreeScene } from "./ThreeScene";
 import { TitleScene } from "./TitleScene";
+import { StoryScene } from "./StoryScene";
+import { ImageScene } from "./ImageScene";
+import { TimelineScene } from "./TimelineScene";
+import { ChartScene } from "./ChartScene";
+import { RankingScene } from "./RankingScene";
+import { MapScene } from "./MapScene";
+import { QuizScene } from "./QuizScene";
 
 const builtIn: Record<Exclude<SceneType, "custom">, React.FC<{ visual: any }>> = {
   title: TitleScene,
@@ -21,6 +28,13 @@ const builtIn: Record<Exclude<SceneType, "custom">, React.FC<{ visual: any }>> =
   three: ThreeScene,
   outro: OutroScene,
   quote: QuoteScene,
+  story: StoryScene,
+  image: ImageScene,
+  timeline: TimelineScene,
+  chart: ChartScene,
+  ranking: RankingScene,
+  map: MapScene,
+  quiz: QuizScene,
 };
 
 export const resolveScene = (type: SceneType, visual: Record<string, unknown>): React.FC<{ visual: any }> => {

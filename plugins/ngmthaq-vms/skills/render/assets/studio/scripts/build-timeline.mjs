@@ -82,9 +82,19 @@ const findVieneu = () => {
 const hasEdgeTts = () => spawnSync("edge-tts", ["--version"], { stdio: "ignore" }).status === 0;
 const VIENEU_INSTALL = "uv venv ~/.vieneu && uv pip install --python ~/.vieneu/bin/python vieneu   (or any Python 3.10+ env: pip install vieneu)";
 
+// Story videos: script.cast maps a speaker id to a voice/rate; a scene's "speaker" picks it.
+const cast = script.cast ?? {};
+for (const s of script.scenes) {
+  if (s.speaker && !cast[s.speaker]) {
+    console.error(`Scene ${s.id}: speaker "${s.speaker}" is not in script.cast (ids: ${Object.keys(cast).join(", ") || "none"})`);
+    process.exit(1);
+  }
+}
+const rateOf = (s) => s.rate ?? cast[s.speaker]?.rate ?? rate;
+
 // Which engine and voice voices this scene.
 const pick = (s) => {
-  const v = s.voice ?? voice;
+  const v = s.voice ?? cast[s.speaker]?.voice ?? voice;
   const foreign = (v && EDGE_VOICE.test(v) && !v.startsWith("vi-VN-")) || (script.language && script.language !== "vi");
   let engine = engineOpt;
   if (engine === "auto") engine = !foreign && findVieneu() ? "vieneu" : "edge";
@@ -190,7 +200,7 @@ if (!silent) {
       sentences: spoken.split(SENTENCE).filter(Boolean),
       wav: path.join(audioDir, `${s.id}.wav`),
       cues: path.join(audioDir, `${s.id}.cues.json`),
-      tempo: tempoOf(s.rate ?? rate),
+      tempo: tempoOf(rateOf(s)),
     });
   }
   if (jobs.length) {
@@ -243,7 +253,7 @@ for (const s of script.scenes) {
       for (let attempt = 1; attempt <= RETRIES; attempt++) {
         r = spawnSync(
           "edge-tts",
-          ["--voice", sceneVoice, `--rate=${s.rate ?? rate}`, "--text", spoken, "--write-media", mp3, "--write-subtitles", vtt],
+          ["--voice", sceneVoice, `--rate=${rateOf(s)}`, "--text", spoken, "--write-media", mp3, "--write-subtitles", vtt],
           { stdio: ["ignore", "ignore", "pipe"] },
         );
         if (r.status === 0 && usable(mp3)) break;
@@ -288,6 +298,7 @@ for (const s of script.scenes) {
     audio,
     durationInFrames,
     captions: script.captions === false ? [] : captions,
+    speaker: s.speaker ?? null,
   });
 }
 
@@ -297,6 +308,7 @@ const timeline = {
   fps,
   theme: script.theme ?? undefined,
   music: script.music ?? null,
+  cast: Object.keys(cast).length ? cast : undefined,
   scenes,
 };
 fs.writeFileSync(path.join(dir, "timeline.json"), JSON.stringify(timeline, null, 2));
