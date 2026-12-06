@@ -58,7 +58,12 @@ export type CharacterProps = {
   wave?: number;
   /** walk cycle phase in radians (legs swing) — 0 when standing */
   walk?: number;
+  /** cinematic look: no blush, always-visible brows, narrower eyes */
+  cinematic?: boolean;
 };
+
+// The cinematic flag is read by the small face parts below without threading it through every call.
+let CINE = false;
 
 const darken = (hex: string, k = 0.75) => {
   const m = hex.replace("#", "").match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
@@ -74,7 +79,7 @@ const INK = "#2b2230";
 const Eyes: React.FC<{ y: number; gap: number; r: number; blink: number; look: number; mood: Mood; big?: boolean }> = ({
   y, gap, r, blink, look, mood, big,
 }) => {
-  const open = Math.max(0.08, 1 - blink) * (mood === "sleepy" ? 0.45 : mood === "surprised" ? 1.15 : 1);
+  const open = Math.max(0.08, 1 - blink) * (mood === "sleepy" ? 0.45 : mood === "surprised" ? 1.15 : 1) * (CINE ? 0.82 : 1);
   const px = look * r * 0.35;
   const eye = (cx: number, key: string) => (
     <g key={key}>
@@ -96,7 +101,7 @@ const Eyes: React.FC<{ y: number; gap: number; r: number; blink: number; look: n
     <g>
       {eye(100 - gap, "l")}
       {eye(100 + gap, "r")}
-      {mood !== "neutral" && mood !== "sleepy" ? (
+      {(mood !== "neutral" || CINE) && mood !== "sleepy" ? (
         <g stroke={INK} strokeWidth={3.5} strokeLinecap="round">
           <line x1={100 - gap - bw / 2} y1={by + lift - tilt / 2} x2={100 - gap + bw / 2} y2={by + lift + tilt / 2} />
           <line x1={100 + gap - bw / 2} y1={by + lift + tilt / 2} x2={100 + gap + bw / 2} y2={by + lift - tilt / 2} />
@@ -131,7 +136,7 @@ const Mouth: React.FC<{ x?: number; y: number; w: number; talk: number; mood: Mo
   }
 };
 
-const Cheeks: React.FC<{ y: number; gap: number }> = ({ y, gap }) => (
+const Cheeks: React.FC<{ y: number; gap: number }> = ({ y, gap }) => CINE ? null : (
   <g fill="#ff8fa3" opacity={0.45}>
     <ellipse cx={100 - gap} cy={y} rx={9} ry={5.5} />
     <ellipse cx={100 + gap} cy={y} rx={9} ry={5.5} />
@@ -341,8 +346,9 @@ const Hair: React.FC<{ style: string; color: string; back?: boolean }> = ({ styl
 
 export const Character: React.FC<CharacterProps> = ({
   kind, color, color2, outfit, hair = "short", accessory = "none", mood = "neutral",
-  talk = 0, blink = 0, look = 0, wave = 0, walk = 0,
+  talk = 0, blink = 0, look = 0, wave = 0, walk = 0, cinematic = false,
 }) => {
+  CINE = cinematic;
   const [d1, d2] = KIND_COLORS[kind] ?? KIND_COLORS.rabbit;
   const c = color ?? d1;
   const c2 = color2 ?? d2;

@@ -1,8 +1,10 @@
 import { useAudioData, visualizeAudio } from "@remotion/media-utils";
 import { AbsoluteFill, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { useExit, useEnter, fitSize, useSceneCaptions, useSceneMeta } from "../lib/anim";
-import { Backdrop, type TimeOfDay } from "../story/Backdrop";
+import { Backdrop, lightPosition, type TimeOfDay } from "../story/Backdrop";
+import { CelFilter, CinemaOverlay, CinemaTitle } from "../story/Cinematic";
 import { Character, CHARACTER_KINDS, type CharacterKind, type Mood } from "../story/Character";
+import { Creature, CREATURE_ASPECT, CREATURE_VIEWBOX, hasCreature } from "../story/Creatures";
 import { useLayout, useTheme } from "../theme";
 import type { CastMember } from "../types";
 
@@ -22,6 +24,8 @@ export type StoryActor = {
   scale?: number;
   /** inline look, overrides the cast entry */
   kind?: CharacterKind;
+  /** real (default: natural side-view animal, where one exists) | toon (round storybook character) */
+  look?: "real" | "toon";
   color?: string;
   color2?: string;
   accessory?: CastMember["accessory"];
@@ -32,8 +36,12 @@ export type StoryVisual = {
   bg?: string;
   time?: TimeOfDay;
   characters?: StoryActor[];
-  /** static | pan | zoom | focus (slowly zoom towards whoever speaks) */
-  camera?: "static" | "pan" | "zoom" | "focus";
+  /** static | pan | zoom | focus (towards whoever speaks) | push (slow push-in) | dutch (tilted, tense) | low (heroic low angle) | shake */
+  camera?: "static" | "pan" | "zoom" | "focus" | "push" | "dutch" | "low" | "shake";
+  /** override the video's storyStyle for this shot */
+  style?: "cute" | "cinematic";
+  /** cinematic colour grade: warm | cool | noir (default by time of day) */
+  grade?: "warm" | "cool" | "noir";
   /** big text over the scenery (title card / chapter card) */
   title?: string;
   subtitle?: string;
@@ -85,15 +93,20 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
   const { durationInFrames, fps } = useVideoConfig();
   const t = useTheme();
   const L = useLayout();
-  const { speaker, cast } = useSceneMeta();
+  const { speaker, cast, storyStyle } = useSceneMeta();
+  const cine = (visual.style ?? storyStyle) === "cinematic";
   const exit = useExit(6);
   const W = L.width;
   const H = L.height;
-  const groundY = L.vertical ? H * 0.66 : H * 0.8;
-  const charH = L.vertical ? H * 0.27 : H * 0.42;
+  // ground line and character height; cinematic 16:9 lifts the ground above the letterbox bar
+  const groundY = L.vertical ? H * 0.66 : cine ? H * 0.74 : H * 0.8;
+  // cinematic = wider shot: smaller characters and props, more space around them
+  const charH = (L.vertical ? H * 0.27 : cine ? H * 0.4 : H * 0.42) * (cine ? 0.65 : 1);
   const progress = frame / Math.max(1, durationInFrames - 1);
-  const camera = visual.camera ?? "static";
+  const camera = visual.camera ?? (cine ? "push" : "static");
   const pan = camera === "pan" ? interpolate(progress, [0, 1], [L.unit * 8, -L.unit * 8]) : 0;
+  const time = visual.time ?? "day";
+  const light = lightPosition(time, W, groundY, pan);
   const actors = visual.characters ?? [];
 
   // resolve each actor's position this frame
@@ -138,32 +151,56 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
     const blinkCycle = (frame + seed) % (80 + (seed % 40));
     const blink = action === "sleep" ? 1 : blinkCycle < 5 ? 1 - Math.abs(blinkCycle - 2.5) / 2.5 : 0;
     const mood: Mood = action === "sleep" ? "sleepy" : a.mood ?? "neutral";
-    const size = charH * (a.scale ?? 1) * (kind === "mouse" || kind === "frog" || kind === "bird" ? 0.8 : kind === "bear" || kind === "lion" ? 1.12 : 1);
-    return { a, look, kind, x, y, rot, walk, wave, squash, isSpeaker, blink, mood, size };
+    const real = (look.look ?? (cine ? "real" : "toon")) === "real" && hasCreature(kind);
+    const size = real
+      ? charH * (a.scale ?? 1) * (kind === "tortoise" ? 0.72 : 0.86) * (L.vertical ? 0.9 : 1) // profiles are wide: a little smaller on 9:16
+      : charH * (a.scale ?? 1) * (kind === "mouse" || kind === "frog" || kind === "bird" ? 0.8 : kind === "bear" || kind === "lion" ? 1.12 : 1);
+    // natural animals are drawn in profile: "front" means "turn towards the middle of the frame"
+    const facing = real && (a.facing ?? "front") === "front" ? (x > 0.5 ? "left" : "right") : a.facing;
+    return { a, look, kind, x, y, rot, walk, wave, squash, isSpeaker, blink, mood, size, real, facing };
   });
 
-  // camera: zoom (centre) or focus (towards the speaker)
+  // camera: zoom (centre), focus (towards the speaker), push, dutch, low, shake
   const focusX = placed.find((p) => p.isSpeaker)?.x ?? 0.5;
-  const zoom = camera === "zoom" || camera === "focus" ? interpolate(progress, [0, 1], [1, 1.14]) : 1;
+  const zoom =
+    camera === "zoom" || camera === "focus"
+      ? interpolate(progress, [0, 1], [1, 1.14])
+      : camera === "push" || camera === "dutch"
+        ? interpolate(progress, [0, 1], [1.02, 1.1])
+        : camera === "low"
+          ? 1.22
+          : camera === "shake"
+            ? 1.06
+            : 1;
   const originX = camera === "focus" ? focusX * 100 : 50;
+  const originY = camera === "low" ? 100 : (groundY / H) * 100;
+  const tilt = camera === "dutch" ? interpolate(progress, [0, 1], [-3, -5]) : 0;
+  const shakeX = camera === "shake" ? Math.sin(frame * 1.7) * L.unit * 0.8 * (1 - progress * 0.6) : 0;
+  const shakeY = camera === "shake" ? Math.cos(frame * 2.3) * L.unit * 0.6 * (1 - progress * 0.6) : 0;
   const enterTitle = useEnter(4);
   const speakerPos = placed.find((p) => p.isSpeaker);
 
   return (
     <AbsoluteFill style={{ opacity: exit }}>
-      <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: `${originX}% ${(groundY / H) * 100}%` }}>
-        <Backdrop name={visual.bg} time={visual.time} width={W} height={H} frame={frame} pan={pan} groundY={groundY} />
+      <AbsoluteFill
+        style={{
+          transform: `translate(${shakeX}px, ${shakeY}px) rotate(${tilt}deg) scale(${zoom * (tilt ? 1.08 : 1)})`,
+          transformOrigin: `${originX}% ${originY}%`,
+        }}
+      >
+        <Backdrop name={visual.bg} time={visual.time} width={W} height={H} frame={frame} pan={pan} groundY={groundY} paint={cine} propScale={cine ? 0.6 : 1} />
         {placed.map((p) => {
-          const w = (p.size * 200) / 260;
+          const w = p.real ? p.size * CREATURE_ASPECT : (p.size * 200) / 260;
           const left = p.x * W + pan - w / 2;
-          const flip = p.a.facing === "left" ? -1 : 1;
+          const flip = p.facing === "left" ? -1 : 1;
+          const sink = p.real ? p.size * (5 / 240) : -p.size * 0.03; // where the feet sit in each drawing
           return (
             <div
               key={p.a.id}
               style={{
                 position: "absolute",
                 left,
-                top: groundY - p.size + p.y + p.size * 0.03,
+                top: groundY - p.size + p.y + sink,
                 width: w,
                 height: p.size,
                 transformOrigin: "50% 100%",
@@ -183,8 +220,41 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
                   transform: `scale(${1 + p.y / p.size})`,
                 }}
               />
-              <svg viewBox="0 0 200 260" width={w} height={p.size} style={{ overflow: "visible", position: "absolute", inset: 0 }}>
+              <svg viewBox={p.real ? CREATURE_VIEWBOX : "0 0 200 260"} width={w} height={p.size} style={{ overflow: "visible", position: "absolute", inset: 0 }}>
+                {cine ? (
+                  <defs>
+                    <CelFilter
+                      id={`vms-cel-${p.a.id}`}
+                      night={time === "night"}
+                      light={(() => {
+                        // direction from the character towards the light, in the character's own (maybe mirrored) space
+                        const cx = p.x * W + pan;
+                        const cy = groundY - p.size / 2;
+                        const dx = (light[0] - cx) * flip;
+                        const dy = light[1] - cy;
+                        const d = Math.hypot(dx, dy) || 1;
+                        return [dx / d, dy / d];
+                      })()}
+                    />
+                  </defs>
+                ) : null}
+                <g filter={cine ? `url(#vms-cel-${p.a.id})` : undefined}>
+                {p.real ? (
+                  <Creature
+                    kind={p.kind as "rabbit" | "tortoise"}
+                    uid={`vms-cr-${p.a.id}`}
+                    color={p.look.color}
+                    color2={p.look.color2}
+                    accessory={p.look.accessory}
+                    mood={p.mood}
+                    talk={p.isSpeaker ? level : 0}
+                    blink={p.blink}
+                    walk={p.walk}
+                    time={frame / fps}
+                  />
+                ) : (
                 <Character
+                  cinematic={cine}
                   kind={p.kind}
                   color={p.look.color}
                   color2={p.look.color2}
@@ -197,6 +267,8 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
                   wave={p.wave}
                   walk={p.walk}
                 />
+                )}
+                </g>
               </svg>
               {p.a.action === "sleep" ? (
                 <div
@@ -229,7 +301,14 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
           />
         ) : null}
       </AbsoluteFill>
-      {visual.title ? (
+      {cine ? (
+        <CinemaOverlay width={W} height={H} light={light} time={time} groundY={groundY} vertical={L.vertical} grade={visual.grade} />
+      ) : null}
+      {visual.title && cine ? (
+        <AbsoluteFill style={{ justifyContent: L.vertical ? "flex-start" : "center", alignItems: "center", paddingTop: L.vertical ? H * 0.16 : 0, paddingLeft: L.padX, paddingRight: L.padX }}>
+          <CinemaTitle title={visual.title} subtitle={visual.subtitle} unit={L.unit} vertical={L.vertical} display={t.display} body={t.font} />
+        </AbsoluteFill>
+      ) : visual.title ? (
         <AbsoluteFill
           style={{
             justifyContent: "flex-start",

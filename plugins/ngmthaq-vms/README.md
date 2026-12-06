@@ -7,7 +7,7 @@ Kinds of video (they mix):
 | Kind | What you get |
 |---|---|
 | Tech explainer | diagrams, code, comparisons, stats, 3D, custom animations |
-| Story (cổ tích, ngụ ngôn) | scenery and characters drawn in code (rabbit, tortoise, fox, cat, dog, bear, mouse, bird, lion, frog, people), each with its own voice; the speaker's mouth moves with the voice, plus blinking, walking, jumping, moods, speech bubbles and camera moves |
+| Story (cổ tích, ngụ ngôn) | scenery and characters drawn in code (rabbit, tortoise, fox, cat, dog, bear, mouse, bird, lion, frog, people), each with its own voice; the speaker's mouth moves with the voice, plus blinking, walking, jumping, moods, speech bubbles and camera moves. Default look: cinematic cel-shaded style (natural-looking animals in profile, painterly scenery, dramatic light, film framing), good for "what if" retellings; a bright storybook look is available too |
 | Image slideshow | photos with slow Ken Burns zoom/pan and captions, from your own photos, free CC0 / public-domain images (Openverse, Wikimedia Commons) or AI images made on your own computer (ComfyUI / AUTOMATIC1111) |
 | General knowledge | timelines, bar/line/donut charts, top-N countdowns, world maps with pins and routes (Hoàng Sa and Trường Sa drawn as part of Việt Nam), quizzes with a countdown |
 | 3D | free CC0 `.glb` models with their animations, a globe with country borders, orbits, camera fly-throughs |

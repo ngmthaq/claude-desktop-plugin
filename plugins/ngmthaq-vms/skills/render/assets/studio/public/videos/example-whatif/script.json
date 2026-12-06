@@ -1,0 +1,224 @@
+{
+  "slug": "example-whatif",
+  "title": "Nếu như Thỏ không ngủ quên?",
+  "kind": "story",
+  "storyStyle": "cinematic",
+  "language": "vi",
+  "voice": "Hải Đăng",
+  "rate": "-3%",
+  "fps": 30,
+  "theme": {
+    "accent": "#e8c07a",
+    "accent2": "#fff6dc"
+  },
+  "cast": {
+    "narrator": {
+      "name": "Người kể",
+      "kind": "none",
+      "voice": "Hải Đăng",
+      "rate": "-3%"
+    },
+    "tho": {
+      "name": "Thỏ",
+      "kind": "rabbit",
+      "voice": "Ngọc Huyền",
+      "rate": "+8%",
+      "color": "#b9a58c",
+      "accessory": "scarf"
+    },
+    "rua": {
+      "name": "Rùa",
+      "kind": "tortoise",
+      "voice": "Minh Đức",
+      "rate": "-5%",
+      "color": "#8c955f",
+      "color2": "#6b4a2b"
+    }
+  },
+  "sources": [
+    "Ngụ ngôn Aesop 'Rùa và Thỏ' (phạm vi công cộng) — phiên bản 'nếu như' do kênh tự viết"
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "type": "story",
+      "speaker": "narrator",
+      "narration": "Ai cũng biết chuyện Rùa và Thỏ. Nhưng nếu như, ở một thế giới khác, Thỏ không hề ngủ quên thì sao?",
+      "visual": {
+        "bg": "mountain",
+        "time": "sunset",
+        "camera": "push",
+        "title": "Nếu như…",
+        "subtitle": "Thỏ không ngủ quên?",
+        "characters": [
+          {
+            "id": "tho",
+            "x": 0.25,
+            "facing": "right",
+            "scale": 0.9
+          },
+          {
+            "id": "rua",
+            "x": 0.76,
+            "facing": "left",
+            "scale": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "type": "story",
+      "speaker": "narrator",
+      "narration": "Cuộc đua vẫn bắt đầu như cũ. Thỏ phóng đi, Rùa lặng lẽ bò theo sau.",
+      "visual": {
+        "bg": "forest",
+        "time": "day",
+        "camera": "pan",
+        "characters": [
+          {
+            "id": "tho",
+            "facing": "right",
+            "action": "walk",
+            "from": 0.25,
+            "to": 0.85,
+            "mood": "happy"
+          },
+          {
+            "id": "rua",
+            "facing": "right",
+            "action": "walk",
+            "from": 0.05,
+            "to": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "type": "story",
+      "speaker": "narrator",
+      "narration": "Đến gốc cây quen thuộc, cơn buồn ngủ ập đến. Nhưng lần này, Thỏ dừng lại và tự hỏi mình.",
+      "visual": {
+        "bg": "river",
+        "time": "sunset",
+        "camera": "dutch",
+        "grade": "warm",
+        "characters": [
+          {
+            "id": "tho",
+            "x": 0.5,
+            "facing": "front",
+            "mood": "sleepy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "type": "story",
+      "speaker": "tho",
+      "narration": "Không. Hôm nay, tôi sẽ chạy đến cùng!",
+      "visual": {
+        "bg": "river",
+        "time": "sunset",
+        "camera": "low",
+        "bubble": "Chạy đến cùng!",
+        "characters": [
+          {
+            "id": "tho",
+            "x": 0.5,
+            "facing": "right",
+            "mood": "angry",
+            "action": "jump"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "type": "story",
+      "speaker": "narrator",
+      "narration": "Thỏ về đích trước. Cả khu rừng reo hò.",
+      "visual": {
+        "bg": "village",
+        "time": "day",
+        "camera": "shake",
+        "characters": [
+          {
+            "id": "tho",
+            "x": 0.45,
+            "facing": "front",
+            "mood": "happy",
+            "action": "wave"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "type": "story",
+      "speaker": "rua",
+      "narration": "Chúc mừng cậu. Lần này, cậu đã thắng chính mình.",
+      "visual": {
+        "bg": "village",
+        "time": "sunset",
+        "camera": "focus",
+        "characters": [
+          {
+            "id": "tho",
+            "x": 0.25,
+            "facing": "right",
+            "mood": "surprised"
+          },
+          {
+            "id": "rua",
+            "x": 0.76,
+            "facing": "left",
+            "mood": "happy",
+            "action": "nod"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "type": "story",
+      "speaker": "narrator",
+      "narration": "Thì ra, chiến thắng thật sự không phải là vượt qua người khác, mà là vượt qua thói quen của chính mình.",
+      "visual": {
+        "bg": "meadow",
+        "time": "night",
+        "camera": "push",
+        "characters": [
+          {
+            "id": "tho",
+            "x": 0.26,
+            "facing": "front",
+            "mood": "happy"
+          },
+          {
+            "id": "rua",
+            "x": 0.75,
+            "facing": "front",
+            "mood": "happy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "type": "story",
+      "speaker": "narrator",
+      "narration": "Còn bạn, bạn muốn xem thế giới nào tiếp theo? Bình luận cho mình biết nhé.",
+      "visual": {
+        "bg": "sky",
+        "time": "night",
+        "camera": "push",
+        "title": "Vượt qua chính mình",
+        "subtitle": "Thế giới tiếp theo là gì?",
+        "characters": []
+      }
+    }
+  ]
+}

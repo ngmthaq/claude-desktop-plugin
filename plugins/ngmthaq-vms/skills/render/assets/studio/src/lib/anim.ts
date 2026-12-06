@@ -143,6 +143,8 @@ export type SceneMeta = {
   speaker: string | null;
   /** the whole cast of the video (script.json "cast") */
   cast: Record<string, CastMember>;
+  /** script.json "storyStyle" */
+  storyStyle: "cute" | "cinematic";
 };
-export const SceneMetaContext = createContext<SceneMeta>({ audio: null, speaker: null, cast: {} });
+export const SceneMetaContext = createContext<SceneMeta>({ audio: null, speaker: null, cast: {}, storyStyle: "cinematic" });
 export const useSceneMeta = () => useContext(SceneMetaContext);

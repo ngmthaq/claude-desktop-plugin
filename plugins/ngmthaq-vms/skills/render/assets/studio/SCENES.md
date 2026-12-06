@@ -116,9 +116,22 @@ blinks and breathes, and the caption shows the speaker's name. Characters come f
 - `characters[]`: `id` (cast id), `x` (0 left … 1 right), `facing` (`left`|`right`|`front`),
   `mood` (`neutral`|`happy`|`sad`|`angry`|`surprised`|`sleepy`),
   `action` (`idle`|`walk` with `from`/`to`|`enter`|`exit`|`jump`|`bounce`|`nod`|`shake`|`wave`|`sleep`), `scale`
-- `camera`: `static` | `pan` | `zoom` | `focus` (slow zoom towards the speaker)
+- `camera`: `static` | `pan` | `zoom` | `focus` (slow zoom towards the speaker) | `push` (slow push-in;
+  default in cinematic style) | `dutch` (tilted — tension, doubt) | `low` (heroic low angle) | `shake` (impact, celebration)
+- `style`: `cute` | `cinematic` — overrides the video's `storyStyle` for this shot
+- `grade` (cinematic only): `warm` | `cool` | `noir` (default: warm by day, cool at night)
 - `title` / `subtitle`: big title card text over the scenery (story opening, "Hết")
 - `bubble`: a short speech bubble over the speaker (≤ 24 chars; captions still carry the full line)
+
+**Two looks** (top-level `"storyStyle"`):
+- `cinematic` (default): a prestige-animation look — cel-shaded characters lit from the sun/moon with hard
+  shadow tones and a rim light, bold ink silhouettes, painterly posterised scenery, light rays and
+  haze, colour grade, film grain, vignette, letterbox bars, condensed gold title cards and film-style
+  subtitles. Characters are drawn as **natural animals in profile** (`look: "real"`) — so far the
+  rabbit and the tortoise; other kinds use the round figure until they get one. "front" makes a
+  profile animal turn towards the middle of the frame.
+- `cute`: flat, bright storybook with round chibi figures (children's content).
+Per character, `"look": "real" | "toon"` (in `cast` or a scene's `characters[]`) overrides the default.
 
 Keep ≤ 3 characters per shot (≤ 2 on 9:16 reads best). One line of dialogue per scene: that is
 what makes the right mouth move and the right voice speak.
@@ -216,6 +229,7 @@ A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` an
     "narrator": { "name": "Người kể", "kind": "none", "voice": "Mai Anh" },
     "tho": { "name": "Thỏ", "kind": "rabbit", "voice": "Ngọc Huyền", "rate": "+10%", "accessory": "bow" }
   },
+  "storyStyle": "cinematic",       // story scenes: cinematic (default) | cute
   "imageStyle": "children's storybook watercolor, soft light",   // appended to every gen-image.mjs prompt
   "imageNegative": "text, watermark, photo",                     // optional negative prompt for gen-image.mjs
   "scenes": [ ... ]

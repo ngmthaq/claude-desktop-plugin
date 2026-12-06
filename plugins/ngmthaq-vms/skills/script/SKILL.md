@@ -72,7 +72,23 @@ known characters (Disney, Doraemon…): the kit draws generic animals and people
    `mood` and an `action` that matches the narration (walk when travelling, jump when excited,
    sleep, shake when refusing…). `camera: "focus"` on dialogue, `"pan"` on travel. A `bubble` with
    2–4 words for the punchline lines only.
-5. Optionally an `image` scene with an AI illustration for a big moment (see 3c) — keep the style
+5. **Look** — top-level `"storyStyle"`: `cinematic` (default: cel-shaded, painterly, letterboxed,
+   natural-looking animals in profile — the channel's style) or `cute` (bright storybook for small
+   children; the user doesn't make kids' content for now, so only on request). The natural profile
+   drawings exist for `rabbit` and `tortoise`; prefer stories with those, other kinds fall back to
+   round figures. Profiles are wide: on 9:16 put two animals at about x 0.25 and 0.75. In
+   cinematic, plan shots like a film: `push` for slow tension, `dutch` for doubt, `low` for a
+   heroic decision, `shake` for impact, `grade: "noir"` for a flashback.
+6. **What-if retellings** ("Nếu như…?"): take a well-known public-domain tale, change one moment
+   (the divergence point), and follow the consequences to a new ending and a new lesson. Shape:
+   cold open with the question as a title card (`title: "Nếu như…"`, `subtitle`: the change) →
+   the familiar beginning, briefly → the divergence moment, slowed down (dutch/low camera) → the
+   new consequences → a twist or new moral → ask viewers which world to show next (drives
+   comments, and is the series hook). A calm, deep narrator voice suits it (e.g. Hải Đăng at −3%).
+   The look is our own take on prestige cel-shaded animation: never use Marvel's (or any studio's)
+   characters, logos, title design or the "What If…?" wordmark, and no observer/narrator character
+   copied from a show. Write the title in your own words ("Nếu như…", "Điều gì xảy ra nếu…").
+7. Optionally an `image` scene with an AI illustration for a big moment (see 3c) — keep the style
    consistent with `imageStyle`.
 
 ## 3c. Slideshow videos (`kind: "slideshow"`)

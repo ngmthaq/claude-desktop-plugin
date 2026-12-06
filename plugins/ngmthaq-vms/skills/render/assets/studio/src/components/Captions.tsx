@@ -6,10 +6,13 @@ import { useLayout, useTheme } from "../theme";
  * Phrase-level captions. The active chunk is shown; the word currently being
  * spoken (estimated by character position inside the chunk) is highlighted.
  */
-export const Captions: React.FC<{ captions: CaptionChunk[]; /** name tag above the caption (story dialogue) */ speaker?: string }> = ({
-  captions,
-  speaker,
-}) => {
+export const Captions: React.FC<{
+  captions: CaptionChunk[];
+  /** name tag above the caption (story dialogue) */
+  speaker?: string;
+  /** film-subtitle look: no box, white text with a soft shadow, inside the letterbox area */
+  cinematic?: boolean;
+}> = ({ captions, speaker, cinematic }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = useTheme();
@@ -28,7 +31,7 @@ export const Captions: React.FC<{ captions: CaptionChunk[]; /** name tag above t
       style={{
         justifyContent: "flex-end",
         alignItems: "center",
-        paddingBottom: vertical ? height * 0.2 : unit * 5,
+        paddingBottom: cinematic ? (vertical ? height * 0.2 : unit * 3) : vertical ? height * 0.2 : unit * 5,
         pointerEvents: "none",
       }}
     >
@@ -43,7 +46,8 @@ export const Captions: React.FC<{ captions: CaptionChunk[]; /** name tag above t
           color: t.fg,
           padding: `${unit * 1.2}px ${unit * 2.4}px`,
           borderRadius: unit * 2,
-          background: "rgba(0,0,0,0.55)",
+          background: cinematic ? "transparent" : "rgba(0,0,0,0.55)",
+          textShadow: cinematic ? "0 2px 6px rgba(0,0,0,0.9), 0 0 24px rgba(0,0,0,0.6)" : undefined,
         }}
       >
         {speaker ? (
@@ -51,8 +55,9 @@ export const Captions: React.FC<{ captions: CaptionChunk[]; /** name tag above t
             style={{
               fontSize: (vertical ? unit * 6.2 : unit * 4.6) * 0.6,
               fontWeight: 800,
-              color: t.accent,
-              letterSpacing: 1,
+              color: cinematic ? "#e8c07a" : t.accent,
+              letterSpacing: cinematic ? 3 : 1,
+              textTransform: cinematic ? "uppercase" : undefined,
               marginBottom: unit * 0.4,
             }}
           >
@@ -64,7 +69,7 @@ export const Captions: React.FC<{ captions: CaptionChunk[]; /** name tag above t
           acc += w.length;
           const active = progress >= startFrac;
           return (
-            <span key={i} style={{ color: active ? t.accent2 : t.fg }}>
+            <span key={i} style={{ color: active ? (cinematic ? "#fff6dc" : t.accent2) : cinematic ? "rgba(255,255,255,0.72)" : t.fg }}>
               {w}
               {i < words.length - 1 ? " " : ""}
             </span>

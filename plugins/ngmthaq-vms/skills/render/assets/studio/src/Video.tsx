@@ -22,14 +22,17 @@ export const Video: React.FC<VideoProps> = ({ timeline, hideCaptions }) => {
           const speaker = s.speaker ?? null;
           return (
             <Series.Sequence key={s.id} durationInFrames={s.durationInFrames} name={`${s.id} · ${s.type}${speaker ? ` · ${speaker}` : ""}`}>
-              <SceneMetaContext.Provider value={{ audio: s.audio, speaker, cast }}>
+              <SceneMetaContext.Provider value={{ audio: s.audio, speaker, cast, storyStyle: timeline.storyStyle ?? "cinematic" }}>
                 <SceneCaptionsContext.Provider value={s.captions}>
                   <Scene visual={s.visual} />
                 </SceneCaptionsContext.Provider>
               </SceneMetaContext.Provider>
               {s.audio ? <Html5Audio src={staticFile(s.audio)} /> : null}
               {hideCaptions ? null : (
-                <Captions captions={s.captions} speaker={speaker && cast[speaker]?.kind !== "none" ? cast[speaker]?.name ?? speaker : undefined} />
+                <Captions
+                  captions={s.captions}
+                  cinematic={(timeline.storyStyle ?? "cinematic") === "cinematic" && (s.type === "story" || s.type === "image")}
+                  speaker={speaker && cast[speaker]?.kind !== "none" ? cast[speaker]?.name ?? speaker : undefined} />
               )}
             </Series.Sequence>
           );

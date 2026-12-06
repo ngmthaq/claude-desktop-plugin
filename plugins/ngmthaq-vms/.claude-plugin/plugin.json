@@ -1,7 +1,7 @@
 {
   "name": "ngmthaq-vms",
   "displayName": "VMS Video Maker",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Video maker skills for Claude: turn a topic or a story into an animated video — tech explainers, fairy tales with talking SVG characters and several voices, image slideshows, general-knowledge videos (maps, charts, timelines, quizzes) and 3D — with a free local Vietnamese voiceover (VieNeu-TTS), Remotion (React + Motion + GSAP + Three.js) rendered to MP4 in 9:16 and 16:9, free CC0 images or local AI images, plus captions, covers and publish copy for TikTok and YouTube. No paid services.",
   "author": { "name": "ngmthaq", "url": "https://github.com/ngmthaq" },
   "homepage": "https://github.com/ngmthaq/claude-desktop-plugin",

@@ -4,6 +4,7 @@
 // layers at different speeds for a little parallax.
 
 import { random } from "remotion";
+import { PaintFilter } from "./Cinematic";
 
 export type BackdropName =
   | "meadow" | "forest" | "village" | "river" | "mountain" | "beach"
@@ -80,10 +81,15 @@ export const Backdrop: React.FC<{
   pan?: number;
   /** y of the ground line in px */
   groundY: number;
-}> = ({ name = "meadow", time = "day", width: W, height: H, frame, pan = 0, groundY: gy }) => {
+  /** painterly filter (cinematic story style) */
+  paint?: boolean;
+  /** size of trees, houses and other props (1 = storybook size; smaller = wider, more distant shot) */
+  propScale?: number;
+}> = ({ name = "meadow", time = "day", width: W, height: H, frame, pan = 0, groundY: gy, paint, propScale = 1 }) => {
   const bg = (BACKDROPS.includes(name as BackdropName) ? name : "meadow") as BackdropName;
   const [sky1, sky2] = SKY[time];
   const u = Math.min(W, H) / 100;
+  const pu = u * propScale; // unit for props
   const far = pan * 0.2;
   const mid = pan * 0.5;
   const near = pan;
@@ -94,6 +100,8 @@ export const Backdrop: React.FC<{
     const wall = tint("#f3e3c8", time);
     return (
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+        {paint ? <defs><PaintFilter id="vms-paint-room" scale={u} /></defs> : null}
+        <g filter={paint ? "url(#vms-paint-room)" : undefined}>
         <rect width={W} height={gy} fill={wall} />
         <g opacity={0.25} stroke={tint("#d8c19c", time)} strokeWidth={u * 0.6}>
           {Array.from({ length: Math.ceil(W / (u * 8)) + 2 }).map((_, i) => (
@@ -114,6 +122,7 @@ export const Backdrop: React.FC<{
           {time === "night" ? <circle cx={W * 0.5} cy={gy * 0.05} r={W * 0.5} fill="#ffd86b" opacity={0.08} /> : null}
         </g>
         <rect y={gy - u * 1.2} width={W} height={u * 1.2} fill={tint("#8a5a3b", time)} />
+        </g>
       </svg>
     );
   }
@@ -180,7 +189,7 @@ export const Backdrop: React.FC<{
           {hills("#8fd48a", gy - u * 4, u * 10, far, "h1")}
           <g transform={`translate(${mid},0)`}>
             {Array.from({ length: 9 }).map((_, i) => (
-              <Tree key={i} x={(i / 8) * W * 1.2 - W * 0.1} y={gy - u * 1} s={u * (16 + r(`t${i}`) * 8)} kind="pine" time={time} seed={i} />
+              <Tree key={i} x={(i / 8) * W * 1.2 - W * 0.1} y={gy - u * 1} s={pu * (16 + r(`t${i}`) * 8)} kind="pine" time={time} seed={i} />
             ))}
           </g>
         </>
@@ -191,10 +200,10 @@ export const Backdrop: React.FC<{
         <>
           {hills("#9fdc8f", gy - u * 3, u * 9, far, "h1")}
           <g transform={`translate(${mid},0)`}>
-            <House x={W * 0.15} y={gy} s={u * 20} time={time} seed={0} />
-            <Tree x={W * 0.38} y={gy} s={u * 18} time={time} seed={1} />
-            <House x={W * 0.62} y={gy} s={u * 24} time={time} seed={2} />
-            <Tree x={W * 0.9} y={gy} s={u * 20} time={time} seed={3} />
+            <House x={W * 0.15} y={gy} s={pu * 20} time={time} seed={0} />
+            <Tree x={W * 0.38} y={gy} s={pu * 18} time={time} seed={1} />
+            <House x={W * 0.62} y={gy} s={pu * 24} time={time} seed={2} />
+            <Tree x={W * 0.9} y={gy} s={pu * 20} time={time} seed={3} />
           </g>
         </>
       );
@@ -204,8 +213,8 @@ export const Backdrop: React.FC<{
         <>
           {hills("#9fdc8f", gy - u * 6, u * 8, far, "h1")}
           <g transform={`translate(${mid},0)`}>
-            <Tree x={W * 0.1} y={gy - u * 5} s={u * 14} time={time} seed={1} />
-            <Tree x={W * 0.85} y={gy - u * 5} s={u * 16} time={time} seed={2} />
+            <Tree x={W * 0.1} y={gy - u * 5} s={pu * 14} time={time} seed={1} />
+            <Tree x={W * 0.85} y={gy - u * 5} s={pu * 16} time={time} seed={2} />
           </g>
           <rect x={0} y={gy - u * 5} width={W} height={u * 5} fill={tint("#4fb3e8", time)} />
           <g stroke="#ffffff" strokeWidth={u * 0.4} opacity={0.6} strokeLinecap="round">
@@ -250,9 +259,9 @@ export const Backdrop: React.FC<{
             })}
           </g>
           <g transform={`translate(${mid},0)`}>
-            <path d={`M${W * 0.85} ${gy} C${W * 0.84} ${gy - u * 15} ${W * 0.86} ${gy - u * 25} ${W * 0.88} ${gy - u * 30}`} stroke={tint("#8b5a3c", time)} strokeWidth={u * 2} fill="none" />
+            <path d={`M${W * 0.85} ${gy} C${W * 0.84} ${gy - pu * 15} ${W * 0.86} ${gy - pu * 25} ${W * 0.88} ${gy - pu * 30}`} stroke={tint("#8b5a3c", time)} strokeWidth={pu * 2} fill="none" />
             {[0, 1, 2, 3, 4].map((i) => (
-              <ellipse key={i} cx={W * 0.88 + Math.cos(i * 1.25) * u * 7} cy={gy - u * 30 + Math.sin(i * 1.25) * u * 2} rx={u * 8} ry={u * 2.2} fill={tint("#3e9b4f", time)} transform={`rotate(${i * 72 - 30} ${W * 0.88} ${gy - u * 30})`} />
+              <ellipse key={i} cx={W * 0.88 + Math.cos(i * 1.25) * pu * 7} cy={gy - pu * 30 + Math.sin(i * 1.25) * pu * 2} rx={pu * 8} ry={pu * 2.2} fill={tint("#3e9b4f", time)} transform={`rotate(${i * 72 - 30} ${W * 0.88} ${gy - pu * 30})`} />
             ))}
           </g>
         </>
@@ -288,7 +297,7 @@ export const Backdrop: React.FC<{
           <g transform={`translate(${mid},0)`} stroke={INK} strokeWidth={u * 0.4}>
             {(() => {
               const cx = W * 0.5;
-              const s = Math.min(W, gy) * 0.5;
+              const s = Math.min(W, gy) * 0.5 * propScale;
               const stone = tint("#c9c3d6", time);
               const roof = tint("#7a5cc7", time);
               const tower = (x: number, h: number, key: string) => (
@@ -319,12 +328,12 @@ export const Backdrop: React.FC<{
           <g transform={`translate(${mid},0)`} fill={tint("#4f9a55", time)} stroke={INK} strokeWidth={u * 0.35}>
             {[0.2, 0.8].map((fx, i) => {
               const x = W * fx;
-              const h = u * (18 + i * 4);
+              const h = pu * (18 + i * 4);
               return (
                 <g key={i}>
-                  <rect x={x - u * 2} y={gy - h} width={u * 4} height={h} rx={u * 2} />
-                  <rect x={x - u * 7} y={gy - h * 0.7} width={u * 3} height={h * 0.35} rx={u * 1.5} />
-                  <rect x={x + u * 4} y={gy - h * 0.8} width={u * 3} height={h * 0.3} rx={u * 1.5} />
+                  <rect x={x - pu * 2} y={gy - h} width={pu * 4} height={h} rx={pu * 2} />
+                  <rect x={x - pu * 7} y={gy - h * 0.7} width={pu * 3} height={h * 0.35} rx={pu * 1.5} />
+                  <rect x={x + pu * 4} y={gy - h * 0.8} width={pu * 3} height={h * 0.3} rx={pu * 1.5} />
                 </g>
               );
             })}
@@ -341,8 +350,8 @@ export const Backdrop: React.FC<{
           {hills("#a6e39a", gy - u * 4, u * 10, far, "h1")}
           {hills("#8fd685", gy - u * 1, u * 6, mid, "h2")}
           <g transform={`translate(${mid},0)`}>
-            <Tree x={W * 0.08} y={gy} s={u * 18} time={time} seed={0} />
-            <Tree x={W * 0.92} y={gy} s={u * 22} time={time} seed={2} />
+            <Tree x={W * 0.08} y={gy} s={pu * 18} time={time} seed={0} />
+            <Tree x={W * 0.92} y={gy} s={pu * 22} time={time} seed={2} />
           </g>
         </>
       );
@@ -355,7 +364,9 @@ export const Backdrop: React.FC<{
           <stop offset="0" stopColor={sky1} />
           <stop offset="1" stopColor={sky2} />
         </linearGradient>
+        {paint ? <PaintFilter id="vms-paint" scale={u} /> : null}
       </defs>
+      <g filter={paint ? "url(#vms-paint)" : undefined}>
       <rect width={W} height={H} fill="url(#vms-sky)" />
       {stars}
       {sun}
@@ -386,6 +397,13 @@ export const Backdrop: React.FC<{
           </g>
         </>
       )}
+      </g>
     </svg>
   );
 };
+
+/** Where the sun / moon sits (px), for lighting the characters. Mirrors the drawing above. */
+export const lightPosition = (time: TimeOfDay, W: number, groundY: number, pan = 0): [number, number] => [
+  W * 0.78 + pan * 0.2,
+  groundY * (time === "sunset" ? 0.62 : 0.2),
+];

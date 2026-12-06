@@ -190,7 +190,8 @@ without knowing where it came from.
 In stills or Studio, for each `story` scene: the speaker's mouth moves while it talks (silent
 `--silent` previews flap the mouth on captions instead), characters don't overlap each other or
 stand under the caption box, they face whoever they talk to, and walking characters end where the
-next scene starts them. Fix staging in `visual.characters` (x, facing, action, from/to), not in the
+next scene starts them. In the cinematic style also check that titles and characters clear the
+letterbox bars and that night shots stay readable (try `grade: "warm"` or `time: "sunset"` if not). Fix staging in `visual.characters` (x, facing, action, from/to), not in the
 kit. Need a character the kit doesn't have? Write a custom scene that reuses `Backdrop` and
 `Character` from `src/story/` (see `references/custom-scenes.md`) rather than editing the kit.
 
