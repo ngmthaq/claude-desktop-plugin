@@ -3,6 +3,25 @@
 Every scene in `script.json` has `id`, `type`, `narration` and `visual`. This file lists the
 `visual` fields each built-in type accepts. Scenes are designed to work in **both** 9:16 and 16:9.
 
+Which types suit which kind of video (mix freely):
+
+| video kind | main scene types |
+|---|---|
+| tech explainer | title, bullets, code, diagram, compare, stat, quote, three, outro, custom |
+| story (fairy tale, fable, kể chuyện) | **story** (scenery + SVG characters + lip-sync), image, quote, outro |
+| image slideshow (ảnh + giọng đọc) | **image** (Ken Burns), title, quote, outro |
+| general knowledge / chia sẻ kiến thức | **timeline, chart, ranking, map, quiz**, image, stat, three (globe) |
+| 3D | **three** (model, globe, orbit + camera moves) |
+| news recap / cắt báo | **news** (clippings + highlighter), timeline, chart, map, quote |
+| collage explainer / cắt dán | **collage** (cut-out photos, tags, torn paper, photo timeline, camera flying over one big canvas) |
+
+**Maps of Việt Nam — always with Hoàng Sa and Trường Sa.** Every scene that shows a map of Việt Nam
+(built-in `map` and `three` globe, a `custom` scene, a collage or news clipping, a CC0 photo or an AI
+image) must show the Hoàng Sa (Paracel) and Trường Sa (Spratly) archipelagos in the sea (Biển Đông) as
+part of Việt Nam, labelled when the map is zoomed in enough to read them. The built-in `map` and globe
+draw them automatically. A downloaded or AI-generated map image that leaves them out, or that shows
+any line or label claiming them for another country, is never used: draw the map in code instead.
+
 Timing is automatic: a scene lasts as long as its narration audio (+0.35s). Animations inside a
 scene spread themselves across that duration, so longer narration = slower reveals.
 
@@ -72,18 +91,179 @@ The payoff / "remember this" sentence. Words fade in; wrap key words in `*asteri
 ```
 
 ## three
-3D object (Three.js via @remotion/three), slowly rotating.
+3D (Three.js via @remotion/three).
 `shape`: `cube` | `sphere` (wireframe) | `torus` | `network` (nodes + links — good for "internet",
-"AI", "distributed") | `stack` (layers dropping in — give `layers` bottom→top).
+"AI", "distributed") | `stack` (layers dropping in — give `layers` bottom→top) |
+`globe` (Earth with country borders, Hoàng Sa and Trường Sa always marked; turns to face the first of `pins`) |
+`orbit` (a sun with `bodies` circling it — atoms, planets, "everything revolves around X") |
+`model` (a .glb/.gltf file under `public/`; its animation `clip` plays in sync with the frame).
+`camera`: `spin` (object turns — default for the classic shapes) | `orbit` (camera circles — default
+for `model`) | `dolly` (camera moves in) | `flyby` (camera slides past) | `static`.
 ```json
 { "heading": "Image gồm nhiều lớp", "shape": "stack", "layers": ["base", "deps", "code"], "caption": "optional" }
+{ "heading": "Việt Nam", "shape": "globe", "pins": [{ "lat": 16, "lon": 107, "label": "Việt Nam" }] }
+{ "heading": "Nguyên tử", "shape": "orbit", "camera": "dolly", "bodies": [{ "distance": 1.3 }, { "distance": 2.1, "size": 0.18, "color": "#ff6b8b" }] }
+{ "heading": "Cáo đỏ", "shape": "model", "src": "models/fox.glb", "clip": "Run", "camera": "orbit", "rotateY": 30 }
 ```
+Models: only files you may use commercially — CC0 sources: Kenney (kenney.nl), Quaternius
+(quaternius.com), Poly Pizza (filter CC0). Bring one in with `node scripts/assets.mjs url <slug> <url> --as fox --license CC0`.
 
 ## outro
 Closing line + pulsing call-to-action pill.
 ```json
 { "heading": "Phần tiếp: Docker Compose", "cta": "Theo dõi ngay" }
 ```
+
+## story
+A storybook shot: SVG scenery + SVG characters drawn in code (no image files). The character listed
+as the scene's `speaker` moves its mouth with the voice (lip-sync from the audio volume), everyone
+blinks and breathes, and the caption shows the speaker's name. Characters come from the top-level
+`cast` (look + voice); reference them by id.
+
+- `bg`: `meadow` | `forest` | `village` | `river` | `mountain` | `beach` | `room` | `city` | `castle` | `desert` | `sky`
+- `time`: `day` | `sunset` | `night`
+- `characters[]`: `id` (cast id), `x` (0 left … 1 right), `facing` (`left`|`right`|`front`),
+  `mood` (`neutral`|`happy`|`sad`|`angry`|`surprised`|`sleepy`),
+  `action` (`idle`|`walk` with `from`/`to`|`enter`|`exit`|`jump`|`bounce`|`nod`|`shake`|`wave`|`sleep`), `scale`
+- `camera`: `static` | `pan` | `zoom` | `focus` (slow zoom towards the speaker) | `push` (slow push-in;
+  default in cinematic style) | `dutch` (tilted — tension, doubt) | `low` (heroic low angle) | `shake` (impact, celebration)
+- `style`: `cute` | `cinematic` — overrides the video's `storyStyle` for this shot
+- `grade` (cinematic only): `warm` | `cool` | `noir` (default: warm by day, cool at night)
+- `title` / `subtitle`: big title card text over the scenery (story opening, "Hết")
+- `bubble`: a short speech bubble over the speaker (≤ 24 chars; captions still carry the full line)
+
+**Two looks** (top-level `"storyStyle"`):
+- `cinematic` (default): a prestige-animation look — cel-shaded characters lit from the sun/moon with hard
+  shadow tones and a rim light, bold ink silhouettes, painterly posterised scenery, light rays and
+  haze, colour grade, film grain, vignette, letterbox bars, condensed gold title cards and film-style
+  subtitles. Characters are drawn as **natural animals in profile** (`look: "real"`) — so far the
+  rabbit and the tortoise; other kinds use the round figure until they get one. "front" makes a
+  profile animal turn towards the middle of the frame.
+- `cute`: flat, bright storybook with round chibi figures (children's content).
+Per character, `"look": "real" | "toon"` (in `cast` or a scene's `characters[]`) overrides the default.
+
+Keep ≤ 3 characters per shot (≤ 2 on 9:16 reads best). One line of dialogue per scene: that is
+what makes the right mouth move and the right voice speak.
+```json
+{ "id": "s02", "type": "story", "speaker": "tho", "narration": "Này Rùa, có dám chạy thi không?",
+  "visual": { "bg": "meadow", "camera": "focus", "bubble": "Chạy thi không?",
+    "characters": [ { "id": "tho", "x": 0.3, "facing": "right", "action": "jump", "mood": "happy" },
+                    { "id": "rua", "x": 0.72, "facing": "left" } ] } }
+```
+Character kinds (`cast[].kind`): `rabbit` `tortoise` `fox` `cat` `dog` `bear` `mouse` `bird` `lion`
+`frog` `human` — or `none` for an off-screen narrator. Options: `color`, `color2` (belly / shell /
+hair / mane), `accessory` (`hat`|`bow`|`glasses`|`scarf`|`crown`), `hair` (human: `short`|`long`|`bun`|`bald`).
+A story can still use any other scene type (e.g. `image` for an AI illustration, `quote` for the moral).
+
+## image
+Photo/illustration slideshow with a slow Ken Burns move; several images cross-fade within one scene.
+`src` is a file under `public/` (get files with `scripts/assets.mjs` or `scripts/gen-image.mjs`) or a URL.
+```json
+{ "heading": "Vịnh Hạ Long", "caption": "1.969 hòn đảo",
+  "images": [ { "src": "videos/<slug>/img/s03a.jpg", "move": "zoom-in", "focus": [0.5, 0.4], "credit": "Ảnh: Wikimedia / CC0" },
+              { "src": "videos/<slug>/img/s03b.jpg", "wide": "videos/<slug>/img/s03b-wide.jpg", "caption": "Di sản UNESCO" } ] }
+```
+`move`: `zoom-in` | `zoom-out` | `pan-left` | `pan-right` | `pan-up` | `pan-down` | `still` (default: varies).
+`focus` [x, y] 0…1 keeps that point in frame. `wide`: a landscape version used for 16:9.
+`style`: `full` (default, edge to edge) | `card` (framed photo over the background).
+Shorthand for one image: `{ "src": "…", "move": "pan-left", "caption": "…" }`. `credit` shows a small
+line top-right — required on screen only if the license asks for it, but always nice.
+
+## timeline
+Events along a line that draws itself (vertical on 9:16, horizontal on 16:9). ≤ 6 events (≤ 4 on 16:9 reads best).
+```json
+{ "heading": "Lịch sử Internet", "events": [ { "label": "1969", "text": "ARPANET ra đời", "cue": "1969" },
+                                            { "label": "1991", "text": "World Wide Web", "cue": "1991" } ] }
+```
+
+## chart
+`kind`: `bar` (default) | `line` | `donut`. Values count up; `highlight` (index) colours one item.
+Only real, sourced numbers — put the source in `source`.
+```json
+{ "heading": "Người dùng (triệu)", "kind": "bar", "unit": " tr", "highlight": 2, "source": "Nguồn: …",
+  "data": [ { "label": "2021", "value": 72 }, { "label": "2022", "value": 77.9 }, { "label": "2023", "value": 79 } ] }
+```
+
+## ranking
+Top-N list (≤ 6). `items[0]` is #1. `order`: `countdown` (default: last place first, #1 lands big) | `top-down`.
+Numeric `value`s also draw proportional bars.
+```json
+{ "heading": "Núi cao nhất VN", "unit": " m", "items": [ { "name": "Fansipan", "value": 3143, "note": "Lào Cai" }, … ] }
+```
+
+## map
+World map (Natural Earth data, bundled offline) that flies from the whole world to what matters.
+`highlight`: country names (English Natural Earth names, or common Vietnamese ones: "Việt Nam",
+"Trung Quốc", "Mỹ", "Nhật Bản"…), or `{ "name", "color", "cue" }`. `pins`: `{ lon, lat, label, cue }`.
+`routes`: `{ "from": [lon, lat], "to": [lon, lat] }` (great-circle arc that draws itself).
+`focus`: `auto` (default) | `world` | `{ "lon", "lat", "zoom" }`.
+Hoàng Sa and Trường Sa are **always** drawn in the sea as part of Việt Nam (same colour as Việt Nam
+when it is highlighted) and cannot be turned off. The camera keeps them in frame whenever Việt Nam is
+highlighted or a pin/route is in Việt Nam; `"vnIslands": true` forces that for other framings.
+```json
+{ "heading": "Hà Nội → Tokyo", "highlight": ["Việt Nam", "Nhật Bản"],
+  "pins": [ { "lon": 105.85, "lat": 21.03, "label": "Hà Nội" }, { "lon": 139.69, "lat": 35.69, "label": "Tokyo" } ],
+  "routes": [ { "from": [105.85, 21.03], "to": [139.69, 35.69] } ] }
+```
+
+## quiz
+Question + 2–4 options + countdown ring; the correct answer lights up when the narration says the
+`reveal` word (default: at 65% of the scene). Write the narration as: question → pause words → "Đáp án là …".
+```json
+{ "question": "Thủ đô của Úc?", "options": ["Sydney", "Canberra", "Melbourne"], "answer": 1,
+  "reveal": "đáp án", "explain": "Canberra được chọn để dung hoà Sydney và Melbourne." }
+```
+
+## news
+"Cắt báo": newspaper clippings land on a desk or cork board one after another (older ones slide
+back), a yellow highlighter runs across a phrase exactly when the narration says it, a red pen
+circles a number, a rubber stamp slams down. All drawn in code — no screenshots of real articles.
+```json
+{ "board": "desk", "stamp": { "text": "Đã xác nhận", "cue": "xác nhận" },
+  "clips": [ { "outlet": "Reuters", "section": "KINH TẾ", "date": "05/12/2026", "style": "paper",
+               "headline": "Tiêu đề viết lại bằng lời của bạn",
+               "dek": "Một câu tóm tắt.", "body": ["Tối đa 1–3 đoạn ngắn, diễn đạt lại."],
+               "image": "videos/<slug>/img/s02.jpg", "imageCaption": "Ảnh: … / CC0",
+               "highlight": ["cụm từ được đọc"], "circle": ["499 USD"], "cue": "cụm từ khi mẩu báo xuất hiện",
+               "note": "Tóm tắt theo Reuters — không phải nguyên văn" } ] }
+```
+- `style`: `paper` (old newsprint, torn edges, default) | `web` (online article card) | `tabloid` (red masthead).
+- `board`: `desk` (default) | `cork` (pins instead of tape) | `dark`.
+- ≤ 5 clips per scene; `highlight`/`circle` phrases must appear in the clip's text **and** in the
+  narration (that's what times them); `cue` on a clip times its landing.
+- `outlet` is plain text (no logos), `note` makes clear it's a summary. Write headlines in your
+  own words, quote at most one short sentence, and put the article links in `sources`.
+
+## collage
+Cut-and-paste collage on a big paper canvas ("hoạt hình cắt dán", documentary-explainer style):
+black-and-white cut-out photos with a white sticker border and a coloured offset outline, condensed
+tags on tape, a big red headline strip, torn paper sheets, a photo timeline with big red years,
+red marker arrows and circles. The camera flies between `camera` stops as the narration reaches
+their `cue`; items with a `cue` pop in at that phrase (items without one are there from the start —
+always have something on screen in the first second).
+```json
+{ "camera": [ { "x": 0.32, "y": 0.4, "zoom": 1.7 }, { "x": 0.6, "y": 0.5, "zoom": 1.3, "cue": "năm 1821" } ],
+  "items": [
+    { "type": "paper", "x": 0.32, "y": 0.42, "w": 0.52, "h": 0.42, "rotate": -1.5 },
+    { "type": "photo", "src": "videos/<slug>/img/braille.png", "cutout": true, "w": 0.4, "x": 0.32, "y": 0.42,
+      "label": "Louis Braille", "sub": "Sinh ở Pháp" },
+    { "type": "tag", "text": "Năm 1809", "style": "black", "x": 0.18, "y": 0.18, "rotate": -3 },
+    { "type": "tag", "text": "Xong lúc mới 15 tuổi", "style": "red", "x": 0.55, "y": 0.2, "cue": "15 tuổi" },
+    { "type": "timeline", "x": 0.5, "y": 0.75, "w": 0.82, "events": [ { "year": "1821", "text": "Biết bộ mã 12 chấm", "src": "…", "cue": "1821" } ] },
+    { "type": "text", "text": "mất dần thị lực", "x": 0.73, "y": 0.42, "cue": "mất dần" },
+    { "type": "arrow", "x": 0.55, "y": 0.5, "to": [0.68, 0.44], "cue": "mất dần" },
+    { "type": "circle", "x": 0.77, "y": 0.6, "w": 0.3, "h": 0.2, "cue": "15 tuổi" } ] }
+```
+- Canvas: `canvas` `{ "w": 1.8, "h": 2.6 }` (default) in units of the frame's short side — the
+  same layout for 9:16 and 16:9; x, y, w, h of items are fractions of it.
+- Camera `zoom`: ≤ 1 shows the whole canvas; 1.3–2 frames one group of items. 16:9 sees wider
+  around the same point. Keep the subject above y ≈ 0.75 of the view (captions sit below).
+- `photo`: `cutout: true` for a PNG with a transparent background (make one with
+  `node scripts/assets.mjs cutout <slug> <name>`), otherwise it's a torn print. Black-and-white by
+  default (`color: true` keeps colour), `outline` colour, `label` / `sub` tags.
+- `tag` styles: `black` (default), `white` and `yellow` (tape), `red` (big headline strip); `size` multiplier.
+- A missing image file shows a striped "thiếu ảnh" placeholder instead of failing the render.
+- Captions on collage scenes use dark ink text with no box automatically.
 
 ## custom
 A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` and registered in
@@ -105,8 +285,29 @@ A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` an
   "captions": true,                // false to hide burned-in captions
   "theme": { "accent": "#4f8cff", "accent2": "#ffb547" },   // optional overrides (see src/theme.ts)
   "music": { "src": "music/lofi.mp3", "volume": 0.08 },      // optional, file in public/
+  "kind": "explainer",             // explainer | story | slideshow | knowledge — informs the other skills, not the renderer
+  "cast": {                        // story videos: who speaks (voice) and how they look (kit character)
+    "narrator": { "name": "Người kể", "kind": "none", "voice": "Mai Anh" },
+    "tho": { "name": "Thỏ", "kind": "rabbit", "voice": "Ngọc Huyền", "rate": "+10%", "accessory": "bow" }
+  },
+  "storyStyle": "cinematic",       // story scenes: cinematic (default) | cute
+  "imageStyle": "children's storybook watercolor, soft light",   // appended to every gen-image.mjs prompt
+  "imageNegative": "text, watermark, photo",                     // optional negative prompt for gen-image.mjs
   "scenes": [ ... ]
 }
 ```
 Per-scene optional fields: `tts` (what the voice should actually say, e.g. phonetic spelling —
-captions still show `narration`), `voice`, `rate`, `seconds` (minimum duration, e.g. for a silent beat).
+captions still show `narration`), `voice`, `rate`, `seconds` (minimum duration, e.g. for a silent beat),
+`speaker` (a `cast` id: that character's voice and rate are used, its mouth moves in `story` scenes and
+its name shows above the caption).
+
+## Assets (images, 3D models) — `public/videos/<slug>/credits.json`
+Every outside file is recorded with its license so the publish step can credit it:
+```bash
+node scripts/assets.mjs search <slug> "ha long bay" [--source openverse|wikimedia] [--license free|by] [--shape tall|wide]
+node scripts/assets.mjs get <slug> 3 --as s04                 # → public/videos/<slug>/img/s04.jpg
+node scripts/assets.mjs add <slug> ~/Pictures/me.jpg --as s05 # the user's own file
+node scripts/assets.mjs url <slug> <https-url> --as fox --license CC0 --credit "Quaternius"   # .glb → public/models/
+node scripts/gen-image.mjs <slug> "a tortoise crossing a finish line" --as s07 [--aspect 16:9]  # local Stable Diffusion
+node scripts/assets.mjs credits <slug>                        # lines for the video description
+```

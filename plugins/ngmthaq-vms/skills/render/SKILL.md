@@ -1,6 +1,6 @@
 ---
 name: render
-description: Build and render vms animated videos with Remotion (React + Motion + GSAP + Three.js) — set up the vms studio project, write custom animated scenes, preview stills, and render MP4 in 9:16 (TikTok/Reels/Shorts) and 16:9 (YouTube). Use when the user wants to render/export a vms video, set up or update the video studio, add or fix an animation/scene, change the look (colors, fonts, captions), or as step 3 of ngmthaq-vms:pipeline. Also use for "dựng video", "xuất video", "render lại", "sửa cảnh".
+description: Build and render vms animated videos with Remotion (React + Motion + GSAP + Three.js) — set up the vms studio project, write custom animated scenes, story scenes with SVG characters, image slideshows, maps, charts and 3D models, bring in free CC0 images or generate local AI images (ComfyUI/AUTOMATIC1111), preview stills, and render MP4 in 9:16 (TikTok/Reels/Shorts) and 16:9 (YouTube). Use when the user wants to render/export a vms video, set up or update the video studio, add or fix an animation/scene, change the look (colors, fonts, captions), or as step 3 of ngmthaq-vms:pipeline. Also use for "dựng video", "xuất video", "render lại", "sửa cảnh".
 ---
 
 # ngmthaq-vms:render — timeline.json → MP4
@@ -56,16 +56,22 @@ Chrome and (for voice) VieNeu-TTS — a local Python model downloaded from Huggi
 
 ```
 SCENES.md                     ← scene types + script.json fields (read this)
-public/videos/<slug>/         ← script.json, timeline.json, audio/, img/
+public/videos/<slug>/         ← script.json, timeline.json, audio/, img/, credits.json
+public/videos/example-*/      ← complete example scripts: docker (explainer), story, knowledge
+public/models/                ← .glb/.gltf 3D models (CC0)
 src/scenes/*                  ← built-in scene types (don't edit for one video — write a custom scene)
+src/story/                    ← SVG character kit (Character.tsx) and scenery (Backdrop.tsx) used by "story" scenes
 src/custom/<slug>/*.tsx       ← per-video custom scenes, registered in src/custom/index.ts
 src/theme.ts                  ← colors, fonts (Be Vietnam Pro, bundled offline), safe-area layout
-scripts/                      ← build-timeline.mjs, studio.sh + live-bridge.mjs (live preview + Claude panel), stills.sh, render.sh, cover.sh
+scripts/                      ← build-timeline.mjs, studio.sh + live-bridge.mjs (live preview + Claude panel), stills.sh, render.sh, cover.sh,
+                                 assets.mjs (free images / models + credits), gen-image.mjs (local AI images)
 out/<slug>/                   ← renders, stills, covers
 ```
 
 ## Workflow
 
+0. **Images and models** (slideshows, stories with illustrations, `three` models): every file a
+   scene's `src` points to must exist before previewing — see "Images and 3D models" below.
 1. **Custom scenes.** For every scene with `"type": "custom"`, write the component — read
    `references/custom-scenes.md` first (the determinism rules there prevent flicker and broken
    renders). Then `npx tsc --noEmit`.
@@ -148,6 +154,61 @@ a message box. The user watches you work and can type requests right there.
    `bash scripts/studio.sh stop` (the running `wait` then ends with `LIVE_STOPPED`), then Workflow step 4.
    Close the tab unless the user wants it.
 
+## Images and 3D models
+
+**Maps of Việt Nam — always with Hoàng Sa and Trường Sa.** Every scene that shows a map of Việt Nam
+(built-in `map` and `three` globe, a `custom` scene, a collage or news clipping, a CC0 photo or an AI
+image) must show the Hoàng Sa (Paracel) and Trường Sa (Spratly) archipelagos in the sea (Biển Đông) as
+part of Việt Nam, labelled when the map is zoomed in enough to read them. The built-in `map` and globe
+draw them automatically. A downloaded or AI-generated map image that leaves them out, or that shows
+any line or label claiming them for another country, is never used: draw the map in code instead. Check every still of a map scene for them before rendering.
+
+All free; every outside file gets a line in `public/videos/<slug>/credits.json` (source, license,
+creator) that ngmthaq-vms:publish turns into the description credits. Never put an image in a video
+without knowing where it came from.
+
+- **The user's own files:** `node scripts/assets.mjs add <slug> <file> --as s03`.
+- **Free images (CC0 / public domain):** `node scripts/assets.mjs search <slug> "<english keywords>"`
+  (`--source wikimedia` for landmarks, history, nature; default Openverse; `--shape tall` for 9:16;
+  `--license by` to include CC BY, which must then be credited). It prints a numbered list and writes a
+  contact sheet `out/<slug>/thumbs/sheet.jpg` — **look at it** and pick the picture that really shows
+  the subject, then `node scripts/assets.mjs get <slug> <n> --as s03` (resized to ≤ 2400 px JPEG).
+  NC/ND licenses are never offered: a monetised channel can't use them.
+- **Cut-outs for collage scenes:** `node scripts/assets.mjs cutout <slug> <name>` removes the
+  background with **rembg** on the user's computer (free, MIT; `pip install "rembg[cli]"` once — the
+  first run downloads a ~170 MB model). The default model, `u2net_human_seg`, is made for people and
+  portraits (old engravings and paintings too); for objects, animals or buildings use
+  `--model isnet-general-use`. Look at the result on a coloured background: if a faded halo of the
+  old background is left, or part of the body is cut away, try the other model or a cleaner photo.
+- **3D models:** CC0 `.glb` from Kenney, Quaternius or Poly Pizza (CC0 filter):
+  `node scripts/assets.mjs url <slug> <https-url-to.glb> --as fox --license CC0 --credit "Quaternius"`
+  → `public/models/fox.glb`, used as `{ "shape": "model", "src": "models/fox.glb" }`. For an animated model, name the clip in
+  `clip` (e.g. `Run`, `Walk`, `Idle`); if no clip has that name the first one plays. A glTF viewer
+  such as gltf-viewer.donmccurdy.com shows a model's clip names.
+- **AI images on the user's computer (free, local):** `node scripts/gen-image.mjs <slug> "<prompt>" --as s03`
+  talks to a local **ComfyUI** (`127.0.0.1:8188`) or **AUTOMATIC1111 / Forge** started with `--api`
+  (`127.0.0.1:7860`). Nothing is uploaded and there is no account. Write prompts in English; the
+  script appends script.json `imageStyle` so every image of a video matches, uses a fixed seed per
+  file (same prompt + seed = same picture; change `--seed` for another take), and picks an SDXL
+  checkpoint when one is installed (`--list-models`, `--model`). `--aspect 9:16` (default) or `16:9`;
+  for videos rendered in both formats, make a `16:9` twin and set it as the image's `wide`.
+  Look at every generated image before using it (hands, faces, stray text). The video then needs
+  the platform's AI-content label (ngmthaq-vms:publish reminds the user).
+  If no server answers, tell the user how to get one: install **ComfyUI Desktop** (comfy.org,
+  Windows/macOS) and put one SDXL checkpoint in its `models/checkpoints` folder (it needs a GPU with
+  ≥ 8 GB VRAM or an Apple Silicon Mac with ≥ 16 GB). Until then use free images or code-drawn visuals.
+- Like voice, these commands need the internet (search) or the user's own machine (AI). In Claude
+  Desktop, run them in the same place as `npm run tts` (see "Who runs the commands").
+
+## Story scenes — what to check
+In stills or Studio, for each `story` scene: the speaker's mouth moves while it talks (silent
+`--silent` previews flap the mouth on captions instead), characters don't overlap each other or
+stand under the caption box, they face whoever they talk to, and walking characters end where the
+next scene starts them. In the cinematic style also check that titles and characters clear the
+letterbox bars and that night shots stay readable (try `grade: "warm"` or `time: "sunset"` if not). Fix staging in `visual.characters` (x, facing, action, from/to), not in the
+kit. Need a character the kit doesn't have? Write a custom scene that reuses `Backdrop` and
+`Character` from `src/story/` (see `references/custom-scenes.md`) rather than editing the kit.
+
 ## Look & feel
 - Theme overrides go in script.json `theme` (per video) or `src/theme.ts` `defaultTheme` (channel
   brand). Keep one consistent palette per channel.
@@ -158,8 +219,8 @@ a message box. The user watches you work and can type requests right there.
   off, e.g. if the user prefers TikTok's auto-captions.
 
 ## Troubleshooting
-- `Timeout … delayRender` → usually a missing file under `public/` (audio, image) or a network
-  font/image; everything should be local.
+- `Timeout … delayRender` → usually a missing file under `public/` (audio, image, model) or a network
+  font/image; everything should be local. `Could not load 3D model …` → wrong `src` path or not a glTF.
 - WebGL/Three errors → scripts already pass `--gl=angle`; on Linux servers without GPU try
   `--gl=swangle`.
 - `ThreeCanvas width must be an integer` → `Math.round` the size.

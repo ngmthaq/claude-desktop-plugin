@@ -55,6 +55,15 @@ for text that works a minute later — it is not the text and not the network. T
 scene up to 8 times with growing waits (2s … 30s) and keeps the scenes it already voiced. If it still
 stops, wait a minute and run the same command again; do not rewrite the narration to dodge it.
 
+## Several voices (stories)
+In a story, `script.json` has a `cast` and every scene a `speaker`. The script voices each scene
+with that cast member's `voice` and `rate` (a scene's own `voice`/`rate` still win). An unknown
+speaker id stops the script with the list of ids. Pick voices that are easy to tell apart: vary
+gender, region and speed — e.g. narrator `Mai Anh` +5%, a quick young character `Ngọc Huyền` +10%,
+a slow old character `Hải Đăng` −5%, a villain `Thái Sơn` (Southern male). With edge-tts there are
+only two Vietnamese voices (HoaiMy, NamMinh), so give the others different rates. Re-voice one
+character's lines after changing their voice: `--only <their scene ids> --force`.
+
 ## Voices
 VieNeu (Turbo) — set `"voice"` to the name, exactly with diacritics:
 - `Mai Anh` — female, Northern, news style; **default**.

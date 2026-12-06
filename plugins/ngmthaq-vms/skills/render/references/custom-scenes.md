@@ -69,6 +69,9 @@ that depends on wall-clock time or hidden state produces flicker or different ou
   `<Img src={staticFile("videos/<slug>/img/x.svg")} />` (`Img` waits for loading; plain `<img>` may
   render blank). Inline SVG in JSX is often simplest.
 - Keep text in Vietnamese with the theme font (`t.font`) so diacritics render correctly.
+- **Maps of Việt Nam** must show Hoàng Sa and Trường Sa in the sea as part of Việt Nam. Import
+  `VN_ISLANDS` (and `nearVietnam`) from `src/lib/vnIslands` and draw every group with its label, in
+  Việt Nam's colour; never draw a line or label that gives them to another country.
 
 ## Which animation tool
 Pick by need, in this order, and stay consistent within a scene:
@@ -109,6 +112,18 @@ useGsap((tl) => {
 });
 return <div ref={box} style={{ opacity: 0 }} />;  // initial style = GSAP "from" state
 ```
+
+## Reusing the story kit
+A custom scene can draw the same scenery and characters as `story` scenes:
+```tsx
+import { Backdrop } from "../../story/Backdrop";
+import { Character } from "../../story/Character";
+import { useSceneMeta } from "../../lib/anim";   // { audio, speaker, cast } of this scene
+// <Backdrop name="forest" time="night" width={L.width} height={L.height} frame={frame} groundY={L.height * 0.66} />
+// <svg viewBox="0 0 200 260" width={w} height={h}><Character kind="fox" mood="angry" talk={0.5} wave={60} /></svg>
+```
+All `Character` props are plain numbers/strings (talk 0–1, blink 0–1, wave degrees, walk phase), so
+drive them from `frame` like everything else.
 
 ## Verify
 `npx tsc --noEmit` must pass, then `bash scripts/stills.sh <slug>` and **look at** the PNGs for

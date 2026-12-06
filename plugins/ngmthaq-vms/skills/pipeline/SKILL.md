@@ -1,12 +1,15 @@
 ---
 name: pipeline
-description: End-to-end "make me a video" orchestrator for the vms (video maker skill) set — turns a topic into finished animated explainer videos (9:16 for TikTok/Shorts, 16:9 for YouTube) with voiceover, captions and publish copy, by running ngmthaq-vms:script → ngmthaq-vms:voice → live preview and edits in Remotion Studio (opened automatically in a browser panel) → ngmthaq-vms:render → ngmthaq-vms:publish in order. Use whenever the user asks to make, produce or render a video/clip/short/TikTok/YouTube video about a topic, says "làm video", "tạo video", "video giải thích", "/ngmthaq-vms:pipeline", or hands over a topic and expects a finished MP4 — even if they don't name the individual steps.
+description: End-to-end "make me a video" orchestrator for the vms (video maker skill) set — turns a topic or a story into finished animated videos (tech explainers, fairy tales/fables with talking characters and several voices, image slideshows with voiceover, general-knowledge videos with maps, charts, timelines and quizzes, 3D) in 9:16 for TikTok/Shorts and 16:9 for YouTube, with voiceover, captions and publish copy, by running ngmthaq-vms:script → ngmthaq-vms:voice → live preview and edits in Remotion Studio (opened automatically in a browser panel) → ngmthaq-vms:render → ngmthaq-vms:publish in order. Use whenever the user asks to make, produce or render a video/clip/short/TikTok/YouTube video about a topic or story, says "làm video", "tạo video", "video giải thích", "video kể chuyện", "video truyện cổ tích", "video kiến thức", "video slideshow ảnh", "video cắt báo", "điểm tin", "/ngmthaq-vms:pipeline", or hands over a topic and expects a finished MP4 — even if they don't name the individual steps.
 ---
 
 # ngmthaq-vms:pipeline — topic → finished video
 
-The vms set makes faceless animated explainer videos entirely from code: Claude writes the
-script, a free TTS voices it, Remotion (React) animates and renders it. The user should not have
+The vms set makes faceless animated videos entirely from code and free tools: Claude writes the
+script, a free TTS voices it, Remotion (React) animates and renders it. Four kinds (they mix):
+tech **explainers**, **stories** (SVG characters that talk with their own voices), image
+**slideshows** (free CC0 images, the user's photos or local AI images), and general-**knowledge**
+videos (timeline, chart, ranking, map, quiz, globe), and **news-clipping** ("cắt báo") recaps. Nothing in the pipeline costs money. The user should not have
 to write code; your job is to drive the steps and only stop where a human decision adds value.
 
 ```
@@ -34,6 +37,13 @@ Produce `public/videos/<slug>/script.json`.
 and wait for "ok" or edits. Script changes are cheap now and expensive after rendering. Skip the
 checkpoint only if the user said to run fully automatically ("tự làm hết", "auto", "khỏi hỏi").
 
+## 1b. Images and models — ngmthaq-vms:render, "Images and 3D models"
+Only when the script uses `image` scenes or `three` models: get every file the script points to
+(the user's own, free CC0 search, or local AI generation), look at each one, and confirm
+`credits.json` has them. If images can't be fetched or generated here (no internet, no local Stable
+Diffusion), say so and either swap those scenes for code-drawn ones (story scenery, map, chart) or
+give the user the commands to run on their computer.
+
 ## 2. Voice — follow the ngmthaq-vms:voice skill
 Run `node scripts/build-timeline.mjs <slug>` → audio + `timeline.json`. If no TTS engine works
 (VieNeu-TTS not installed and edge-tts missing or offline), tell the user how to install VieNeu, and meanwhile continue with `--silent` so they can see
@@ -58,7 +68,8 @@ With no browser, or in fully automatic runs, use `scripts/stills.sh <slug>` and 
 videos), then check the MP4 files.
 
 ## 4. Publish copy — follow the ngmthaq-vms:publish skill
-Write `out/<slug>/publish.md` and export cover/thumbnail with `scripts/cover.sh <slug>`.
+Write `out/<slug>/publish.md` (with image/model credits from `node scripts/assets.mjs credits <slug>`)
+and export cover/thumbnail with `scripts/cover.sh <slug>`.
 
 ## 5. Report
 Tell the user, briefly: where the MP4s are, their length, anything you could not do (e.g. rendered

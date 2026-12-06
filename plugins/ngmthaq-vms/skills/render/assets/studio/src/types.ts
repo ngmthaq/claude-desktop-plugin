@@ -13,6 +13,15 @@ export type SceneType =
   | "three"
   | "outro"
   | "quote"
+  | "story"
+  | "image"
+  | "timeline"
+  | "chart"
+  | "ranking"
+  | "map"
+  | "quiz"
+  | "news"
+  | "collage"
   | "custom";
 
 export type TimelineScene = {
@@ -23,6 +32,20 @@ export type TimelineScene = {
   audio: string | null; // path relative to public/, e.g. "videos/docker/audio/s01.mp3"
   durationInFrames: number;
   captions: CaptionChunk[]; // times relative to the start of this scene
+  speaker?: string | null; // cast id of who says this scene's narration (story videos)
+};
+
+/** A character in a story video: how it looks (characters kit) and how it sounds (TTS voice). */
+export type CastMember = {
+  name?: string; // shown on the name tag / captions, e.g. "Thỏ"
+  kind?: string; // rabbit | tortoise | fox | cat | dog | bear | mouse | bird | lion | frog | human | none (narrator)
+  color?: string; // main fur / skin / shirt colour
+  color2?: string; // second colour (belly, shell, hair…)
+  accessory?: string; // hat | bow | glasses | scarf | crown | none
+  look?: "real" | "toon"; // real (natural side-view animal, default in cinematic) | toon (round storybook figure)
+  hair?: string; // human: short | long | bun | bald
+  voice?: string;
+  rate?: string;
 };
 
 export type Timeline = {
@@ -31,6 +54,9 @@ export type Timeline = {
   fps: number;
   theme?: Partial<Theme>;
   music?: { src: string; volume?: number } | null;
+  cast?: Record<string, CastMember>;
+  /** look of story scenes: "cinematic" (default: cel-shaded, painterly, film framing, natural animals) or "cute" (flat storybook) */
+  storyStyle?: "cute" | "cinematic";
   scenes: TimelineScene[];
 };
 
@@ -44,6 +70,10 @@ export type Theme = {
   card: string;
   font: string;
   mono: string;
+  /** condensed display font for cinematic titles */
+  display: string;
+  /** serif font for newspaper clippings */
+  serif: string;
 };
 
 export type VideoProps = { slug: string; timeline?: Timeline | null; hideCaptions?: boolean };
