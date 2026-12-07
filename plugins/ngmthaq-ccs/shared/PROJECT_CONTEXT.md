@@ -34,12 +34,13 @@ Every file a ccs skill makes (plans, test plans, reports, run logs, story docs) 
   plan.md              ← ngmthaq-ccs:build (approved plan)
   verify-plan.md       ← ngmthaq-ccs:verify (approved test plan)
   verify-report.md     ← ngmthaq-ccs:verify (test report)
+  index.html           ← ngmthaq-ccs:view (local visual page of the run, never committed)
 ```
 
 - **Runs Folder** is the value in `PROJECT_OVERVIEW.md` (default `ccs-runs/`, relative to the repo root). An older overview may have a `Doc Directory` line instead: do not use it, use `ccs-runs/`, and tell the user once to run `/ngmthaq-ccs:onboarding` or rename the line to `Runs Folder`.
 - **Which run folder.** Use the one you were given (by `ngmthaq-ccs:pipeline`, or a story doc / plan file the user points to: use the folder it is in). Else create a new one with today's date. Tell the user its path.
 - **Several stories in one run folder.** When `build` or `verify` works on one story from the folder's `overview.md`, add the story ID: `plan-s1.md`, `verify-plan-s1.md`, `verify-report-s1.md`.
-- **Never overwrite** an approved file. A new planning round (for example a fix round) adds `-2`, `-3`, …: `plan-2.md`, `verify-report-s1-2.md`.
+- **Never overwrite** an approved file (`index.html` is the one exception: it is only a view, and `ngmthaq-ccs:view` rebuilds it). A new planning round (for example a fix round) adds `-2`, `-3`, …: `plan-2.md`, `verify-report-s1-2.md`.
 
 Create the folders if they do not exist. Do not commit these files yourself. Whether they belong in git is the team's choice.
 

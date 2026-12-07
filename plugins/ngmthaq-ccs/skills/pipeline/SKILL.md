@@ -85,10 +85,13 @@ Load and follow each stage's own skill. Track the stages in the todo list (TodoW
 
 ## Step 6 — Finish
 
-Send one short summary:
+First build the run view: load `ngmthaq-ccs:view` and follow it for this run folder. It writes `index.html` in the run folder, a local page that shows the whole run as diagrams. If the user said not to, or the run made no docs, skip it.
+
+Then send one short summary:
 
 - what was built or fixed, and the ticket;
 - the result of each stage (plan file, tests: pass / fail / blocked, commit, PR link);
+- the path of the run view (`<run folder>/index.html`);
 - what is left for the user (stories not built yet, FAIL or BLOCKED cases, review comments).
 
 Then offer the next natural step, for example _"Build the next story S2?"_ or _"Review the PR?"_.

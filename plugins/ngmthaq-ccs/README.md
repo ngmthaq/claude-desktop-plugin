@@ -23,6 +23,8 @@ Every approval each skill asks for still applies: the plan, tickets, the browser
 
 Each run keeps its files together in `ccs-runs/<date>-<name>/` (`pipeline.md`, `plan.md`, `verify-plan.md`, `verify-report.md`, story docs). The run log `pipeline.md` lets you pick a run up later.
 
+At the end of a run, the pipeline also writes `index.html` in the run folder: a visual page of the whole run (diagrams Claude draws for the pipeline, story and task graphs, request flows and data changes; test charts and failure cards), with the full text of every doc under its diagram. It stays on your machine. It is never published, and a `.gitignore` keeps it out of git. Ask for it any time with `/ngmthaq-ccs:view`.
+
 ## Skills
 
 | Skill | What it does |
@@ -35,6 +37,7 @@ Each run keeps its files together in `ccs-runs/<date>-<name>/` (`pipeline.md`, `
 | `ngmthaq-ccs:ship` | Opens a PR/MR with a fully filled template, built from your commits, the ticket and the plan. |
 | `ngmthaq-ccs:review` | Reviews a PR with clean-code, security-scanner and AAA-testing checks. With your OK, it posts file + line comments. |
 | `ngmthaq-ccs:resolve` | Fixes reviewer comments through `build`, then replies to and resolves each fixed thread. |
+| `ngmthaq-ccs:view` | Writes `index.html` in a run folder: the run as diagrams, with the full docs one click away. Local only. |
 
 `ship`, `review` and `resolve` use the platform MCP, the gh / glab / Bitbucket CLI, or browser control.
 
@@ -59,6 +62,8 @@ The sub-agent role names (`party-mode-developer`, `party-mode-tester`, `party-mo
 This plugin contains only instructions (Markdown) and a plain-text list of secret patterns, `guides/SECURITY_SCANNER/secret-patterns.txt`. During a security review, Claude runs `grep` with that list over your own diff or files to find leaked secrets, and reports the matches locally.
 
 The plugin bundles no MCP servers and no hooks, and sends no data anywhere by itself. When you ask, Claude may use tools you have already connected (GitHub, Jira, Linear, a browser) to read or create tickets and pull requests. It asks before posting anything.
+
+The run view page (`index.html`) is one file with no outside scripts. It works offline and sends no data.
 
 ## Install
 

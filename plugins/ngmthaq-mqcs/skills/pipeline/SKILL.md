@@ -53,6 +53,7 @@ mqcs-runs/<yyyy-mm-dd>-<slug>/        slug = 3–6 words of the feature, lowerca
   results.json       ← execute (one record per case)
   results.md         ← report  (+ results.xlsx when the suite is a spreadsheet)
   evidence/          ← screenshots, response dumps
+  index.html         ← view    (local visual page of the run, never committed)
 ```
 
 Put it under the convention's **Output folder** (Automation Profile), default `mqcs-runs/` in the
@@ -85,8 +86,13 @@ see where the run is. The pipeline adds only these rules on top:
 
 ## 4. Finish
 
-One short summary: what was tested (requirement + environment), the Pass / Fail / Blocked counts,
-the failed cases with one-line reasons, where the artifacts are (run folder path, ticket links),
+First build the run view: load **ngmthaq-mqcs:view** and follow it for this run folder. It writes
+`index.html` in the run folder, a local page that shows the whole run as diagrams. Skip it if the
+user said not to.
+
+Then one short summary: what was tested (requirement + environment), the Pass / Fail / Blocked counts,
+the failed cases with one-line reasons, where the artifacts are (run folder path, the run view
+`index.html`, ticket links),
 and what's left for the user (blocked cases needing a human, bugs to file). Offer the natural
 next step — usually "file the failures as bugs" or "retry blocked" (both in ngmthaq-mqcs:report).
 
