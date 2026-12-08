@@ -17,9 +17,13 @@ Chrome and (for voice) VieNeu-TTS — a local Python model downloaded from Huggi
 (edge-tts, the fallback, needs internet access to Microsoft's TTS service).
 
 1. **A normal shell on the user's computer** (Claude Code):
-   `bash <render skill dir>/scripts/init-studio.sh [dir]` (default `~/vms-studio`).
-   `init-studio.sh <dir> --update` refreshes the engine after this skill is updated, keeping
-   videos (`public/videos/`) and custom scenes (`src/custom/`).
+   `bash <render skill dir>/scripts/init-studio.sh [dir]` (default `~/vms-studio`). Run it every
+   time, also when the studio exists: it compares the studio's `.vms-version` with this plugin's
+   version and, when they differ (or with `--update`), moves the old studio to
+   `<dir>.backup-v<old>-<timestamp>` and creates a fresh one from the template, carrying over the
+   user's videos (`public/videos/` except `example-*`), other files they added under `public/`, and
+   custom scenes (`src/custom/`). `out/` stays in the backup. Then run `npx tsc --noEmit` if
+   custom scenes were carried over.
 2. **Claude Desktop with a folder from the user's computer connected** (`device_*` tools):
    put the studio **in the connected folder** so every file lands on their disk.
    - No folder connected yet → ask for one with `device_request_folder_access` (confirm with the
@@ -27,8 +31,16 @@ Chrome and (for voice) VieNeu-TTS — a local Python model downloaded from Huggi
    - Copy the template: in the workspace, copy `<render skill dir>/assets/studio/` to
      `/mnt/user-data/outputs/vms-studio/` and write each file into `<folder>/vms-studio/…` with
      `device_commit_files` (≤ 50 files per call; skip nothing — `package-lock.json` included).
-     To update an existing studio, write only the engine files (`SCENES.md`, `src/` except
-     `src/custom/`, `scripts/`, config files) and leave `public/videos/`, `src/custom/`, `out/` alone.
+     Then write this plugin's version (from its `.claude-plugin/plugin.json`) to
+     `<folder>/vms-studio/.vms-version`.
+   - **Keep it on the latest version.** If `<folder>/vms-studio/.vms-version` is missing or differs
+     from this plugin's version, don't update it in place: rename it to
+     `vms-studio.backup-v<old>-<timestamp>` (with `device_bash` `mv`, or give the user the `mv`
+     command for Terminal), create a fresh `vms-studio` as above, then copy over from the backup
+     `public/videos/<slug>/` for every slug not starting with `example-`, other files the user put
+     under `public/`, and `src/custom/`. Leave `out/` and `node_modules/` in the backup (the user may
+     `mv` `node_modules` over to skip a reinstall, when the same runner installed it). Run
+     `npx tsc --noEmit` if custom scenes came over.
    - **Who runs the commands.** `device_bash` is a Linux VM on the user's machine with the folder
      mounted at `$HOME/mnt/<folder>`; its network is allow-listed and often can't reach npm, the
      Chrome download, Hugging Face or Microsoft's TTS. Try it once (`cd $HOME/mnt/<folder>/vms-studio && npm install`

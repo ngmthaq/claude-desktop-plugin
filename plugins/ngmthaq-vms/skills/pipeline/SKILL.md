@@ -22,7 +22,10 @@ topic ──(outline, long videos)──script──▶ script.json ──voice�
 All work happens in one Remotion project, the **studio** (usually a `vms-studio` folder). Look
 for an existing one first (a folder with `SCENES.md` and `scripts/build-timeline.mjs`: the current
 directory, `~/vms-studio`, or inside a folder connected from the user's computer). If none exists,
-follow the ngmthaq-vms:render skill's "Where the studio lives" section. In Claude Desktop the studio
+follow the ngmthaq-vms:render skill's "Where the studio lives" section. **Always work in a studio on
+this plugin's version:** if the studio's `.vms-version` is missing or differs from the plugin's
+version, back it up and create a fresh one before anything else (`init-studio.sh` does this; the
+same section describes it for Claude Desktop), and tell the user where the backup is. In Claude Desktop the studio
 goes in a connected folder on the user's computer, and the heavy commands (npm install, voice,
 render) may have to run in the user's own Terminal — that section explains when and how.
 Read `SCENES.md` in the studio once — it is the contract between the steps.
