@@ -15,9 +15,9 @@ In script.json: `{ "id": "s04", "type": "custom", "narration": "...", "visual": 
 ## Skeleton
 ```tsx
 import { interpolate, useCurrentFrame } from "remotion";
-import { SceneShell } from "../../components/SceneShell";
-import { useCue } from "../../lib/anim";
-import { useLayout, useTheme } from "../../theme";
+import { SceneShell } from "../../shared/components/SceneShell";
+import { useCue } from "../../shared/lib/anim";
+import { useLayout, useTheme } from "../../shared/theme";
 
 type Props = { visual: { heading?: string; hops: { label: string; cue: string }[] } };
 
@@ -44,7 +44,9 @@ export const PacketJourney: React.FC<Props> = ({ visual }) => {
 The voice decides when things should appear. `useCue("root")` returns the frame (within the scene)
 at which the narration says "root", estimated from the caption timings — so make the visual land on
 that word. Put the cue words in `visual` (as above) so script and animation stay linked. Other helpers
-in `src/lib/anim.ts`: `useStagger(n)` (even spread — fine for lists the voice reads in order),
+in `src/shared/lib/anim.ts`: `useSceneConfig()` (like Remotion's `useVideoConfig()`, but its
+`durationInFrames` is this scene's length — inside a scene `useVideoConfig()` reports the whole video,
+so always use `useSceneConfig()`), `useStagger(n)` (even spread — fine for lists the voice reads in order),
 `useEnter(delay)` (spring 0→1), `useExit()` (fade at the end), `useMotion(build)`, `useGsap(build)`,
 `fitSize(text, base, chars)`.
 Check the `-mid` still: what's on screen should match what the voice is saying at that moment.
@@ -70,7 +72,7 @@ that depends on wall-clock time or hidden state produces flicker or different ou
   render blank). Inline SVG in JSX is often simplest.
 - Keep text in Vietnamese with the theme font (`t.font`) so diacritics render correctly.
 - **Maps of Việt Nam** must show Hoàng Sa and Trường Sa in the sea as part of Việt Nam. Import
-  `VN_ISLANDS` (and `nearVietnam`) from `src/lib/vnIslands` and draw every group with its label, in
+  `VN_ISLANDS` (and `nearVietnam`) from `src/shared/lib/vnIslands` and draw every group with its label, in
   Việt Nam's colour; never draw a line or label that gives them to another country.
 
 ## Which animation tool
@@ -116,9 +118,9 @@ return <div ref={box} style={{ opacity: 0 }} />;  // initial style = GSAP "from"
 ## Reusing the story kit
 A custom scene can draw the same scenery and characters as `story` scenes:
 ```tsx
-import { Backdrop } from "../../story/Backdrop";
-import { Character } from "../../story/Character";
-import { useSceneMeta } from "../../lib/anim";   // { audio, speaker, cast } of this scene
+import { Backdrop } from "../../features/story/Backdrop";
+import { Character } from "../../shared/characters/Character";
+import { useSceneMeta } from "../../shared/lib/anim";   // { audio, speaker, cast } of this scene
 // <Backdrop name="forest" time="night" width={L.width} height={L.height} frame={frame} groundY={L.height * 0.66} />
 // <svg viewBox="0 0 200 260" width={w} height={h}><Character kind="fox" mood="angry" talk={0.5} wave={60} /></svg>
 ```

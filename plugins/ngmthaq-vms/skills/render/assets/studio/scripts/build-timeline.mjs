@@ -310,6 +310,9 @@ const timeline = {
   music: script.music ?? null,
   cast: Object.keys(cast).length ? cast : undefined,
   storyStyle: script.storyStyle ?? undefined,
+  style: script.style ?? undefined,
+  captionStyle: script.captionStyle ?? undefined,
+  fx: script.fx ?? undefined,
   cover: script.cover ?? undefined,
   scenes,
 };

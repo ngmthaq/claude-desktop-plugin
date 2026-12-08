@@ -56,13 +56,18 @@ Chrome and (for voice) VieNeu-TTS — a local Python model downloaded from Huggi
 
 ```
 SCENES.md                     ← scene types + script.json fields (read this)
+STYLES.md                     ← the 54 video styles: pick ONE per video (`"style"` in script.json)
 public/videos/<slug>/         ← script.json, timeline.json, audio/, img/, credits.json
 public/videos/example-*/      ← complete example scripts: docker (explainer), story, knowledge
 public/models/                ← .glb/.gltf 3D models (CC0)
-src/scenes/*                  ← built-in scene types (don't edit for one video — write a custom scene)
-src/story/                    ← SVG character kit (Character.tsx) and scenery (Backdrop.tsx) used by "story" scenes
+src/index.ts, src/App.tsx     ← entry + the Vertical/Horizontal compositions and the video assembly
+src/features/<type>/          ← one folder per built-in scene type (+ its variants), index.ts barrel;
+                                 src/features/index.tsx maps scene type → component (don't edit for one video —
+                                 write a custom scene). features/three/shapes/ holds the full-frame 3D styles
+src/shared/                   ← everything scenes share: types.ts, theme.ts (colors, fonts, safe-area layout),
+                                 components/ (Background, Captions, Fx, SceneShell), lib/ (anim, kit, vnIslands),
+                                 styles/ (the 54 style presets), characters/ (SVG character kit)
 src/custom/<slug>/*.tsx       ← per-video custom scenes, registered in src/custom/index.ts
-src/theme.ts                  ← colors, fonts (Be Vietnam Pro, bundled offline), safe-area layout
 scripts/                      ← build-timeline.mjs, studio.sh + live-bridge.mjs (live preview + Claude panel), stills.sh, render.sh, cover.sh,
                                  assets.mjs (free images / models + credits), gen-image.mjs (local AI images)
 out/<slug>/                   ← renders, stills, covers
@@ -149,7 +154,7 @@ a message box. The user watches you work and can type requests right there.
      without waiting to be asked.
 5. **Edit live.** The user asks for changes (terminal or panel); you edit the **files**, not Studio's property
    panel (Studio's Transform/Effects controls rewrite shared engine code for every scene and video):
-   - Look and animation changes (`src/custom/<slug>/*`, script.json `visual`/`theme`, `src/theme.ts` for
+   - Look and animation changes (`src/custom/<slug>/*`, script.json `visual`/`theme`, `src/shared/theme.ts` for
      the channel brand) hot-reload in the page. Seek back to the scene and take a screenshot to confirm.
    - Narration changes: edit script.json, re-voice only those scenes
      (`node scripts/build-timeline.mjs <slug> --only s03 --force`). Scene lengths change, so run
@@ -212,10 +217,10 @@ stand under the caption box, they face whoever they talk to, and walking charact
 next scene starts them. In the cinematic style also check that titles and characters clear the
 letterbox bars and that night shots stay readable (try `grade: "warm"` or `time: "sunset"` if not). Fix staging in `visual.characters` (x, facing, action, from/to), not in the
 kit. Need a character the kit doesn't have? Write a custom scene that reuses `Backdrop` and
-`Character` from `src/story/` (see `references/custom-scenes.md`) rather than editing the kit.
+`Character` from `src/shared/characters/` (see `references/custom-scenes.md`) rather than editing the kit.
 
 ## Look & feel
-- Theme overrides go in script.json `theme` (per video) or `src/theme.ts` `defaultTheme` (channel
+- Theme overrides go in script.json `theme` (per video) or `src/shared/theme.ts` `defaultTheme` (channel
   brand). Keep one consistent palette per channel.
 - Background music: put an mp3 in `public/music/`, set `"music": {"src": "music/x.mp3", "volume": 0.08}`.
   Only use music the user has rights to (YouTube Audio Library, licensed packs) — copyrighted

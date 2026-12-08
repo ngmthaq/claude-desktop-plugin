@@ -3,7 +3,7 @@
 Every scene in `script.json` has `id`, `type`, `narration` and `visual`. This file lists the
 `visual` fields each built-in type accepts. Scenes are designed to work in **both** 9:16 and 16:9.
 
-Which types suit which kind of video (mix freely):
+Which types suit which kind of video (for the classic look; with a style, use the types it lists):
 
 | video kind | main scene types |
 |---|---|
@@ -21,6 +21,10 @@ image) must show the Hoàng Sa (Paracel) and Trường Sa (Spratly) archipelagos
 part of Việt Nam, labelled when the map is zoomed in enough to read them. The built-in `map` and globe
 draw them automatically. A downloaded or AI-generated map image that leaves them out, or that shows
 any line or label claiming them for another country, is never used: draw the map in code instead.
+
+**Every video has one style** (`"style"` at the top of script.json — the 54 styles are in STYLES.md).
+Pick it first, then use only the scene types that style lists, from the hook to the outro; the style
+gives every scene the same theme, background, captions and effect, and fills in scene defaults.
 
 Timing is automatic: a scene lasts as long as its narration audio (+0.35s). Animations inside a
 scene spread themselves across that duration, so longer narration = slower reveals.
@@ -117,6 +121,22 @@ The payoff / "remember this" sentence. Words fade in; wrap key words in `*asteri
 `globe` (Earth with country borders, Hoàng Sa and Trường Sa always marked; turns to face the first of `pins`) |
 `orbit` (a sun with `bodies` circling it — atoms, planets, "everything revolves around X") |
 `model` (a .glb/.gltf file under `public/`; its animation `clip` plays in sync with the frame).
+
+Full-frame 3D for the 3D styles (the style sets `shape`; all take `heading` (2nd line after `\n` in the
+accent colour), `tag`, `value` + `valueLabel` (big counting number), `labels`: `{ text, sub, at: [x, y, z], cue }`):
+`clay` (`items`: `{ kind: tree|house|mountain|volcano|rock|cloud|lake|person, x, z, scale, color }`, `ground`) ·
+`bio` (`count`, `speed`) · `scale` (`bodies`: `{ name, radius, color, star, sub, cue }` small → big; the camera pulls back) ·
+`exploded` (`layers`: `{ label, color, sub, cue }` bottom → top, `focus` index, `answer`: `{ kicker, text, cue }`) ·
+`lowpoly` (`route`: `[[x, z]…]` in −1…1, `pins`: `{ at: [x, z], text, cue }`, `routeColor`) ·
+`lineup` (`items`: `{ name, size (m), shape: human|car|whale|tower|tree|ball|box, color, sub, cue }` small → big) ·
+`city` (`data`: `{ label, value, cue }` ≤ 8, `unit`, `highlight`, `badge`: `{ text, sub, cue }`) ·
+`glass` (`icons`: `{ symbol, color, label, sub }`, the first is the hero) ·
+`cutaway` (`floors`: `{ label, sub, color, cue }` bottom → top, ≤ 5) ·
+`arcs` (`routes`: `{ from: [lon, lat], to: [lon, lat], cue }`, `pins`: `{ lon, lat, label, cue }`; Hoàng Sa and Trường Sa always drawn) ·
+`toybox` (domino chain, no fields) ·
+`depth` (`layers`: `{ label, depth (m), color, sub }`, `target`: `{ depth, label }` — a probe dives, a counter follows) ·
+`synth` (`title`, `items`: `{ text, cue }`) ·
+`turntable` (`product`, `tagline`, `color`, `src` (.glb instead of the drawn bottle), `callouts`: `{ text, sub, at, cue }`).
 `camera`: `spin` (object turns — default for the classic shapes) | `orbit` (camera circles — default
 for `model`) | `dolly` (camera moves in) | `flyby` (camera slides past) | `static`.
 ```json
@@ -285,6 +305,113 @@ always have something on screen in the first second).
 - A missing image file shows a striped "thiếu ảnh" placeholder instead of failing the render.
 - Captions on collage scenes use dark ink text with no box automatically.
 
+## Style scenes
+The signature scenes of the video styles (see STYLES.md: pick the style first, then use its scenes).
+Each one lists only its own fields; the style already fills in its look.
+
+### footage
+Your own clip or photo under the graphics (`video` or `src`, file under `public/`), or with neither, a
+drawn `presenter` in front of a blurred room. `kit` (from the style) picks the overlays:
+`breaking` (`channel`, `tag`, `headline`, `ticker`[]), `lowerThird` (`name`, `role`, `handle`),
+`callout` (`callouts`: `{ type: circle|arrow|box, x, y, w, h, label, cue }`, fractions of the frame),
+`headline` (`article`: `{ outlet, headline, mark }`, `reaction`), `stack` (split screen: `bottom`
+sand|rainbow|marble|waves, `topText`), `sticker` (`stickers`: `{ text|icon, x, y, rotate, cue }`),
+`podcast` (`show`, `episode`, `host`, `guest`, `talking`: host|guest). `videoVolume` (default 0),
+`videoStart` (s), `push` (slow push-in, default true). Only footage the user owns or may use.
+```json
+{ "video": "videos/my-vlog/clip1.mp4", "kit": ["lowerThird"], "name": "Minh Anh", "role": "Kỹ sư phần mềm" }
+```
+
+### chat
+A phone chat that types itself out. `contact`, `status`, `avatar` (emoji or 1–2 letters),
+`messages`: `{ from: me|them, text, emoji, cue }` (≤ 6 per scene), `keep`: messages already on screen
+from the previous scene. Use with captions `"none"` (the chat-story style does): the bubbles are the text.
+
+### tierlist
+`heading`, `tiers` (default S A B C D), `items`: `{ name, tier, icon|image, cue }` placed in order,
+`placed`: items already on the board from earlier scenes.
+
+### versus
+`left` / `right`: `{ name, icon|image }`, `stats` (≤ 4 on 9:16): `{ label, left, right, winner: left|right|tie, cue }`,
+`score` ("1 – 2"), `verdict`, `scoreCue`.
+
+### mythfact
+`claim` (≤ ~60 chars), `verdict`: myth|fact, `stamp` (e.g. "SAI"/"ĐÚNG"), `reveal` (phrase that slams the stamp), `explain`, `kicker`.
+
+### recipe
+`title`, `ingredients` (≤ 5 chips) and `used` (the ones lit in this step), `step`: `{ n, total, text }`,
+`stepLabel` (default "BƯỚC"), `timer` (s), `dish`: pan|pot|bowl|plate|board, `fill` (colour inside),
+`add`: `{ icon, cue }` dropping into the dish.
+
+### terminal
+`title` (typed headline, `\n` for 2 lines), `window`, `prompt`, `lines`: `{ cmd }` (typed) | `{ out, tone: ok|warn|err|dim }` |
+`{ table: [[header…], [row…]] }` (cells starting with ✓/✗ are coloured).
+
+### pixel
+8-bit platformer. `title`, `facts` (≤ 3): `{ text, cue }` — the hero jumps for a coin at each, `score`, `lives`,
+`world`: grass|desert|snow|night, `hero` (colour).
+
+### sketch
+`style`: marker (whiteboard) | blueprint. `heading` (second line after `\n` in the accent colour), `steps` (≤ 5):
+`{ text, cue, note }`, `shape`: flow|funnel, `highlight` (index circled in red) + `highlightCue`, `footer`, `table` (blueprint spec table).
+
+### swiss
+Swiss-grid poster. `number` (counts up, e.g. "73%"), `text` (≤ ~40 chars), `small`, `kicker`, `page`, `footer` ("a / b / c"),
+`block`: red|blue|black, `mark`: circle|square|none.
+
+### math
+`formula` (write `^(…)` superscripts and `_(…)` subscripts: "A = P(1 + r/n)^(nt)"), `note` (`[[word]]` gets a gold box),
+`curves`: `{ points: [[x,y]…] }` or `{ kind: exp|linear|quadratic|sine|log, a, b }` plus `color`, `label`, `cue`;
+`xMax`, `yMax`, `xTicks`, `yTicks`.
+
+### tactics
+Football pitch board. `title`, `clock`, `players`: `{ team: red|blue, x, y (0…1, y 0 = top goal), n, run: [x, y], cue }`,
+`ball`: path of `[x, y]`, `banner` ("BÀN THẮNG") + `bannerCue`.
+
+### market
+Trading screen. `title` (after `\n` red, or green on a rally), `closes` (real prices — only for a real asset, with
+`source`) or `trend`: rally|crash|pump-dump|chop (illustrative, no real numbers), `badge` ("-28%") + `badgeCue`, `ticker`[]. Never a buy/sell call.
+
+### isotype
+Pictogram grid. `big` ("1 IN 3"), `text` (after `\n` red), `total` (≤ 60), `highlight`, `icon` (default person; or an emoji),
+`cols`, `highlightCue`, `legend` ("1 biểu tượng = 1 triệu người").
+
+### comic
+`title`, `panels` (1–4): `{ caption, sfx ("BÙM!"), bubble, icon|image, cue }`.
+
+### zine
+`title` (ransom-note letters, ≤ ~22 chars), `image` or `icon` (halftone cut-out), `tagline`, `notes`: `{ text, cue }`.
+
+### evidence
+Cork board. `title`, `items`: `{ type: photo|note|card, text, icon|image, x, y, cue }`, `links`: `[[0, 2], …]` (red string),
+`stamp` + `stampCue`.
+
+### storybook
+Watercolour picture-book page. `text` (short printed line), `time`: day|dusk|night, `character`: `{ kind, color, color2, mood, accessory }`
+(kit character) or `icon` / `image`, `page`.
+
+### papercraft
+Layered cut paper. `step` (card on top), `items`: `{ shape: flower|tree|house|sun|cloud|hive|bee|emoji, icon, x, y, size, color, cue }`,
+`time`: day|sunset.
+
+### popinfo
+Flat infographic. `place`: store|street|office|room|park, `person`: `{ hair, color, color2, outfit, mood, accessory }`,
+`stat`: `{ icon, value (counts up), label }`, `cue` (when the bubble pops), `heading`.
+
+### novel
+Visual-novel scene (captions look "novel" draws the name box + text). `room`: bedroom|classroom|cafe|street|night,
+`character` / `other`: `{ hair, hairStyle: long|short|twin|bob, eyes, outfit, skin, expression: smile|happy|neutral|surprised|sad|angry }`,
+`position`: left|center|right.
+
+## Variants of the classic scenes
+Set by the style's defaults (or by hand with `visual.style`):
+- `quiz` `"style": "countdown"` — big number, the answer drops at `reveal`.
+- `ranking` `"style": "countdown"` — one item per beat, #1 last and biggest. Items may have `icon` / `image`.
+- `timeline` `"style": "rail"` — a rail with icons. Events may have `icon`.
+- `quote` `"style": "cinema"` — letterboxed film line.
+- `map` `"style": "parchment"` — the same map inside an antique parchment frame (Hoàng Sa and Trường Sa still drawn).
+- `story` `"style"`: cute | cinematic | **shadow** (shadow-puppet silhouettes on rods) | **rubberhose** (1930s bouncing cartoon; the style adds the film1930 effect).
+
 ## custom
 A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` and registered in
 `src/custom/index.ts`. The whole `visual` object is passed as the `visual` prop.
@@ -303,7 +430,7 @@ A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` an
   "engine": "auto",                // optional: auto | vieneu | edge
   "fps": 30,
   "captions": true,                // false to hide burned-in captions
-  "theme": { "accent": "#4f8cff", "accent2": "#ffb547" },   // optional overrides (see src/theme.ts)
+  "theme": { "accent": "#4f8cff", "accent2": "#ffb547" },   // optional overrides (see src/shared/theme.ts)
   "music": { "src": "music/lofi.mp3", "volume": 0.08 },      // optional, file in public/
   "cover": { "kicker": "CLAUDE", "heading": "Docker là gì?", "subheading": "…" },  // cover/thumbnail title card, not in the video
   "kind": "explainer",             // explainer | story | slideshow | knowledge — informs the other skills, not the renderer
@@ -311,6 +438,9 @@ A one-off component written for this video, in `src/custom/<slug>/<Name>.tsx` an
     "narrator": { "name": "Người kể", "kind": "none", "voice": "Mai Anh" },
     "tho": { "name": "Thỏ", "kind": "rabbit", "voice": "Ngọc Huyền", "rate": "+10%", "accessory": "bow" }
   },
+  "style": "clay-diorama",         // ONE video style for the whole video (STYLES.md)
+  "captionStyle": "punch",         // optional: override the style's captions (box light punch karaoke paper cinematic terminal hand comic pixel novel none)
+  "fx": "grain",                   // optional: override the style's effect (glitch vhs doc film1930 grain)
   "storyStyle": "cinematic",       // story scenes: cinematic (default) | cute
   "imageStyle": "children's storybook watercolor, soft light",   // appended to every gen-image.mjs prompt
   "imageNegative": "text, watermark, photo",                     // optional negative prompt for gen-image.mjs

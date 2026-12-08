@@ -6,7 +6,8 @@ description: Write the scene-by-scene script (script.json) for a vms video — t
 # ngmthaq-vms:script — topic → script.json
 
 Output: `public/videos/<slug>/script.json` inside the vms studio (see ngmthaq-vms:pipeline for how to
-find it). Read the studio's `SCENES.md` first: it lists every scene type and its `visual` fields.
+find it). Read the studio's `SCENES.md` first: it lists every scene type and its `visual` fields;
+`STYLES.md` lists the 54 video styles.
 
 ## 1. Understand the brief
 From the request (ask only if genuinely unclear): topic, **kind of video** (below), platform/length
@@ -187,6 +188,15 @@ One idea per scene, each scene one canvas the camera explores. Per scene:
 5. Big red numbers and short tags carry the facts on screen; the narration carries the story.
 
 ## 4. Pick visuals
+**Pick one style first, and keep it from the hook to the outro.** Choose an id from the studio's
+`STYLES.md` that fits the topic (space → `cosmic-scale`, a product → `product-turntable`, history →
+`parchment-map`, a children's tale → `storybook`…), set `"style"` at the top of script.json, and use
+only the scene types that style lists — mostly its signature scene (the first one), with its plain
+types (hook, title, stat, quote, outro…) for the rest. The style gives every scene the same look, so
+never mix scene types from other styles; when the user names a look ("làm kiểu đất sét", "giống
+truyện tranh"), that is the style. With no fitting style, leave `style` out for the classic look.
+If the user asks for a specific style the topic can't carry (no data for `data-city`), say so and
+offer the closest one. The style's `defaults` fill in scene fields, so write only what changes.
 - On-screen text = keywords, narration = explanation. Don't put the narration sentence on screen.
 - Vary scene types; avoid more than 2 `bullets` scenes in a short.
 - At least one **custom** scene per explainer video (see ngmthaq-vms:render `references/custom-scenes.md`) for the
@@ -215,6 +225,7 @@ plus the outro CTA. No fake urgency or claims you can't back. Put the product na
   "sources": ["https://docs.docker.com/get-started/"],
   "affiliate": null,
   "cover": { "kicker": "…", "heading": "…", "subheading": "…" },
+  "style": "marker-board",
   "scenes": [
     { "id": "h01", "type": "hook", "pad": 0.2, "narration": "…", "visual": { "mode": "shot", "text": "…", "spot": "…", "src": "…", "size": [0, 0], "mark": [0, 0, 0, 0] } },
     { "id": "h02", "type": "hook", "pad": 0.2, "narration": "…", "visual": { "mode": "gauge", "text": "…", "from": 3, "to": 7.5 } },
@@ -226,5 +237,5 @@ For a story, also `"kind": "story"`, `"cast": {…}`, and `"speaker"` on every s
 the studio's `SCENES.md`; `public/videos/example-story/` and `example-knowledge/` in the studio are
 complete examples). Hook scene ids are `h01`, `h02`; the rest are `s01`, `s02`… in order. Validate it parses (`node -e "JSON.parse(require('fs').readFileSync('<path>','utf8'))"`).
 
-Then present it to the user as a compact list (id · type · speaker · narration) for approval,
+Then present it to the user as the chosen style plus a compact list (id · type · speaker · narration) for approval,
 plus, for slideshows, the list of images to find or generate, unless running in automatic mode.

@@ -26,6 +26,7 @@ follow the ngmthaq-vms:render skill's "Where the studio lives" section. In Claud
 goes in a connected folder on the user's computer, and the heavy commands (npm install, voice,
 render) may have to run in the user's own Terminal — that section explains when and how.
 Read `SCENES.md` in the studio once — it is the contract between the steps.
+`STYLES.md` lists the video styles: every video uses one style from start to end.
 
 Each video lives in `public/videos/<slug>/` (slug: short, lowercase, ascii, e.g. `docker-60s`).
 Outputs go to `out/<slug>/`.
@@ -33,7 +34,7 @@ Outputs go to `out/<slug>/`.
 ## 1. Script — follow the ngmthaq-vms:script skill
 Produce `public/videos/<slug>/script.json`.
 
-**Checkpoint (default):** show the user the scene list — one line per scene: type + narration —
+**Checkpoint (default):** show the user the style and the scene list — one line per scene: type + narration —
 and wait for "ok" or edits. Script changes are cheap now and expensive after rendering. Skip the
 checkpoint only if the user said to run fully automatically ("tự làm hết", "auto", "khỏi hỏi").
 
@@ -78,7 +79,8 @@ AI-content label). Don't recap every step.
 
 ## Batch mode
 For "make 5 videos about X, Y, Z…": do step 1 for all topics, show all scripts together in one
-checkpoint, then run steps 2–4 per video. Vary scene types and add a custom scene per video —
+checkpoint, then run steps 2–4 per video. Give each video its own fitting style (one style per
+video, never mixed inside it), vary scene types and add a custom scene per video —
 a channel of near-identical template videos risks YouTube's "repetitive content" demonetization.
 
 ## When something fails

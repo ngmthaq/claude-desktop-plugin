@@ -1,4 +1,4 @@
 import { registerRoot } from "remotion";
-import { Root } from "./Root";
+import { App } from "./App";
 
-registerRoot(Root);
+registerRoot(App);
