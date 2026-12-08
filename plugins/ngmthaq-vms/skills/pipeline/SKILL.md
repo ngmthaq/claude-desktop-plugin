@@ -13,7 +13,7 @@ videos (timeline, chart, ranking, map, quiz, globe), and **news-clipping** ("c�
 to write code; your job is to drive the steps and only stop where a human decision adds value.
 
 ```
-topic ──script──▶ script.json ──voice──▶ audio + timeline.json ──render: live Studio preview & edits──▶ MP4 (9:16, 16:9)
+topic ──(outline, long videos)──script──▶ script.json ──voice──▶ audio + timeline.json ──render: live Studio preview & edits──▶ MP4 (9:16, 16:9)
                                                     └──publish──▶ publish.md + cover/thumbnail
 ```
 
@@ -33,6 +33,10 @@ Outputs go to `out/<slug>/`.
 
 ## 1. Script — follow the ngmthaq-vms:script skill
 Produce `public/videos/<slug>/script.json`.
+
+**Outline checkpoint (long videos only):** for long-form YouTube (2–8 min, or more than ~12
+scenes), first show the style and a one-line-per-scene outline (type + beat) as the script skill's
+"Outline first" describes, and wait for "ok" before writing the full narration. Shorts skip this.
 
 **Checkpoint (default):** show the user the style and the scene list — one line per scene: type + narration —
 and wait for "ok" or edits. Script changes are cheap now and expensive after rendering. Skip the
@@ -78,8 +82,8 @@ silent because TTS was offline), and anything they must do by hand (upload, affi
 AI-content label). Don't recap every step.
 
 ## Batch mode
-For "make 5 videos about X, Y, Z…": do step 1 for all topics, show all scripts together in one
-checkpoint, then run steps 2–4 per video. Give each video its own fitting style (one style per
+For "make 5 videos about X, Y, Z…": do step 1 for all topics (outlines first, together in one
+checkpoint, if any are long-form), show all scripts together in one checkpoint, then run steps 2–4 per video. Give each video its own fitting style (one style per
 video, never mixed inside it), vary scene types and add a custom scene per video —
 a channel of near-identical template videos risks YouTube's "repetitive content" demonetization.
 

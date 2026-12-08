@@ -50,6 +50,21 @@ For a ~60s short:
 
 Long-form YouTube: same shape, 10–30 scenes, with a mini-hook every ~60s.
 
+### Outline first (long videos only)
+For a long-form video (YouTube 2–8 min, or more than ~12 scenes), get the structure approved
+**before** writing the full narration: a wrong structure found after a full script means rewriting
+everything. Pick the style (section 4), then show the user an outline:
+- the style id and why it fits,
+- target length and scene count,
+- one line per scene: id · type · beat (what the scene says, ≤ 12 words) — mark the mini-hooks and
+  the custom scene(s),
+- for slideshows and knowledge videos, the images, maps or models the outline will need, so the user
+  knows early if something is hard to find.
+
+Wait for "ok" or edits, then write the full script from the approved outline. Skip this for shorts
+(≤ ~75s): their single script checkpoint is enough. Skip it too when running fully automatically
+or when the user asks to go straight to the full script.
+
 ### Hook-first opening (every video)
 TikTok analytics on the channel showed most viewers leaving at **0:02** when a video opened on a
 static title card. The first 2 seconds must show a result and start talking.
