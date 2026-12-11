@@ -1,7 +1,7 @@
 {
   "name": "ngmthaq-ccs",
   "displayName": "CCS Dev Workflow",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Software delivery skills for Claude Code: one /pipeline command takes a ticket from request to pull request — onboarding, plan (agile planning and estimation), build (multi-agent development), verify (browser testing), ship (open the PR), review and resolve.",
   "author": {
     "name": "ngmthaq",

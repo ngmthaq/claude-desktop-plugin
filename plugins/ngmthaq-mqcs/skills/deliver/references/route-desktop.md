@@ -25,7 +25,7 @@ project / sheet before writing anything.
 text to the clipboard (the tool's clipboard action, or `pbcopy` / `xclip` from the shell) and paste it, rather than typing long strings key by key —
 typing is slow, and autocorrect or cell auto-complete corrupts it.
 
-**C.4 — Pilot one row, then batch.** Same gate as the browser route: enter test case #1, screenshot it back,
+**C.4 — Pilot one row, then batch** (see the [Write Rules](../../../shared/WRITE_RULES.md)): enter test case #1, screenshot it back,
 get explicit approval, then continue. Save the file (or the app's own save action) once at the end
 unless the user asks otherwise.
 
@@ -33,7 +33,7 @@ unless the user asks otherwise.
 
 - The user's screen is shared with you: never open unrelated apps, files, or accounts, and never
   touch anything the task does not need.
-- Never overwrite existing rows. Find the first empty row and append below it.
+- The Write Rules apply: never overwrite existing rows, append below the first empty row.
 - Stop on anything unexpected — a modal, a different window in focus, a changed layout — and ask.
   Do not click around to recover.
 - If the app becomes unresponsive or a dialog blocks progress, tell the user what is on screen and

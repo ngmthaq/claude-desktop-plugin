@@ -1,6 +1,6 @@
 # Execute — desktop and manual cases
 
-Part of ngmthaq-mqcs:execute. Results go into `results.json` in the run folder; evidence files into `evidence/`.
+Part of ngmthaq-mqcs:execute. Results go into `results.json` in the run folder; evidence files into `evidence/desktop/` (see [Evidence](../../../shared/EVIDENCE.md)).
 
 ## Step 2.3 — Desktop cases
 
@@ -12,8 +12,9 @@ Never open unrelated apps, files, or accounts. Stop on anything unexpected — a
 window in focus, a changed layout — and ask rather than clicking around to recover.
 
 **Evidence**: a screenshot of the app after the final step, saved as
-`evidence/{tc_id}-{pass|fail}.png` in the run folder, plus a one-line description of what it
-shows.
+`evidence/desktop/{tc_id}-{pass|fail}.png` in the run folder, plus a one-line description of what it
+shows in `evidence/INDEX.md`. Put the path in `evidence_file`. If the tool cannot save the file, save
+the description as `.txt` and mark it `add by hand`.
 
 ## Step 2.4 — Manual cases
 

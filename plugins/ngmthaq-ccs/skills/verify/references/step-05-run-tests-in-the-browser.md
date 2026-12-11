@@ -8,11 +8,12 @@ The Root Agent opens the browser and runs each test case from the approved plan.
 
 ## 1. Start the browser
 
-1. **Load the browser skill first, if there is one.** For example, load the `claude-in-chrome` skill before you use Claude in Chrome tools. Follow its rules.
-2. **Load all the tools you need in one call** (if they are deferred). For example: tabs, navigate, click/type, read page, screenshot, console messages, and network requests.
-3. **Check the open tabs.** Then open a **new tab**. Do not use the user's open tabs, unless the user asks you to.
-4. **Go to the target URL.** If the page does not load, stop. Tell the user (for example: "Is the app running at `http://localhost:3000`?").
-5. **If the test needs a login**, ask the user to log in in that tab. Wait until they say they are done. Never type a password or token yourself.
+Follow the [Browser Rules](../../../shared/BROWSER_RULES.md) for the whole run.
+
+1. **Load the browser skill and tools** as the Browser Rules say. Include tabs, navigate, click/type, read page, screenshot, console messages, and network requests.
+2. **Open a new tab.**
+3. **Go to the target URL.** If the page does not load, stop. Tell the user (for example: "Is the app running at `http://localhost:3000`?").
+4. **If the test needs a login**, the user logs in in that tab, as the Browser Rules say.
 
 ---
 
@@ -46,10 +47,11 @@ To change the screen size for a case, use the browser tool's resize action. Set 
 
 ## 3. Browser safety rules
 
-- **No dialogs.** Do not click things that open browser `alert`, `confirm`, or `prompt` dialogs. They block the browser tool. If one shows, ask the user to close it.
-- **Click only what the steps say.** Do not click links or buttons outside the test steps.
-- **Never type secrets.** If a page asks for a password, token, or payment details that are not test data in the plan, stop and ask the user.
-- **Stop when stuck.** If the same action fails 2–3 times, stop that case. Mark it `BLOCKED`. Go to the next case.
+The [Browser Rules](../../../shared/BROWSER_RULES.md) apply (new tab, the user signs in, no dialogs, stop after 2–3 failed tries). This step adds:
+
+- **Click only what the test steps say.** Do not click links or buttons outside the test steps.
+- **Never type secrets** that are not test data in the plan.
+- **A stuck action** marks that case `BLOCKED`. Then go to the next case.
 - **Stop the run** if the app crashes, or more than 3 cases in a row are `BLOCKED`. Tell the user what went wrong. Ask if you should go on.
 - **Never fix code.** If a test fails, only report it.
 

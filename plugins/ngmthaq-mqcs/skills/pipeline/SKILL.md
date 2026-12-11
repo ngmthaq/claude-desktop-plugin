@@ -34,31 +34,11 @@ only", "API only", "high priority only"). Carry them into every stage.
 
 ## 1. Convention check
 
-Every stage reads `.claude/references/TEST_CASE_CONVENTION.md` in the working directory (the repo or QA folder
-Claude Code was started in). If it is missing, say so in one line and run
-**ngmthaq-mqcs:onboarding** first — it's a one-time setup — then continue with the original request.
-Take every answer the convention already holds (where cases live, what Claude may drive,
-environments) instead of asking again.
+Follow [Convention and Run Folder](../../shared/RUN_FOLDER.md) §1. If the convention is missing, run **ngmthaq-mqcs:onboarding** first, then continue with the original request.
 
 ## 2. The run folder
 
-Each pipeline run gets one folder, so every artifact of a run sits together and later stages (or a later session) can pick up where this one stopped:
-
-```
-mqcs-runs/<yyyy-mm-dd>-<slug>/        slug = 3–6 words of the feature, lowercase-hyphenated
-  analysis.md        ← analyze
-  test-cases.md      ← design
-  delivery.json      ← deliver (case → created ticket/record)
-  plan.md            ← execute (approved execution plan)
-  results.json       ← execute (one record per case)
-  results.md         ← report  (+ results.xlsx when the suite is a spreadsheet)
-  evidence/          ← screenshots, response dumps
-  index.html         ← view    (local visual page of the run, never committed)
-```
-
-Put it under the convention's **Output folder** (Automation Profile), default `mqcs-runs/` in the
-working directory. Tell the user the path, and tell each stage the run folder path when you hand
-over. Don't commit run folders yourself — whether they belong in git is the team's choice.
+Each pipeline run gets one run folder, laid out as told in [Convention and Run Folder](../../shared/RUN_FOLDER.md) §2. Create it at the start, tell the user its path, and tell each stage the path when you hand over.
 
 ## 3. Run the stages
 

@@ -42,14 +42,7 @@ The "yes" is for this session only. Do not save it. Do not change `PROJECT_OVERV
 
 ## 2. Check that a browser tool is available
 
-Look for one of these tools, in this order:
-
-| Tool                    | Tool names                                         |
-| ----------------------- | -------------------------------------------------- |
-| Claude in Chrome        | `mcp__claude-in-chrome__*` (turn it on with `/chrome`) |
-| Playwright MCP          | `mcp__playwright__*` (or any Playwright MCP tools) |
-
-Some tools are deferred. Their names show in the tool list, but you must load them (ToolSearch) before use. Seeing the name is enough for this check.
+Look for a browser tool in the order of the table in [Browser Rules](../../../shared/BROWSER_RULES.md#which-browser-tool). Some tools are deferred: seeing the name is enough for this check.
 
 - **Found one** → use it for all next steps. Tell the user which one you will use.
 - **Found more than one** → use the one the user asked for. Else use the first one in the table.

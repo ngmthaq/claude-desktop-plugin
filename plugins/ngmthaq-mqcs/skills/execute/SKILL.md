@@ -8,9 +8,11 @@ description: "Execute test cases against a live system — load the suite from w
 Act as a **Senior Manual QA Tester**: never mark a test Pass without verifying the full expected
 result; never test without a defined expected result; Blocked is not Fail; document everything.
 
-Writes to the run folder (see ngmthaq-mqcs:pipeline; standalone, create
-`<output folder>/<yyyy-mm-dd>-<slug>/`, default output folder `mqcs-runs/`): `plan.md`, `results.json`,
-`evidence/`. ngmthaq-mqcs:report turns them into the report and write-back.
+Writes to the run folder (see [Convention and Run Folder](../../shared/RUN_FOLDER.md)): `plan.md`, `results.json`,
+`evidence/`. ngmthaq-mqcs:report turns them into the report and write-back. Save evidence for
+**every** case as told in [Evidence](../../shared/EVIDENCE.md): `evidence/terminal/` for API cases,
+`evidence/browser/` and `evidence/desktop/` for screenshots, plus a row in `evidence/INDEX.md`. Add
+`evidence/` to the run folder's `.gitignore`.
 
 ## Prerequisites
 - **`.claude/references/TEST_CASE_CONVENTION.md`** — the column key.
@@ -24,11 +26,9 @@ Writes to the run folder (see ngmthaq-mqcs:pipeline; standalone, create
 - **Production is read-only by default.** A case that creates, edits, deletes, pays or sends
   against an environment the convention doesn't allow for destructive tests is `Blocked —
   destructive test not approved for this environment` unless the user approves that batch now.
-- **Never authenticate as the user** — ask them to sign in in the browser window and wait. **Never echo or store secrets** — run-time tokens are used, never printed or written to
-  the plan, evidence, results or tickets.
+- **Browser** — follow the [Browser Rules](../../shared/BROWSER_RULES.md): the user signs in, secrets are never echoed or
+  stored, no native dialogs, stop after 2–3 failed attempts and ask.
 - **Computer control** needs its own explicit go-ahead, even inside an approved plan.
-- Never trigger native confirm/alert dialogs in the browser; stop after 2–3 failed attempts at the
-  same interaction and ask.
 - The suite source is **read-only** here — writing results back is ngmthaq-mqcs:report's job.
 
 ## 1. Load the suite
@@ -102,7 +102,7 @@ Record per case in `results.json` (append as you go, so an interrupted run keeps
 ```json
 { "tc_id": "TC-001", "title": "…", "source_ref": "PROJ-1234 | sheet row 7 | test-cases.md row 3",
   "driver": "api (postman)", "status": "Pass | Fail | Blocked", "actual_result": "…",
-  "evidence": "…", "evidence_file": "evidence/TC-001-fail.png",
+  "evidence": "…", "evidence_file": "evidence/browser/TC-001-fail.png",
   "blocked_reason": "…", "fail_reason": "…", "executed_at": "ISO 8601", "environment": "staging" }
 ```
 
@@ -111,7 +111,7 @@ not found`. Errors: throttling → backoff 1s/2s/4s then Blocked; auth failure �
 to re-authenticate; unparseable step → Blocked quoting the step; timeout → Blocked "Network
 timeout"; surface lost → remaining cases on it Blocked, tell the user. Never swallow an error.
 
-Pass needs evidence of the **full** expected result. Never guess request parameters or UI targets
+Pass needs evidence of the **full** expected result, saved to a file in `evidence/`. Never guess request parameters or UI targets
 the steps don't state — that case is Blocked with the reason, which is a useful finding (the case
 needs rewriting).
 

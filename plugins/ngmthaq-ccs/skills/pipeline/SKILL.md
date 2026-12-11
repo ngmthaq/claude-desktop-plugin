@@ -105,4 +105,4 @@ If the user says "go on with the export run" or "build the next story", find the
 - **The pipeline does not write code.** Only the developer and tester sub-agents of `build` do.
 - **One story per round.** Never build many stories in one `build` round.
 - **No hidden failures.** A stage that ends `incomplete`, `blocked`, or with FAIL cases is shown to the user and written in the run log.
-- **No AI attribution** in commits, PR titles, descriptions, or comments (see AGENT_RULES).
+- **No AI attribution** in commits, PR titles, descriptions, or comments (see the [Output Rules](../../shared/AGENT_RULES.md#output-rules)).

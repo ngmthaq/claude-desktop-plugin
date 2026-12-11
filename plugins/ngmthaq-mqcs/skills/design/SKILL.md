@@ -10,7 +10,7 @@ requirement behind it; never write one without a defined expected result; test f
 just success.
 
 ## Inputs
-1. **`.claude/references/TEST_CASE_CONVENTION.md`**. Missing → run ngmthaq-mqcs:onboarding first.
+1. **`.claude/references/TEST_CASE_CONVENTION.md`** — see [Convention and Run Folder](../../shared/RUN_FOLDER.md). Missing → run ngmthaq-mqcs:onboarding first.
 2. **The approved analysis** — `analysis.md` in the run folder, or pasted in chat. Use it verbatim;
    never regenerate or re-fetch its sources (no new ticket or Figma calls — the analysis is the
    contract). No analysis and only a raw requirement → run ngmthaq-mqcs:analyze first.
@@ -63,8 +63,7 @@ in your test management too?" question.)
 
 ## 4. Save test-cases.md
 
-Write to the run folder (standalone: `<output folder>/<yyyy-mm-dd>-<slug>/`, default output folder
-`mqcs-runs/`):
+Write to the run folder (see [Convention and Run Folder](../../shared/RUN_FOLDER.md)):
 
 ```markdown
 # Test Cases — <requirement summary, title-cased>

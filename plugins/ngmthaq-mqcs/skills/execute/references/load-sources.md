@@ -77,8 +77,8 @@ Paginate until the query is exhausted; say how many were fetched.
 ### Route 5 — Web test-management tool
 
 Ask for the URL of the **suite, section, or test run** to read (not the site root), then drive the
-browser: Claude in Chrome by default (the user's own sign-ins), a Playwright MCP if they ask. The
-user signs in themselves.
+browser as the [Browser Rules](../../../shared/BROWSER_RULES.md) say (Claude in Chrome by default;
+the user signs in themselves).
 
 Read the case list, then open cases to get their steps and expected results — list views usually
 show only titles. Prefer the tool's own export or print view when it has one: one page of all cases

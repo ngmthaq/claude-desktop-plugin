@@ -10,10 +10,8 @@ overwrite; never authenticate as the user; never write before approval.
 
 ## 1. Inputs and parsing
 
-1. **`test-cases.md`** — from the run folder (ngmthaq-mqcs:design). Not from this session → look
-   in the output folder (default `mqcs-runs/`) or the path the user gives; older files may be named
-   `d-m-y-h-i-s-<summary>.md`. Several candidates → ask which. None → run
-   ngmthaq-mqcs:design first.
+1. **`test-cases.md`** — from the run folder (ngmthaq-mqcs:design; see [Convention and Run Folder](../../shared/RUN_FOLDER.md) for
+   finding it). None → run ngmthaq-mqcs:design first.
 2. **`.claude/references/TEST_CASE_CONVENTION.md`** for column
    meanings. Missing → ngmthaq-mqcs:onboarding.
 
@@ -57,13 +55,9 @@ A named ticket system with no MCP connected → offer the browser route or a spr
 
 ## 3. Gates — never skipped, also not in pipeline auto mode
 
-- **Tickets:** show the dry-run table plus one full sample ticket body, then wait for "approved".
-- **Browser / desktop:** create **one** record, read it back to the user, wait for approval, then
-  the rest — a wrong field mapping repeated 40 times is expensive to undo.
-- **Existing workbook / sheet:** preview the first rows as they will land and confirm.
-- **Stop on the first failure**: which row, what happened, what's been written so far; ask retry /
-  skip / abort. Never re-submit after an unclear response — check whether the record landed first.
-- The user signs in themselves; never type credentials.
+Follow the [Write Rules](../../shared/WRITE_RULES.md) for every route: dry-run and approval (tickets: the table plus one full
+sample ticket body), pilot one record on browser / desktop, preview before an existing workbook or
+sheet, stop on the first failure. In the browser, follow the [Browser Rules](../../shared/BROWSER_RULES.md) (the user signs in).
 
 ## 4. Report
 

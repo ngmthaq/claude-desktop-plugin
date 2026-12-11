@@ -13,7 +13,7 @@ For testers with no ticket system, or who keep the canonical suite in a spreadsh
 2. **Columns**: exactly the convention's Column Schema — same names, same order, no extras. Header
    row bold and frozen; wrap text on the steps / expected-result columns; sensible column widths;
    an autofilter on the header row.
-3. **Appending to an existing workbook**: ask for its path. Work on it in place — but first copy it
+3. **Appending to an existing workbook** (follow the [Write Rules](../../../shared/WRITE_RULES.md)): ask for its path. Work on it in place — but first copy it
    to `<run folder>/backup-<name>.xlsx`, so a bad append can be undone. Find the header row, match the convention's columns to the real columns by name, and
    append below the last used row. **Never** reorder columns, rewrite the header, restyle existing
    rows, or renumber existing test case IDs — continue their sequence (last case `TC-042` → the

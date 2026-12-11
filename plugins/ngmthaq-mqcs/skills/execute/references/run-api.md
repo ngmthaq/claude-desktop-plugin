@@ -1,6 +1,6 @@
 # Execute — API cases
 
-Part of ngmthaq-mqcs:execute. Results go into `results.json` in the run folder; evidence files into `evidence/`.
+Part of ngmthaq-mqcs:execute. Results go into `results.json` in the run folder; evidence files into `evidence/terminal/` (see [Evidence](../../../shared/EVIDENCE.md)).
 
 ## Step 2.1 — API cases
 
@@ -32,3 +32,8 @@ expected error messages. Fully met → `Pass`. Any stated expectation unmet → 
 **Evidence**: `HTTP {status_code} — {first 200 chars of body or "empty body"}`, e.g.
 `HTTP 200 — {"id": 42, "status": "active", ...}`. **Never include request headers in evidence** —
 that is where tokens leak.
+
+**Evidence file**: for every API case, Pass or Fail, save `evidence/terminal/{tc_id}-{pass|fail|blocked}.txt`
+in the shape shown in [Evidence](../../../shared/EVIDENCE.md) (method + URL, request body, status, time, body up to 2,000
+characters, result). Run its secret check on the file and redact every hit before you keep it. Put
+the path in `evidence_file` and add a row to `evidence/INDEX.md`.

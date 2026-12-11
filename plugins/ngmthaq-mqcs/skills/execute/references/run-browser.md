@@ -1,6 +1,6 @@
 # Execute — browser cases
 
-Part of ngmthaq-mqcs:execute. Results go into `results.json` in the run folder; evidence files into `evidence/`.
+Part of ngmthaq-mqcs:execute. Results go into `results.json` in the run folder; evidence files into `evidence/browser/` (see [Evidence](../../../shared/EVIDENCE.md)).
 
 ## Step 2.2 — Browser cases
 
@@ -33,9 +33,8 @@ the user before reporting.
 All observable expectations met → `Pass`; any unmet → `Fail` with `fail_reason`; step or driver
 error → `Blocked` with `blocked_reason`.
 
-**Discipline**: prefer page text over screenshots for deciding Pass/Fail; screenshot for the record.
-Never re-submit a form after an unclear response — read the list view or re-query the record to find
-out whether the action landed, then decide. Duplicated submissions are worse than a Blocked row.
+**Discipline**: follow the [Browser Rules](../../../shared/BROWSER_RULES.md) — page text decides Pass/Fail, screenshots are for the
+record, the user signs in, never re-submit after an unclear response.
 
 **Evidence**: the current URL plus the first 500 characters of page text after the final step:
 
@@ -44,8 +43,9 @@ URL: https://staging.example.com/dashboard
 Content: Welcome, Alice. Your account is active. [Logout] ...
 ```
 
-Additionally save a screenshot for every `Fail` — a failure nobody can see is a failure nobody will
-fix. Write screenshots to the run folder's `evidence/` as `{tc_id}-fail.png` (Playwright's screenshot
-tool takes a file name; with Claude in Chrome, describe what the screenshot showed if it can't be
-saved as a file) and put the path
-in `evidence_file`.
+Additionally save a screenshot for **every** case, Pass or Fail — and never skip it for a `Fail`: a
+failure nobody can see is a failure nobody will fix. Write it to `evidence/browser/{tc_id}-{pass|fail}.png`
+as told in [Evidence](../../../shared/EVIDENCE.md): Playwright's screenshot tool takes a file name; with Claude in Chrome, record
+the case with `gif_creator` (ask once per run before the first download) or, if that is not possible,
+save the URL and page text as `.txt` and mark it `add by hand`. Put the path in `evidence_file` and
+add a row to `evidence/INDEX.md`.

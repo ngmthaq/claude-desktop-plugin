@@ -66,7 +66,7 @@ Then save the same report in the same run folder as the test plan:
 ## Usage Notes
 
 - Every row must come from Step 5. If you did not check something, do not say it passed.
-- Remove secrets and personal data from evidence. Replace them with `[REDACTED]`.
+- Remove secrets and personal data from evidence, as the [Output Rules](../../../shared/AGENT_RULES.md#output-rules) say.
 - **This skill only tests. It never fixes.** Coding is the job of `ngmthaq-ccs:build`.
 - If there are `FAIL` cases, ask the user to run `/ngmthaq-ccs:build` to fix them. Give the path to the report file, so build can use the failures as `bug` requests.
 - Do not start build yourself. Do not start developer or tester sub-agents. Do not edit any code. Then **end the session**.

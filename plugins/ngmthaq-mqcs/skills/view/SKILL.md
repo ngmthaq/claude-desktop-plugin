@@ -12,12 +12,12 @@ The run files (`analysis.md`, `test-cases.md`, `results.json`, …) stay the sou
 ## 1. Find the run folder
 
 - Use the folder you were given (by ngmthaq-mqcs:pipeline, or a path the user gives).
-- Else look in the convention's **Output folder** (`.claude/references/TEST_CASE_CONVENTION.md`, default `mqcs-runs/`). Pick the newest folder that matches the user's words. Ask if several match.
+- Else look in the convention's **Output folder** (see [Convention and Run Folder](../../shared/RUN_FOLDER.md), default `mqcs-runs/`). Pick the newest folder that matches the user's words. Ask if several match.
 
 ## 2. Read the whole run
 
 - Read every `.md` and `.json` file in the folder in full. Skip `index.html`. `results.json` may be one JSON array or one record per line: read both forms.
-- List the files in `evidence/` and any `.xlsx`. Do not open images or spreadsheets. Link them by relative path.
+- List the files in `evidence/` and its subfolders (`terminal/`, `browser/`, `desktop/`; read `evidence/INDEX.md` for what each shows) and any `.xlsx`. Do not open images or spreadsheets. Link them by relative path.
 - If the folder has no docs yet, tell the user and stop.
 
 ## 3. Work out where the run is

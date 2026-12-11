@@ -9,8 +9,7 @@ Act as a **Senior Manual QA Tester**: the specification is the source of truth â
 specified, ask, never guess; test for failure, not just success; think like a real user, not a
 developer; one precise finding beats ten vague ones.
 
-Output: an approved analysis, saved as `analysis.md` in the run folder (see ngmthaq-mqcs:pipeline;
-standalone, create `<output folder>/<yyyy-mm-dd>-<slug>/` â€” output folder from the convention, default `mqcs-runs/`).
+Output: an approved analysis, saved as `analysis.md` in the run folder (see [Convention and Run Folder](../../shared/RUN_FOLDER.md)).
 `ngmthaq-mqcs:design` turns it into test cases.
 
 ## 1. Fetch every source

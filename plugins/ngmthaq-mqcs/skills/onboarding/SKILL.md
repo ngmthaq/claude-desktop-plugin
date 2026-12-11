@@ -84,8 +84,8 @@ values. Note the sheet/tab name and which row the header sits on; the other skil
 read the suite later. Read it in place; never modify the template.
 
 **Google Sheet** — open it in the browser (Claude in Chrome by default — the user's own sign-ins; a
-Playwright MCP if they ask), or read it with a Google Sheets MCP if one is connected, and read the header row and a few rows. Note the tab name. Ask
-the user to sign in themselves if it is not public; never enter credentials.
+Playwright MCP if they ask), or read it with a Google Sheets MCP if one is connected, and read the header row and a few rows. Note the tab name. The
+user signs in themselves if it is not public (see the [Browser Rules](../../shared/BROWSER_RULES.md)).
 
 **Web test-management tool** — open one existing test case and read its fields. The tool's own field
 names are the column schema; note which are required and which are dropdowns, the URL of the

@@ -46,7 +46,7 @@ Use the access method you chose in [PR ACCESS METHOD](../../../shared/PR_ACCESS_
 1. Show the filled template to the user.
 2. Ask: _"Should I create this PR now in your browser?"_
 3. If yes, check that your branch is on the remote: `git ls-remote --heads origin <current-branch>`. If it is not, ask the user first. Then run `git push -u origin <current-branch>`.
-4. Open a **new tab** with the "new PR" page:
+4. Open the "new PR" page:
 
    | Platform  | "New PR" page URL                                                                                                                                         |
    | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -58,7 +58,7 @@ Use the access method you chose in [PR ACCESS METHOD](../../../shared/PR_ACCESS_
 6. Click the create button. Do not click any other button that changes things (like merge, close, or delete).
 7. Send the PR link to the user.
 
-Follow the browser rules in [PR ACCESS METHOD](../../../shared/PR_ACCESS_METHOD.md#tier-3--claude-browser-control). If a step fails 2–3 times, stop. Tell the user what went wrong. Then use copy-paste.
+Follow the [Browser Rules](../../../shared/BROWSER_RULES.md). If you get stuck, use copy-paste.
 
 ## After the PR is created: attach the screenshots
 

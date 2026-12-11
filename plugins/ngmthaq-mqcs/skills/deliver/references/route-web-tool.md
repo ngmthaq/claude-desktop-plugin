@@ -7,12 +7,8 @@ Part of ngmthaq-mqcs:deliver. The cases are already parsed from `test-cases.md` 
 For any web-based tool with no MCP: TestRail, Qase, Zephyr Scale, Azure DevOps, Redmine, Notion,
 a self-hosted tracker, or Google Sheets in the browser.
 
-**Browser choice.** Prefer **Claude in Chrome** (`mcp__claude-in-chrome__*`, turned on with
-`/chrome`): it drives the user's real Chrome, so they are usually already signed in to the tool.
-Use a **Playwright MCP** (`mcp__playwright__*`) when the user asks for it or Chrome isn't
-available — it starts signed out, so the user signs in once in the window it opens. If the tools are
-deferred, load them in **one** ToolSearch call. If the chosen browser is unreachable, say so and ask
-before switching to the other one.
+**Browser choice and rules.** Follow the [Browser Rules](../../../shared/BROWSER_RULES.md) (Claude in Chrome by default, the user
+signs in, no dialogs, never re-submit, stop after 2–3 tries).
 
 **B.1 — Collect the target.** Ask for:
 
@@ -22,14 +18,14 @@ before switching to the other one.
 - **One existing test case** in that tool, if they have one: open it and read it to learn the real
   field names and required fields. This beats guessing the form.
 
-**B.2 — Sign in is the user's job.** Open the page and read it. If it shows a login screen, never
-enter credentials, and never reuse credentials found anywhere. Tell them which window/tab to sign in to, then wait for them to say they're done.
+**B.2 — Sign in.** Open the page and read it. If it shows a login screen, the user signs in (see the
+Browser Rules).
 
 **B.3 — Map fields.** Read the create form and map each convention column onto a real field on
 the page, using the mapping table in `route-tickets.md` (A.2) as the starting point. Show the mapping to the user and
 ask for corrections — a wrong mapping repeated 40 times is expensive to undo.
 
-**B.4 — Pilot one row, then batch.** Create **test case #1 only**. Screenshot or read the saved
+**B.4 — Pilot one row, then batch** (see the [Write Rules](../../../shared/WRITE_RULES.md)). Create **test case #1 only**. Screenshot or read the saved
 record back, show the user, and ask:
 
 > ✅ **Row 1 created as {id/url}.** Does this look right?
@@ -41,16 +37,9 @@ Only after approval, continue with the rest, one record at a time.
 
 **B.5 — Discipline while driving the browser.**
 
-- Prefer `get_page_text` / `read_page` over screenshots for reading; screenshot when the layout or
-  a visual confirmation is the point.
-- Fill fields with the form-input tool, not by clicking and typing blind.
-- Never click anything that triggers a native confirm/alert dialog (Delete, Discard). A dialog
-  freezes the session.
-- Stop on the first failure or unexpected page. Say which row, what the page showed, and ask
-  whether to retry, skip, or abort. Never re-submit a form after an unclear response — that is how
-  duplicates are created; read the list view first to check whether the record landed.
+The Browser Rules and the Write Rules apply. Also:
+
+- Stop on an unexpected page too, not only on a failure. Say which row and what the page showed.
 - Capture the created record's ID and URL for every row.
-- After 2–3 failed attempts at the same interaction, stop and ask for guidance instead of trying
-  more variations.
 
 **B.6 — Report** using the Route A.6 report shape (see `route-tickets.md`), and write `delivery.json`.

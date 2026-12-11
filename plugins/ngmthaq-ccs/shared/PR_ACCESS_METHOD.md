@@ -66,12 +66,7 @@ If there is no MCP and no working CLI, check if a Claude browser tool is availab
 - Claude in Chrome (`mcp__claude-in-chrome__*` tools — turn it on with `/chrome`)
 - A Playwright MCP (`mcp__playwright__*` tools)
 
-If there is one → use the **browser** for all next steps. Follow these rules each time you use it:
-
-- Work in a **new tab**.
-- If the page asks to log in, stop. Ask the user to log in, then go on. Never type a password or token yourself.
-- Click only the buttons the step needs. Never click merge, close, approve, request changes, or delete.
-- If a page does not load, or an action fails 2–3 times, stop. Tell the user what went wrong.
+If there is one → use the **browser** for all next steps. Follow the [Browser Rules](./BROWSER_RULES.md) each time you use it. On PR pages, also: never click merge, close, approve, request changes, or delete.
 
 PR page URLs:
 

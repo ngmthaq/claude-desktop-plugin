@@ -5,7 +5,7 @@ Copy the skeleton below into `index.html` **as it is**, with the shell command i
 ## Rules for the page
 
 - **One file, fully offline.** All CSS and JS stay inline. No `<script src>`, no CDN, no web fonts, no `fetch`. The page opens from `file://` with no network. Diagrams are inline SVG that you draw (see "SVG diagrams").
-- **Images:** only relative paths inside the run folder, like `evidence/TC-01-fail.png`. Never embed secrets or personal data.
+- **Images:** only relative paths inside the run folder, like `evidence/browser/TC-01-fail.png`. Never embed secrets or personal data.
 - **Escape text.** Write `<` as `&lt;` and `&` as `&amp;` in every text you copy from a doc. Placeholders like `<slug>` must show as text.
 - **Status values** use these names everywhere (`data-status`, `.pill`, `.stat`): `pass`, `fail`, `blocked`, `skip`, `run`, `now`, `todo`, `done`, `stop`. `now` marks where the run is.
 - **Graph lines are drawn by the script.** Give each node `data-node="id"` and list the nodes it depends on in `data-deps="id1 id2"`. Never compute coordinates by hand.
@@ -522,7 +522,7 @@ Everything with `data-status` inside the scope is filtered by the buttons.
   <div class="cards">
     <div class="card" data-status="fail"><h4>TC-04 · Wrong total <span class="pill fail">Fail</span></h4>
       <dl><dt>Expected</dt><dd>…</dd><dt>Actual</dt><dd>…</dd></dl>
-      <img class="zoomable" src="evidence/TC-04-fail.png" alt="TC-04 evidence">
+      <img class="zoomable" src="evidence/browser/TC-04-fail.png" alt="TC-04 evidence">
     </div>
   </div>
 </div>
@@ -624,7 +624,7 @@ You write the SVG yourself. The page loads nothing from outside, so it always wo
 - **Timeline:** `<ol class="timeline"><li data-status="done"><b>…</b><br><small>…</small></li></ol>`. Use it for events with dates, and for steps in order.
 - **File tree:** `<ul class="tree"><li><span class="dir">src/api/</span><ul><li>orders.ts <span class="tag">changed</span></li></ul></li></ul>`.
 - **Callout:** `<div class="callout warn">…</div>`, with `ok`, `warn` or `danger`. Use it for risks, blockers and open questions.
-- **Evidence gallery:** `<div class="shots"><figure><img src="evidence/x.png" alt="…"><figcaption>x.png</figcaption></figure></div>`.
+- **Evidence gallery:** `<div class="shots"><figure><img src="evidence/browser/x.png" alt="…"><figcaption>x.png</figcaption></figure></div>`.
 - **Tag:** `<span class="tag">BE</span>`.
 
 ## Full text (`.doc`)

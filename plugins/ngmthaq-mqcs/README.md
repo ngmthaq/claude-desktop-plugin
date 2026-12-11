@@ -31,7 +31,7 @@ Each run keeps its artifacts together in `mqcs-runs/<date>-<feature>/`:
 - `plan.md`
 - `results.json`
 - `results.md`
-- `evidence/`
+- `evidence/`: proof for every case — API output in `terminal/`, screenshots in `browser/` and `desktop/`, and an `INDEX.md`. `report` pastes API output into result comments and bugs, and lists the screenshots for you to attach (most tools have no API to upload images). Evidence stays local and is kept out of git.
 - `index.html`: a visual page of the whole run, written at the end of the pipeline or by `/ngmthaq-mqcs:view`. It stays on your machine and is kept out of git.
 
 Because of this, you can pick a run up later, for example "execute the SSO run" or "retry the blocked ones".

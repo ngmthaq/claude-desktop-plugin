@@ -9,11 +9,12 @@ Act as a **Senior Manual QA Tester**: every result carries evidence; Blocked is 
 overwrite a teammate's data.
 
 ## Inputs
-`results.json` (+ `plan.md`, `evidence/`, optional `delivery.json`) from the run folder
+`results.json` (+ `plan.md`, `evidence/` with its `INDEX.md`, optional `delivery.json`) from the run folder
 (ngmthaq-mqcs:execute), and TEST_CASE_CONVENTION.md for column names. Loaded cases with no result
 record (run aborted) become `Blocked — Not reached: execution stopped before this case`. A failed
 record with an empty `fail_reason` gets "Non-passing status with no recorded reason — manual review
-required". Never report Pass for a record without evidence — downgrade it to Blocked and say why.
+required". Never report Pass for a record without evidence — downgrade it to Blocked and say why. Evidence
+rules and how to attach it: [Evidence](../../shared/EVIDENCE.md).
 
 ## 1. results.md
 Write to the run folder:
@@ -39,8 +40,8 @@ manual:           n total | all Blocked
 ~~~
 
 Status cells are `✅ Pass`, `❌ Fail`, `⚠️ Blocked`. Same table rules as test-cases.md (`<br>` for
-line breaks, `\|` for pipes, exact column names). Evidence cells link the screenshot path when
-there is one. If the suite came from Excel or Google Sheets, also produce `results.xlsx` in the
+line breaks, `\|` for pipes, exact column names). Evidence cells link the case's `evidence_file`
+(relative path, e.g. `evidence/browser/TC-004-fail.png`) and mark `add by hand` files. If the suite came from Excel or Google Sheets, also produce `results.xlsx` in the
 same shape (openpyxl, or the `xlsx` skill if installed) — the format the tester already works in.
 Give the file path(s), then the chat summary:
 
@@ -57,26 +58,27 @@ Default to where the cases were loaded from (`source_ref`; for freshly designed 
 
 > **Record these results in {source}?** **Yes** · **Somewhere else** · **No, keep the file**
 
-- **Jira / Linear / GitHub** — one result comment per issue (status, actual result, evidence,
-  environment, date); change status/labels only if the user says which. Never close issues.
+- **Jira / Linear / GitHub** — one result comment per issue (status, actual result, evidence —
+  API output inline in a code block, screenshots listed by path — environment, date); status, labels and closing as the Write Rules say.
 - **Web test tool** — mark each case in the test run with evidence in the comment; no open run →
   ask whether to create one or only comment.
 - **Excel / Google Sheets** — fill Status / Actual Result / Evidence on each case's own row; missing
   columns → ask before adding; a Status from an earlier run → ask overwrite vs. new dated column.
 - **Desktop app** — as the spreadsheet, on screen, one record at a time.
+- **Screenshots** — after the write-back, give the user each record's link with the full local paths
+  of its screenshot files to drag in. If the tool has an attachment tool, ask once, then attach.
 
-Rules (never skipped, also not in pipeline auto mode): approval before any write; **pilot one
-record** on UI-driven write-back and show it back first; match by `source_ref`, then TC ID — never
-by position; re-read the source before writing if the load was more than a few minutes ago; append,
-never rewrite a tester's notes, columns or IDs; stop on the first failure and say what's written so
-far.
+Rules (never skipped, also not in pipeline auto mode): follow the [Write Rules](../../shared/WRITE_RULES.md) — approval
+before any write, **pilot one record** on UI-driven write-back, match by `source_ref` then TC ID,
+append and never rewrite, stop on the first failure. In the browser, follow the [Browser Rules](../../shared/BROWSER_RULES.md).
 
 ## 3. Follow-ups
 > **"file bugs"** — create a bug for each failed case · **"retry blocked"** · **"done"**
 
 - **File bugs**: ask the destination (usually the convention's ticket system) and project. Draft
   one bug per failure — title `[Bug] <what broke>`, environment, steps to reproduce (from the case),
-  expected vs actual, evidence (screenshot attached or linked), severity proposal, link to the test
+  expected vs actual, evidence (API output inline; screenshot attached if the tool can, else listed by full local path
+  for the user to drag in after creation), severity proposal, link to the test
   case's `source_ref` and the requirement ticket. Show the dry-run, create after approval, using
   ngmthaq-mqcs:deliver's ticket or browser route for the mechanics. Add the bug keys to
   `results.json` and results.md.

@@ -77,15 +77,13 @@ Then tell the user: _"Planning is done. To build a story or task, run `/ngmthaq-
 
 ## No MCP — use the browser
 
-If the MCP is not connected, check if a Claude browser tool is available (Claude in Chrome, `mcp__claude-in-chrome__*`, or a Playwright MCP, `mcp__playwright__*`). If there is one:
+If the MCP is not connected, check if a browser tool is available. If there is one, follow the [Browser Rules](../../../shared/BROWSER_RULES.md), and:
 
 1. Tell the user you will create the tickets in the browser, and wait for a "yes".
-2. Open the project in a **new tab**. If the page asks to log in, stop. Ask the user to log in. Never type a password yourself.
+2. Open the project. The user logs in if the page asks.
 3. For each story, in dependency order, open the "new ticket" form. For GitHub: `https://github.com/<owner>/<repo>/issues/new`. For Jira and Linear, use the **Create** button.
 4. Fill in the fields from 6b. Then click the create button. Do not click any other button that changes things.
 5. Save the new ticket ID and URL from the page. Then create its task sub-tickets the same way (6c).
 6. If a field cannot be set in the form (e.g. story points or a "blocked by" link), list it in the summary so the user can set it by hand.
-
-If a page does not load, or an action fails 2–3 times, stop. Tell the user what went wrong.
 
 If there is no MCP and no browser tool, tell the user: _"[Jira/Linear/GitHub] is not connected. You can turn it on in the tools menu."_
