@@ -35,11 +35,21 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 | `ngmthaq-ccs:build` | Multi-agent development. It brainstorms, plans and gets your approval. Then developer, tester and researcher sub-agents do the work, and it reviews their output and reports. It only starts when you ask for it, or when the pipeline or `resolve` runs it. |
 | `ngmthaq-ccs:verify` | Tests a web app in a real browser, after asking permission. It writes a test plan, gets your approval, runs it, and reports Pass / Fail / Blocked with evidence. Never changes code. |
 | `ngmthaq-ccs:ship` | Opens a PR/MR with a fully filled template, built from your commits, the ticket and the plan. |
-| `ngmthaq-ccs:review` | Reviews a PR with clean-code, security-scanner and AAA-testing checks. With your OK, it posts file + line comments. |
+| `ngmthaq-ccs:review` | Reviews a PR with a correctness pass (modelled on Claude Code's `/code-review`), clean-code, security-scanner and AAA-testing checks. With your OK, it posts file + line comments. |
 | `ngmthaq-ccs:resolve` | Fixes reviewer comments through `build`, then replies to and resolves each fixed thread. |
 | `ngmthaq-ccs:view` | Writes `index.html` in a run folder: the run as diagrams, with the full docs one click away. Local only. |
 
 `ship`, `review` and `resolve` use the platform MCP, the gh / glab / Bitbucket CLI, or browser control.
+
+## Evidence for your PR
+
+`build` and `verify` save proof of each check in the run folder's `evidence/` folder: terminal output of tests, lint, typecheck, build and the security scan, plus one browser screenshot per test case. `ship` pastes the terminal output into the PR (in collapsible blocks) and lists the screenshots for you to drag into the PR, since GitHub has no API to upload them. Evidence stays local and is kept out of git.
+
+## What's new in 2.3
+
+- `build` planning takes its shape from Claude Code's Plan mode (Context, Reuse, Verification sections). Reference only: it does not enter plan mode.
+- `build` review, `review` and `verify` borrow the correctness pass of Claude Code's `/code-review` (failure scenario + verification pass for each bug). Reference only: they do not run that skill. `review` has a new Step 4, so its later steps move up by one.
+- Evidence capture for the PR (see above).
 
 ## Upgrading from 2.0
 

@@ -38,6 +38,14 @@ When the review is `accepted`, the Root Agent sends a report to the user **as a 
 
 - {Checks that ran and their results: build, lint, tests, secret/security scan. Copy them from the `Verification / Checks Run` tables in the sub-agent results.}
 
+## Evidence
+
+| Kind                                   | Result      | File                                  |
+| -------------------------------------- | ----------- | ------------------------------------- |
+| test - lint - typecheck - build - security | pass - fail | {evidence/terminal/<nn>-<kind>-<slug>.txt} |
+
+- {Copied from `<run folder>/evidence/INDEX.md`. `ship` uses these files in the PR.}
+
 ## Review Outcome
 
 - Decision: accepted

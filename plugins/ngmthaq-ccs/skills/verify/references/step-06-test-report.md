@@ -31,10 +31,10 @@ Then save the same report in the same run folder as the test plan:
 
 ## Test Results
 
-| ID    | Title   | Result                          | Notes                   |
-| ----- | ------- | ------------------------------- | ----------------------- |
-| TC-01 | {title} | PASS - FAIL - BLOCKED - SKIPPED | {short note, or reason} |
-| …     | …       | …                               | …                       |
+| ID    | Title   | Result                          | Evidence                             | Notes                   |
+| ----- | ------- | ------------------------------- | ------------------------------------ | ----------------------- |
+| TC-01 | {title} | PASS - FAIL - BLOCKED - SKIPPED | {evidence/browser/TC-01-<slug>.png}  | {short note, or reason} |
+| …     | …       | …                               | …                                    | …                       |
 
 ## Failures
 
@@ -45,7 +45,7 @@ Then save the same report in the same run folder as the test plan:
 - Steps: {the steps you ran}
 - Expected: {expected result from the plan}
 - Actual: {what the page showed}
-- Evidence: {screenshot, page text, console errors, failed requests}
+- Evidence: {evidence file path, page text, console errors, failed requests}
 
 ## Blocked / Skipped
 

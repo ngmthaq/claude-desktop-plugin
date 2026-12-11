@@ -22,13 +22,14 @@ The Root Agent reviews the developer and tester work itself. It does not start a
 1. **First, check the `Status` from each sub-agent.** If a result is `incomplete` or `blocked`, or has `Open Questions`, handle that first. See the routing table above.
 2. **Check against the approved plan and the user's original request.** Read the user's original prompt word for word. Read the approved plan. The work must match both. A delegation summary can drift away from what the user wanted.
 3. **Look at every file in the `Files Changed` tables.** Do not trust the sub-agent summaries alone. Read the real code and tests.
-4. **Check the `Acceptance Criteria` and `Verification / Checks Run` tables.** Every criterion must be `yes`. Any `no` or `partial` fails the review. Run any check marked `not-run` yourself. Also run the key checks again (always the security/secret scans). Make sure each `pass` is real. A `pass` from a sub-agent is a claim, not proof.
+4. **Check the `Acceptance Criteria` and `Verification / Checks Run` tables.** Every criterion must be `yes`. Any `no` or `partial` fails the review. Run any check marked `not-run` yourself. Also run the key checks again (always the security/secret scans). Make sure each `pass` is real. A `pass` from a sub-agent is a claim, not proof. Save each check you run as terminal evidence (see [Evidence](../../../shared/EVIDENCE.md)). Check that `<run folder>/evidence/INDEX.md` has a file for every `pass` the sub-agents claim.
 5. **Check project conventions.** The work must follow the naming, folder structure, patterns, frameworks, and every skill given in the delegation.
 6. **Check security.** Run the skill checks (scripts) on the diff. If a check fails, the review fails.
 7. **Check business logic.** Follow the changed code paths. Compare them with the plan's requirements: the behavior is correct, edge cases are handled, and there are no unwanted side effects or regressions.
-8. **Check tests.** Tests must cover the needed cases (happy path, edge cases, failure cases), and they must pass. A bug fix must have a regression test.
-9. **On a second review, check that each old issue is fixed.** Go through the issue list from the last review. Make sure a real change fixes each one. An issue that is still there still fails.
-10. **Decide.** Use `accepted` only if every checklist item passes and there are no critical or high issues left. If not, go back to Step 4 with review feedback.
+8. **Run a correctness pass.** Follow the [Code Review Reference](../../../shared/CODE_REVIEW_REFERENCE.md) on the full diff (habits of the built-in `/code-review`; reference only, do not run that skill). Write a failure scenario for each possible bug, then do the verification pass. A `CONFIRMED` bug with ccs severity `critical` or `high` fails the review. Put each finding in the Review Feedback table.
+9. **Check tests.** Tests must cover the needed cases (happy path, edge cases, failure cases), and they must pass. A bug fix must have a regression test.
+10. **On a second review, check that each old issue is fixed.** Go through the issue list from the last review. Make sure a real change fixes each one. An issue that is still there still fails.
+11. **Decide.** Use `accepted` only if every checklist item passes and there are no critical or high issues left. If not, go back to Step 4 with review feedback.
 
 ---
 
@@ -41,7 +42,9 @@ The Root Agent reviews the developer and tester work itself. It does not start a
 | Verification / checks confirmed again (not just said) | pass - fail - partial |
 | Follows project conventions and skill references      | pass - fail - partial |
 | No unwanted side effects or regressions               | pass - fail - partial |
+| Correctness pass (code-review reference): no confirmed critical/high bugs | pass - fail - partial |
 | Tests cover required scenarios and pass               | pass - fail - partial |
+| Evidence saved for every check that passed            | pass - fail - partial |
 | No security, performance, or maintainability issues   | pass - fail - partial |
 
 - There are only two results: `accepted` or `not qualified`. Never "accepted with issues".
@@ -77,6 +80,8 @@ Use at least these on every review:
 
 - [clean-code](../../../guides/CLEAN_CODE/ENTRY_POINT.md) — clean code rules
 - [testing-workflow](../agents/party-mode-tester.md#testing-workflow) — testing workflow principles
-- [security-scanner](../../../guides/SECURITY_SCANNER/ENTRY_POINT.md) — run it on the diff before any `accepted` decision. Its secrets scan (the `grep -E -f secret-patterns.txt` check on the diff) must find nothing
+- [security-scanner](../../../guides/SECURITY_SCANNER/ENTRY_POINT.md) — run it on the diff before any `accepted` decision. Its secrets scan (the `grep -E -f secret-patterns.txt` check on the diff) must find nothing. Save both runs as `security` evidence
+- [code-review reference](../../../shared/CODE_REVIEW_REFERENCE.md) — the correctness pass (from the built-in `/code-review`, reference only)
+- [evidence](../../../shared/EVIDENCE.md) — where and how to save terminal output
 
 Also check every other skill or guide given in the delegations.

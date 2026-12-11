@@ -33,4 +33,4 @@ From the diff, find:
 - If there are test files (e.g. `*.test.*`, `*.spec.*`, `*_test.*`, or files in `tests/`, `__tests__/`, `spec/`)
 - The languages and frameworks used
 
-> Keep the diff parts with their line numbers. Step 8 posts comments on exact files and lines. So you need the new line number for each finding.
+> Keep the diff parts with their line numbers. Step 9 posts comments on exact files and lines. So you need the new line number for each finding.

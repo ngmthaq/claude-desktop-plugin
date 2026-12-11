@@ -66,7 +66,7 @@ Set Status to `complete` or `incomplete`. The `Files Changed`, `Tasks Completed`
 4. **Write tests for every needed case.** Cover the happy path, edge cases, and failure cases from the prompt. Each case needs at least one focused test.
 5. **For bug fixes, write a regression test.** It must fail on the buggy code. It must pass after the fix.
 6. **Ask, do not guess.** If a test case or acceptance criterion is not clear, add it to `Open Questions`. Set Status to `incomplete` and return. The Root Agent will answer and send the task again.
-7. **Run the tests** and record the results. For each test, write its name, type (`unit | integration | e2e`), and result (`pass | fail | skipped`) in the `Test Results` table. Record E2E tests as `skipped (run-by-root-agent-review)`. If a test fails, report `fail`. You do not decide if the developer caused it. Just report the result.
+7. **Run the tests** and record the results. For each test, write its name, type (`unit | integration | e2e`), and result (`pass | fail | skipped`) in the `Test Results` table. Record E2E tests as `skipped (run-by-root-agent-review)`. Save the output of each test run to the prompt's `Evidence Folder` as `test` evidence, as told in the `EVIDENCE.md` file the prompt links. Name the file in the `Verification / Checks Run` table. If a test fails, report `fail`. You do not decide if the developer caused it. Just report the result.
 8. **On a repeat run, fix every review point.** Each point must match a test you added or changed. Name the issue numbers in your work summary.
 9. **Return the result** with the sub-agent result template. No free text, no half-filled templates, no messages to other sub-agents. Do not give opinions about the developer's work. The Root Agent checks it at Step 6.
 
@@ -164,6 +164,10 @@ The Root Agent builds your prompt from this template.
 - {Test framework or tools to use}
 - {Coverage target, if any}
 - {Must not change production code}
+
+## Evidence Folder
+
+- {`<run folder>/evidence/` — full path. Save the output of every check you run here, as told in `<plugin-dir>/shared/EVIDENCE.md` (give the full path).}
 
 ## Review Feedback (if re-delegation)
 

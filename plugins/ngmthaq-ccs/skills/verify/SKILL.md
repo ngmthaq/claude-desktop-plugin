@@ -14,8 +14,8 @@ This skill tests a web app in a real browser. It has three parts:
 | Part | What it does                                                                 | Needs user "yes"? |
 | ---- | ---------------------------------------------------------------------------- | ----------------- |
 | 1    | Checks that the user allows a browser, and that a browser tool is available. | Yes               |
-| 2–4  | Brainstorms, writes a test plan and test cases, and waits for approval.      | Yes               |
-| 5–6  | Opens the browser, runs each approved test case, and reports the results.    | No                |
+| 2–4  | Brainstorms (with a read-only bug skim of the change), writes a test plan, and waits for approval. | Yes               |
+| 5–6  | Opens the browser, runs each approved test case, saves screenshots as evidence, and reports.      | No                |
 
 > **This skill only tests. It never changes code.** It plans, runs tests in the browser, and reports. Coding is the job of `ngmthaq-ccs:build`. If a test fails, ask the user to run `/ngmthaq-ccs:build` with the report file to fix it. Do not start build yourself. Inside `ngmthaq-ccs:pipeline`, give the report back to the pipeline instead — the pipeline asks the user before it starts a fix round.
 
@@ -45,4 +45,5 @@ Load the step files in order. Do not skip them or only skim them.
 - **Never type secrets.** If a page asks for a password, token, or payment details, stop and ask the user to type it. Never read or show secrets.
 - **Only safe actions.** Do the actions in the approved test steps only. Before an action you cannot undo (delete data, send real emails, pay, publish), ask the user — even if the plan has it.
 - **Do not hide failures.** Every test case ends as `Pass`, `Fail`, or `Blocked`. Report each one with evidence.
+- **Save evidence to files.** Follow [Evidence](../../shared/EVIDENCE.md): one screenshot per test case in `<run folder>/evidence/browser/`, always one for a `Fail`, so `ship` can attach them to the PR.
 - **Stop when stuck.** If a browser tool fails 2–3 times on the same action, stop that test case. Mark it `Blocked`, and tell the user what went wrong.

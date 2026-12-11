@@ -61,7 +61,7 @@ Update it after each stage.
 Load and follow each stage's own skill. Track the stages in the todo list (TodoWrite) as well as in the run log. The pipeline only adds these rules:
 
 1. **No "go on to the next skill?" questions.** The request already says how far to go. When a stage ends, start the next one. Do not tell the user to run another slash command.
-2. **Hand over the facts.** Give each stage the run folder path and what the last one made: the ticket and the story doc to `build`; the plan file and the changed pages to `verify` (its test cases come from the plan's acceptance criteria); the plan file, the ticket, and the test report to `ship`.
+2. **Hand over the facts.** Give each stage the run folder path and what the last one made: the ticket and the story doc to `build`; the plan file and the changed pages to `verify` (its test cases come from the plan's acceptance criteria); the plan file, the ticket, the test report and the `evidence/` folder to `ship`.
 3. **Keep every gate of every stage.** The pipeline never skips an approval that a stage asks for. These are always required, also when the user says "auto" or "do not ask":
    - the plan approval in `build` (no code before it);
    - creating or changing tickets (`plan`, step 6);

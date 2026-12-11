@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Review a pull request (PR) or merge request (MR): fetch its description and diff, check that the code matches the ticket's requirements, apply clean-code, security-scanner (with a secrets scan) and AAA-testing checks (when tests are present), write a review report, and — after the user's 'yes' — post file + line comments. Uses the platform MCP, the gh / glab / Bitbucket CLI, or Claude browser control. Use when: code review, review PR #n, MR review, audit a PR for security, check test quality, /ngmthaq-ccs:review. (Formerly pull-request review.)"
+description: "Review a pull request (PR) or merge request (MR): fetch its description and diff, check that the code matches the ticket's requirements, run a correctness pass (modelled on the built-in /code-review), apply clean-code, security-scanner (with a secrets scan) and AAA-testing checks (when tests are present), write a review report, and — after the user's 'yes' — post file + line comments. Uses the platform MCP, the gh / glab / Bitbucket CLI, or Claude browser control. Use when: code review, review PR #n, MR review, audit a PR for security, check test quality, /ngmthaq-ccs:review. (Formerly pull-request review.)"
 ---
 
 # Review
@@ -25,11 +25,12 @@ Load the step files in order. Do not skip them or only skim them.
 1. [Step 1 — Fetch the Code Diff](./references/step-01-fetch-the-code-diff.md)
 2. [Step 2 — Check That the Code Matches the Requirements](./references/step-02-check-requirements.md)
 3. [Step 3 — Load Guides](./references/step-03-load-guides.md)
-4. [Step 4 — Apply Clean Code Review](./references/step-04-apply-clean-code-review.md)
-5. [Step 5 — Apply Security Scanner Review](./references/step-05-apply-security-scanner-review.md)
-6. [Step 6 — Apply AAA Testing Review](./references/step-06-apply-aaa-testing-review.md)
-7. [Step 7 — Write the Review Report](./references/step-07-write-the-review-report.md)
-8. [Step 8 — Offer to Post Review (File + Line Comments)](./references/step-08-offer-to-post-review.md)
+4. [Step 4 — Apply Correctness Review](./references/step-04-apply-correctness-review.md)
+5. [Step 5 — Apply Clean Code Review](./references/step-05-apply-clean-code-review.md)
+6. [Step 6 — Apply Security Scanner Review](./references/step-06-apply-security-scanner-review.md)
+7. [Step 7 — Apply AAA Testing Review](./references/step-07-apply-aaa-testing-review.md)
+8. [Step 8 — Write the Review Report](./references/step-08-write-the-review-report.md)
+9. [Step 9 — Offer to Post Review (File + Line Comments)](./references/step-09-offer-to-post-review.md)
 
 ## Rules
 

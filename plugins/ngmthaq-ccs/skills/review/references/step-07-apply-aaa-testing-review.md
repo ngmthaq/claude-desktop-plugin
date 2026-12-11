@@ -1,4 +1,4 @@
-# Step 6 — Apply AAA Testing Review
+# Step 7 — Apply AAA Testing Review
 
 Skip this step if the diff has no test files.
 

@@ -1,4 +1,4 @@
-# Step 4 — Apply Clean Code Review
+# Step 5 — Apply Clean Code Review
 
 Use the **[clean-code](../../../guides/CLEAN_CODE/ENTRY_POINT.md)** guide on the diff. Apply all its principles (SOLID, DRY, KISS, Separation of Concerns, Atomic Design). Then run the **[Code Review Checklist](./code-review-checklist.md)**.
 

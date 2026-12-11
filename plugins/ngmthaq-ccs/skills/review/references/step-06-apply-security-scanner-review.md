@@ -1,4 +1,4 @@
-# Step 5 — Apply Security Scanner Review
+# Step 6 — Apply Security Scanner Review
 
 Use the **[security-scanner](../../../guides/SECURITY_SCANNER/ENTRY_POINT.md)** guide on the diff. Check the code yourself. Do not run outside SAST tools. But do run its secrets scan (`grep -E '^\+[^+]' | grep -nE -f <plugin-dir>/guides/SECURITY_SCANNER/secret-patterns.txt`) on the diff.
 

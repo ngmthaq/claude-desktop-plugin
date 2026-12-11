@@ -29,16 +29,17 @@ The scope is **too big** when it covers many pages or needs more than 20 test ca
 2. **Classify the intent** (`feature` or `bug`) with the table above.
 3. **Check the test scope** with the rule above.
 4. **Look at the codebase (read-only).** Find the routes, pages, forms, and rules for the area under test (for example field checks, error messages, and redirects). Use real paths. Do not make up files. If the search is big, you can start read-only sub-agents to search in parallel. They must never edit files.
-5. **Load related documents.** Look in the **Runs Folder** (see [Project Context](../../../shared/PROJECT_CONTEXT.md#where-to-save-files-the-run-folder)) for run folders about this area: plans, test plans, story docs, or overview files. If you test a build plan, save your files in its run folder.
-6. **Collect these details:**
+5. **Skim the changed code for likely bugs (read-only).** If you test a change, read its diff with the [Code Review Reference](../../../shared/CODE_REVIEW_REFERENCE.md) in mind (habits of the built-in `/code-review`; reference only, do not run that skill). Turn each likely bug into a test case idea with its failure scenario. Do not report code findings and do not fix code: this step only finds what to test.
+6. **Load related documents.** Look in the **Runs Folder** (see [Project Context](../../../shared/PROJECT_CONTEXT.md#where-to-save-files-the-run-folder)) for run folders about this area: plans, test plans, story docs, or overview files. If you test a build plan, save your files in its run folder.
+7. **Collect these details:**
    - Pages and user flows to test.
    - What is out of scope.
    - Test data to use (test accounts, sample inputs). Never put real passwords in the plan.
    - Screen sizes to test (desktop only, or also mobile).
    - Actions that change data (create, delete, send, pay). Ask if they are safe to run on this environment.
    - For a `bug`: what happens now, what should happen, and the steps to reproduce it.
-7. **Show every open question to the user.** Write each one as a direct, specific question. **STOP and wait** until the user answers every question.
-8. **Repeat.** If the answers bring new questions, ask again. Brainstorming ends only when nothing is left unclear.
+8. **Show every open question to the user.** Write each one as a direct, specific question. **STOP and wait** until the user answers every question.
+9. **Repeat.** If the answers bring new questions, ask again. Brainstorming ends only when nothing is left unclear.
 
 Then go to **Step 3**.
 

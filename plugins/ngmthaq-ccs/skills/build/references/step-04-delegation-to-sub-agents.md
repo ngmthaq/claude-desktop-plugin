@@ -27,4 +27,6 @@ In all other cases, start them one by one: developer first, then tester.
 
 ## Re-delegation
 
+Fill the `Evidence Folder` field of each prompt with the full path of `<run folder>/evidence/` and of `<plugin-dir>/shared/EVIDENCE.md`. Create the folder first.
+
 If the review in Step 6 finds problems, start the sub-agent again. Use the role named in each issue's `Responsible Role` (`developer` → `party-mode-developer`, `tester` → `party-mode-tester`). Paste the review feedback into the `Review Feedback` section of the new prompt.

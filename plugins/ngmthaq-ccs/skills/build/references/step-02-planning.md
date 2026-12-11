@@ -6,6 +6,20 @@ When brainstorming has answered every open question, the Root Agent writes the p
 
 ---
 
+## Reference: Claude Code Plan mode
+
+Shape the plan like Claude Code's built-in **Plan mode** does. This is a reference only. Do not call `EnterPlanMode` or `ExitPlanMode`, and do not start the `Plan` agent. The Root Agent still writes the plan itself.
+
+Take these habits from Plan mode:
+
+- **Explore first, read-only.** Read the code the request touches before you write a single task.
+- **Reuse before you add.** Look for existing functions, utilities and patterns that already do part of the job. Name them with their paths.
+- **One recommended approach.** Write the approach you pick. Do not list every option you thought about.
+- **Name the critical files.** For a change that repeats across many files, describe the pattern once and give a few example paths.
+- **Start with Context, end with Verification.** Say why the change is needed, and say how to prove it works end to end.
+
+---
+
 ## Planning Rules
 
 1. **Plan only when the requirement is clear.** Do not start while any question from [Step 1 — Brainstorming](./step-01-brainstorming.md) is still open.
@@ -41,6 +55,10 @@ Show the full plan to the user **in a chat message** with this template. Do not 
 
 ---
 
+## Context
+
+- {Why this change is needed: the problem, what prompted it, and the outcome we want.}
+
 ## Approach Summary / Goal
 
 - {2–4 short sentences: how you will build or fix it, and why you chose this way.}
@@ -58,6 +76,15 @@ Show the full plan to the user **in a chat message** with this template. Do not 
 ## Files in Scope
 
 - {All files you expect to create, change, or delete}
+
+## Reuse
+
+- {Existing functions, utilities or patterns to reuse, with their paths. Or "none found".}
+
+## Verification
+
+- {End-to-end checks: commands to run (tests, lint, typecheck, build, security scan), pages to check in the browser.}
+- {Which outputs are saved as evidence for the PR (see `shared/EVIDENCE.md`).}
 
 ## Risks & Assumptions
 
@@ -121,5 +148,6 @@ Use these on every plan, at least:
 
 - [clean-code](../../../guides/CLEAN_CODE/ENTRY_POINT.md) — code quality rules to follow in the plan
 - [testing-workflow](../agents/party-mode-tester.md#testing-workflow) — testing workflow rules
+- [Claude Code Plan mode](#reference-claude-code-plan-mode) — the plan's shape (reference only)
 
 Also use any other skills or guides you found in brainstorming.

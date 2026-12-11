@@ -60,6 +60,14 @@ Use the access method you chose in [PR ACCESS METHOD](../../../shared/PR_ACCESS_
 
 Follow the browser rules in [PR ACCESS METHOD](../../../shared/PR_ACCESS_METHOD.md#tier-3--claude-browser-control). If a step fails 2–3 times, stop. Tell the user what went wrong. Then use copy-paste.
 
+## After the PR is created: attach the screenshots
+
+If the Evidence section lists screenshot files, tell the user:
+
+> "Drag these files into the PR's **Evidence → Screenshots** section (edit the description, then drop them in):"
+
+Then list the **full local path** of each file from `<run folder>/evidence/browser/`. Do not commit the files to the branch to get around this.
+
 ## Copy-paste
 
 If nothing else works:

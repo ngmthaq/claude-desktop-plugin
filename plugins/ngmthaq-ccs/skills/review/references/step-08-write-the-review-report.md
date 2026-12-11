@@ -1,4 +1,4 @@
-# Step 7 — Write the Review Report
+# Step 8 — Write the Review Report
 
 Put all results into one Markdown report. Use this template:
 
@@ -23,6 +23,14 @@ Put all results into one Markdown report. Use this template:
 | #   | Requirement | Status                                     | Details |
 | --- | ----------- | ------------------------------------------ | ------- |
 | 1   | ...         | Missing / Partial / Mismatch / Unexplained | ...     |
+
+---
+
+### Correctness
+
+| #   | Verdict   | File      | Line | Failure scenario                     | Severity |
+| --- | --------- | --------- | ---- | ------------------------------------ | -------- |
+| 1   | CONFIRMED | `file.ts` | 42   | empty cart → `total` is `NaN`        | HIGH     |
 
 ---
 
@@ -73,6 +81,7 @@ Put all results into one Markdown report. Use this template:
 | Dimension    | Status                                                                           |
 | ------------ | -------------------------------------------------------------------------------- |
 | Requirements | ✅ Fully addressed / ⚠️ Partially addressed / ❌ Missing or mismatched           |
+| Correctness  | ✅ No findings / ⚠️ Medium/Low only / ❌ Confirmed Critical/High bug              |
 | Clean Code   | ✅ Approved / ⚠️ Minor issues / ❌ Major issues                                  |
 | Security     | ✅ No findings / ⚠️ Low/Medium only / ❌ Critical/High findings                  |
 | Testing      | ✅ Adequate / ⚠️ Gaps noted / ❌ Missing / ➖ N/A                                |
@@ -81,5 +90,5 @@ Put all results into one Markdown report. Use this template:
 
 > - Use `✅` only when an area has no findings, or only small style issues.
 > - Use `⚠️` for findings that should be fixed but do not block the merge.
-> - Use `❌` when there is at least one CRITICAL/HIGH security finding, a big design problem, or no tests at all for new logic.
+> - Use `❌` when there is at least one CRITICAL/HIGH security finding, a CONFIRMED CRITICAL/HIGH correctness bug, a big design problem, or no tests at all for new logic.
 > - The overall verdict is the **worst** result of all the areas that apply.

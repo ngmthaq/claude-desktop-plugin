@@ -1,4 +1,4 @@
-# Step 8 — Offer to Post Review (File + Line Comments)
+# Step 9 — Offer to Post Review (File + Line Comments)
 
 After you show the report, ask:
 

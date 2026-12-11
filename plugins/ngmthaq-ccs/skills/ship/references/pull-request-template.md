@@ -40,6 +40,24 @@
 
 <!-- Link tickets or issues. "Closes #123" closes the issue when merged. -->
 
-## Screenshots
+## Evidence
 
-<!-- Add screenshots, GIFs, or videos if needed. -->
+### Test & check output
+
+<!-- One block per terminal evidence file: tests, lint, typecheck, build, security scan. -->
+
+<details>
+<summary>tests — pass</summary>
+
+```text
+$ npm test
+...
+```
+
+</details>
+
+### Screenshots
+
+<!-- Drag the screenshot files listed below into this section. -->
+
+- TC-01 — {title}: `evidence/browser/TC-01-<slug>.png`

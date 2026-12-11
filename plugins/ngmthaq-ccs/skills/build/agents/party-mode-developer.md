@@ -65,7 +65,7 @@ Return one answer using the **sub-agent result template**.
 5. **Meet the acceptance criteria.** A task is done only when its criteria are met. If you cannot meet a criterion, mark the task `blocked` and explain why.
 6. **Ask, do not guess.** If you are not sure about a decision, add it to `Open Questions`. Set Status to `incomplete` and return. The Root Agent will answer and send the task again.
 7. **Fix every review point** on a repeat run. Each point must have a matching change. Add the issue numbers to your work summary.
-8. **Run every skill check** the prompt asks for (e.g. a secret scan on the changes). If a check fails, Status stays `incomplete` until you fix it.
+8. **Run every skill check** the prompt asks for (e.g. a secret scan on the changes). If a check fails, Status stays `incomplete` until you fix it. Save the output of each check (lint, typecheck, build, security) to the prompt's `Evidence Folder`, as told in the `EVIDENCE.md` file the prompt links. Name each file in the `Verification / Checks Run` table.
 9. **Return the result** with the sub-agent result template. No free-text answers. No half-filled templates. No messages to other sub-agents.
 
 ---
@@ -160,6 +160,10 @@ The Root Agent writes your prompt with this template.
 
 - {all files the tester sub-agent created or changed}
 
+## Evidence Folder
+
+- {`<run folder>/evidence/` — full path. Save the output of every check you run here, as told in `<plugin-dir>/shared/EVIDENCE.md` (give the full path).}
+
 ## Review Feedback (if re-delegation)
 
 {If the review (Step 6) sent this task back, paste the related feedback rows here. Leave empty on the first run.}
@@ -172,7 +176,7 @@ The Root Agent writes your prompt with this template.
 
 Return your result with the `Sub-Agent Result Template` from [Step 5 — Sub-Agent Result Return](../references/step-05-sub-agent-result-return.md).
 
-- In the `Verification / Checks Run` table, list every check you ran (build, lint, tests, secret scan) and its result.
+- In the `Verification / Checks Run` table, list every check you ran (build, lint, tests, secret scan), its result, and its evidence file.
 - In the `Acceptance Criteria` table, mark each task's criteria as `yes | no | partial`.
 
 ## Additional Information

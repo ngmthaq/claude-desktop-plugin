@@ -24,8 +24,9 @@ Run the test cases in the order of the plan. For each test case:
 2. **Do each step** exactly as written. Use the test data from the plan.
    - Before a step marked `⚠️`, ask the user to confirm. If the user says no, mark the case `SKIPPED`.
 3. **Check the expected result.** Read the page (text, URL, elements). Do not guess from what you expect to see.
-4. **Collect evidence:**
-   - A screenshot, or the page text that shows the result.
+4. **Collect evidence** and save it as told in [Evidence](../../../shared/EVIDENCE.md):
+   - A screenshot saved to `<run folder>/evidence/browser/<TC-id>-<slug>.png` (or `.gif`). If the browser tool cannot save files, save the URL and page text as `<TC-id>-<slug>.txt` and mark it `add by hand`. Always save one for a `FAIL` case.
+   - Add a row to `<run folder>/evidence/INDEX.md`.
    - Console errors (filter them, do not dump the whole log).
    - Failed network requests (status 4xx or 5xx), if any.
 5. **Set the result:**

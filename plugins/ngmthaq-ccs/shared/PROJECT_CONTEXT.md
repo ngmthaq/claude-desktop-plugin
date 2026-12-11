@@ -34,6 +34,7 @@ Every file a ccs skill makes (plans, test plans, reports, run logs, story docs) 
   plan.md              ← ngmthaq-ccs:build (approved plan)
   verify-plan.md       ← ngmthaq-ccs:verify (approved test plan)
   verify-report.md     ← ngmthaq-ccs:verify (test report)
+  evidence/            ← build + verify: terminal output and screenshots for the PR (see EVIDENCE.md, never committed)
   index.html           ← ngmthaq-ccs:view (local visual page of the run, never committed)
 ```
 
