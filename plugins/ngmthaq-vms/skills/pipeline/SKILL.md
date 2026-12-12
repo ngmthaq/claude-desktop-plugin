@@ -22,10 +22,30 @@ topic ──(outline, long videos)──script──▶ script.json ──voice�
 All work happens in one Remotion project, the **studio** (usually a `vms-studio` folder). Look
 for an existing one first (a folder with `SCENES.md` and `scripts/build-timeline.mjs`: the current
 directory, `~/vms-studio`, or inside a folder connected from the user's computer). If none exists,
-follow the ngmthaq-vms:render skill's "Where the studio lives" section. **Always work in a studio on
-this plugin's version:** if the studio's `.vms-version` is missing or differs from the plugin's
-version, back it up and create a fresh one before anything else (`init-studio.sh` does this; the
-same section describes it for Claude Desktop), and tell the user where the backup is. In Claude Desktop the studio
+follow the ngmthaq-vms:render skill's "Where the studio lives" section.
+
+**Version gate: do this first, every run, also when a studio already exists.** Never start working
+in a studio you found until this gate has passed. An old studio has old scenes, scripts and
+SCENES.md, so using it breaks the newer skills.
+1. Read this plugin's version: `version` in `<plugin root>/.claude-plugin/plugin.json` (the plugin
+   root is two levels above this skill's base directory). Read the studio's `.vms-version` file.
+   Say both versions in one line, e.g. `Studio v1.10.0, plugin v1.11.1 → reinstalling`.
+2. **Shell available (Claude Code, or a workspace shell):** run
+   `bash <plugin root>/skills/render/scripts/init-studio.sh <studio dir>`, passing the folder you
+   found, not the default. It does nothing when the versions match. When they differ, or
+   `.vms-version` is missing, it moves the old studio to `<dir>.backup-v<old>-<timestamp>`, builds
+   a fresh studio from the template, carries the user's videos, `public/` files and `src/custom/`
+   over, and runs `npm install`. Read its output. If it does not end with `Studio v<version> ready`
+   or `is up to date`, stop and fix that before you go on.
+3. **Claude Desktop with a connected folder:** follow "Keep it on the latest version" in the render
+   skill: rename the old studio to the backup name, copy a fresh template, copy the user's work over,
+   and write `.vms-version`.
+4. If the versions differed, tell the user the backup path and that old renders are in its `out/`.
+   Then check `.vms-version` again: it must equal the plugin's version. Run `npx tsc --noEmit` if
+   custom scenes came over.
+
+Don't edit an outdated studio in place, and don't skip the gate because the studio "looks fine" or
+was used earlier in the conversation. Only `--update` forces a rebuild at the same version. In Claude Desktop the studio
 goes in a connected folder on the user's computer, and the heavy commands (npm install, voice,
 render) may have to run in the user's own Terminal — that section explains when and how.
 Read `SCENES.md` in the studio once — it is the contract between the steps.

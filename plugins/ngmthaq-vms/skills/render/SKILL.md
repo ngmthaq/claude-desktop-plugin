@@ -17,8 +17,9 @@ Chrome and (for voice) VieNeu-TTS — a local Python model downloaded from Huggi
 (edge-tts, the fallback, needs internet access to Microsoft's TTS service).
 
 1. **A normal shell on the user's computer** (Claude Code):
-   `bash <render skill dir>/scripts/init-studio.sh [dir]` (default `~/vms-studio`). Run it every
-   time, also when the studio exists: it compares the studio's `.vms-version` with this plugin's
+   `bash <render skill dir>/scripts/init-studio.sh [dir]` (default `~/vms-studio`; pass the studio
+   folder you found if it lives elsewhere). **Run it before any other command, every time, also when
+   the studio exists and was used before** — never work in a found studio without it: it compares the studio's `.vms-version` with this plugin's
    version and, when they differ (or with `--update`), moves the old studio to
    `<dir>.backup-v<old>-<timestamp>` and creates a fresh one from the template, carrying over the
    user's videos (`public/videos/` except `example-*`), other files they added under `public/`, and
