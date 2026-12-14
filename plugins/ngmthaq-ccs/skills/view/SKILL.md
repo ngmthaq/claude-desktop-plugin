@@ -5,6 +5,15 @@ description: "Build a visual run view: one self-contained index.html in a ccs ru
 
 # View — the run as a visual page
 
+> **Session title:** as soon as you have collected enough information to know what this run is
+> about (the request is understood and your first questions are answered), rename the session to a
+> short, specific title — `ccs · <what> <key detail>`, at most ~50 characters, in the user's
+> language, e.g. `ccs · PROJ-123 xuất báo cáo Excel`, `ccs · Fix login 500 → PR`. Use the session-rename tool when it is available
+> (`mcp__ccd_session_mgmt__set_session_title` with `session_id: "self"`; load it with ToolSearch if it
+> is deferred); without one, skip this silently. Rename once; rename again only if the work clearly
+> changes to something else. When another skill (a pipeline) already named the session for this
+> run, don't rename it again.
+
 > **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write in the page.
 
 This skill reads every file in one run folder and writes `index.html` next to them. The page shows the run as diagrams first. The full text of each doc sits under each diagram, so nothing is lost. You write the whole page yourself. Start from the skeleton in [page-kit.md](references/page-kit.md).

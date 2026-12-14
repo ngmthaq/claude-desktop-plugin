@@ -5,6 +5,15 @@ description: "Build a runnable 90-minute interview session for a specific candid
 
 # Interview Question Builder
 
+> **Session title:** as soon as you have collected enough information to know what this run is
+> about (the request is understood and your first questions are answered), rename the session to a
+> short, specific title — `Interview · <what> <key detail>`, at most ~50 characters, in the user's
+> language, e.g. `Interview · Senior BE – Nguyễn A`, `Interview · Luyện trả lời PM`. Use the session-rename tool when it is available
+> (`mcp__ccd_session_mgmt__set_session_title` with `session_id: "self"`; load it with ToolSearch if it
+> is deferred); without one, skip this silently. Rename once; rename again only if the work clearly
+> changes to something else. When another skill (a pipeline) already named the session for this
+> run, don't rename it again.
+
 Build the interview session for one specific candidate. Not a generic list for a role — a session shaped by what this person's CV really claims. The whole point of an interview is to test the claims in front of you, not the ones in the job post.
 
 The output is a document that someone runs a live 90-minute session from. So every question needs a time budget, and the interviewer needs to know what to listen for without deciding in the moment.

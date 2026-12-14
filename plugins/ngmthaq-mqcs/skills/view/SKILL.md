@@ -5,6 +5,15 @@ description: "Build a visual run view: one self-contained index.html in an mqcs 
 
 # ngmthaq-mqcs:view — the QA run as a visual page
 
+> **Session title:** as soon as you have collected enough information to know what this run is
+> about (the request is understood and your first questions are answered), rename the session to a
+> short, specific title — `mqcs · <what> <key detail>`, at most ~50 characters, in the user's
+> language, e.g. `mqcs · QA PROJ-45 luồng hoàn tiền`, `mqcs · Regression sprint 12`. Use the session-rename tool when it is available
+> (`mcp__ccd_session_mgmt__set_session_title` with `session_id: "self"`; load it with ToolSearch if it
+> is deferred); without one, skip this silently. Rename once; rename again only if the work clearly
+> changes to something else. When another skill (a pipeline) already named the session for this
+> run, don't rename it again.
+
 This skill reads every file in one run folder and writes `index.html` next to them. The page shows the run as diagrams first. The full text of each doc sits under each diagram, so nothing is lost. You write the whole page yourself. Start from the skeleton in [page-kit.md](references/page-kit.md). Write the page in plain, simple English.
 
 The run files (`analysis.md`, `test-cases.md`, `results.json`, …) stay the source of truth. The other skills keep reading and writing them. `index.html` is only a view, so you may overwrite it each time.

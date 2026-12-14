@@ -5,6 +5,15 @@ description: "One-time QA setup for the mqcs skills: learn the project's test ca
 
 # Onboarding Skill
 
+> **Session title:** as soon as you have collected enough information to know what this run is
+> about (the request is understood and your first questions are answered), rename the session to a
+> short, specific title — `mqcs · <what> <key detail>`, at most ~50 characters, in the user's
+> language, e.g. `mqcs · QA PROJ-45 luồng hoàn tiền`, `mqcs · Regression sprint 12`. Use the session-rename tool when it is available
+> (`mcp__ccd_session_mgmt__set_session_title` with `session_id: "self"`; load it with ToolSearch if it
+> is deferred); without one, skip this silently. Rename once; rename again only if the work clearly
+> changes to something else. When another skill (a pipeline) already named the session for this
+> run, don't rename it again.
+
 This file is the whole skill. There are no companion reference files to load.
 
 ---

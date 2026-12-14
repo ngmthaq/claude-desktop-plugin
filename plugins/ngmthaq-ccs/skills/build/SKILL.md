@@ -8,6 +8,15 @@ model: opus
 
 # Build
 
+> **Session title:** as soon as you have collected enough information to know what this run is
+> about (the request is understood and your first questions are answered), rename the session to a
+> short, specific title — `ccs · <what> <key detail>`, at most ~50 characters, in the user's
+> language, e.g. `ccs · PROJ-123 xuất báo cáo Excel`, `ccs · Fix login 500 → PR`. Use the session-rename tool when it is available
+> (`mcp__ccd_session_mgmt__set_session_title` with `session_id: "self"`; load it with ToolSearch if it
+> is deferred); without one, skip this silently. Rename once; rename again only if the work clearly
+> changes to something else. When another skill (a pipeline) already named the session for this
+> run, don't rename it again.
+
 > **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
 
 > **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.

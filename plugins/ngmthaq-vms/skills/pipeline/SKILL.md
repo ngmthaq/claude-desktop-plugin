@@ -6,6 +6,15 @@ model: opus
 
 # ngmthaq-vms:pipeline — topic → finished video
 
+> **Session title:** as soon as you have collected enough information to know what this run is
+> about (the request is understood and your first questions are answered), rename the session to a
+> short, specific title — `vms · <what> <key detail>`, at most ~50 characters, in the user's
+> language, e.g. `vms · Docker là gì 60s (TikTok)`, `vms · Rùa và Thỏ – truyện 3 phút`. Use the session-rename tool when it is available
+> (`mcp__ccd_session_mgmt__set_session_title` with `session_id: "self"`; load it with ToolSearch if it
+> is deferred); without one, skip this silently. Rename once; rename again only if the work clearly
+> changes to something else. When another skill (a pipeline) already named the session for this
+> run, don't rename it again.
+
 The vms set makes faceless animated videos entirely from code and free tools: Claude writes the
 script, a free TTS voices it, Remotion (React) animates and renders it. Four kinds (they mix):
 tech **explainers**, **stories** (SVG characters that talk with their own voices), image
@@ -144,7 +153,7 @@ in a studio you found until this gate has passed. An old studio has old scenes, 
 SCENES.md, so using it breaks the newer skills.
 1. Read this plugin's version: `version` in `<plugin root>/.claude-plugin/plugin.json` (the plugin
    root is two levels above this skill's base directory). Read the studio's `.vms-version` file.
-   Say both versions in one line, e.g. `Studio v1.10.0, plugin v1.13.0 → reinstalling`.
+   Say both versions in one line, e.g. `Studio v1.10.0, plugin v1.14.0 → reinstalling`.
    **Gate:** when the studio must be created or reinstalled, say what will happen (studio path,
    both versions, the backup path, `npm install`) and wait for "ok" before step 2 or 3. When the
    versions match, say so in one line and go on to step B without asking.

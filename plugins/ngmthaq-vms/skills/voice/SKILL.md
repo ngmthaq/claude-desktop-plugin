@@ -5,6 +5,15 @@ description: Generate the voiceover and caption timing for a vms video — runs 
 
 # ngmthaq-vms:voice — script.json → audio + timeline.json
 
+> **Session title:** as soon as you have collected enough information to know what this run is
+> about (the request is understood and your first questions are answered), rename the session to a
+> short, specific title — `vms · <what> <key detail>`, at most ~50 characters, in the user's
+> language, e.g. `vms · Docker là gì 60s (TikTok)`, `vms · Rùa và Thỏ – truyện 3 phút`. Use the session-rename tool when it is available
+> (`mcp__ccd_session_mgmt__set_session_title` with `session_id: "self"`; load it with ToolSearch if it
+> is deferred); without one, skip this silently. Rename once; rename again only if the work clearly
+> changes to something else. When another skill (a pipeline) already named the session for this
+> run, don't rename it again.
+
 Run inside the vms studio (wherever it lives — see ngmthaq-vms:render; in Claude Desktop this may be
 the user's own Terminal, where the command is `npm run tts -- <slug> [flags]`):
 
