@@ -1,6 +1,7 @@
 ---
 name: script
 description: Write the scene-by-scene script (script.json) for a vms video — tech explainer, story (fairy tale/fable with talking SVG characters and several voices), image slideshow with voiceover, or general-knowledge video (timeline, chart, map, ranking, quiz) — hook, narration per scene, cast, images and which visual each scene uses, for TikTok/Shorts (≈45–75s) or YouTube (2–8 min). Use when the user wants a video script, kịch bản video, kịch bản truyện, storyboard, or wants to plan/rewrite the scenes of a vms video, and as step 1 of ngmthaq-vms:pipeline. Use it even when the user only gives a topic ("làm kịch bản về Docker", "kể truyện Rùa và Thỏ").
+model: opus
 ---
 
 # ngmthaq-vms:script — topic → script.json
@@ -29,7 +30,9 @@ A video can mix kinds (a knowledge video with a short story bit, an explainer wi
 ## 2. Get the facts right
 Explainers live or die on accuracy, and the channel's audience is technical — one wrong claim in
 the comments kills trust. For anything that changes over time (versions, prices, market share,
-statistics, "the latest X"), search the web before writing it. Never invent numbers for `stat`
+statistics, "the latest X"), search the web before writing it — through Haiku researchers
+(`vms-researcher`, Agent call with `model: haiku`; see ngmthaq-vms:pipeline "Model routing"), one narrow
+question each, in parallel, not by searching yourself. Never invent numbers for `stat`
 scenes; if you can't source a number, use a different scene type. Note sources in the script's
 `sources` array (not shown on screen — ngmthaq-vms:publish puts them in the description).
 
@@ -166,7 +169,7 @@ any line or label claiming them for another country, is never used: draw the map
 map picture, write in its `brief` that Hoàng Sa and Trường Sa must be on it.
 
 ## 3e. News-clipping videos (`kind: "news"`, "cắt báo")
-1. **Research first**: find the real articles with a web search; every clipping must match a real
+1. **Research first**: find the real articles with a web search (Haiku researchers, as in section 2); every clipping must match a real
    article (outlet, date, what it reported). List each URL in `sources`. Prefer the original source
    (the company's announcement, an official body, a major outlet). For recent or disputed news, use
    two outlets and say so when they differ.

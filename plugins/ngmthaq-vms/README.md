@@ -20,11 +20,23 @@ Every video opens **hook-first**: the first ~7 seconds show the result (a real s
 
 | Skill | What it does |
 |---|---|
-| `ngmthaq-vms:pipeline` | Topic → finished video. Runs script → voice → live preview → render → publish. Stops for you to approve the scene list, then opens a live page: Remotion Studio on the left, your Claude session streaming on the right (what Claude says and does, plus a box to send it messages). Claude makes your changes live before anything is rendered. Start here. |
+| `ngmthaq-vms:pipeline` | Topic → finished video. Asks about your idea, offers at least 4 styles to pick from, then runs script → voice → live preview → render → publish, stopping for your approval after every step. Opens a live page: Remotion Studio on the left, your Claude session streaming on the right (what Claude says and does, plus a box to send it messages). Claude makes your changes live before anything is rendered. Start here. |
 | `ngmthaq-vms:script` | Writes the scene-by-scene `script.json`: hook, narration, cast of characters, images to find, which animation each scene uses. Checks facts and sets the length. |
 | `ngmthaq-vms:voice` | Voices each scene with VieNeu-TTS (Mai Anh / Hải Đăng…; edge-tts for other languages or as fallback) — a different voice per character in stories — measures timing and builds `timeline.json` with captions. |
 | `ngmthaq-vms:render` | Sets up the Remotion studio, finds free images or generates local AI images, writes custom animated scenes, opens and drives Remotion Studio for live preview and editing (`npm run live -- <slug>`), and renders the MP4s. |
 | `ngmthaq-vms:publish` | Captions, titles, descriptions, hashtags, image credits, affiliate and AI-content notes, cover and thumbnail. |
+
+## Model routing
+
+Like ngmthaq-ccs, the work is split over three model tiers:
+
+| Tier | Model | Who | Does |
+|---|---|---|---|
+| Lead | Opus | the main session | idea, style options, script, approval gates, voice / preview / render, review, publish copy |
+| Search | Haiku | `vms-researcher` sub-agents | facts and sources, news articles, CC0 images and 3D models, library docs; each result saved to `public/videos/<slug>/research/R-XX-*.md` |
+| Code | Sonnet | `vms-developer` sub-agents | custom scenes and code fixes, checked with `tsc` and stills |
+
+`pipeline` and `script` set `model: opus` when you type their slash command. Every sub-agent call sets its `model`, so the routing holds whatever your default sub-agent model is. Where sub-agents are not available, the lead does the work itself.
 
 ## Requirements
 

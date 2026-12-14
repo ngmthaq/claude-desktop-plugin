@@ -1,6 +1,7 @@
 ---
 name: pipeline
 description: End-to-end "make me a video" orchestrator for the vms (video maker skill) set — turns a topic or a story into finished animated videos (tech explainers, fairy tales/fables with talking characters and several voices, image slideshows with voiceover, general-knowledge videos with maps, charts, timelines and quizzes, 3D) in 9:16 for TikTok/Shorts and 16:9 for YouTube, with voiceover, captions and publish copy, by first asking the user for the idea, then offering at least 4 fitting styles to pick from, then running ngmthaq-vms:script → ngmthaq-vms:voice → live preview and edits in Remotion Studio (opened automatically in a browser panel) → ngmthaq-vms:render → ngmthaq-vms:publish in order. Use whenever the user asks to make, produce or render a video/clip/short/TikTok/YouTube video about a topic or story, says "làm video", "tạo video", "video giải thích", "video kể chuyện", "video truyện cổ tích", "video kiến thức", "video slideshow ảnh", "video cắt báo", "điểm tin", "/ngmthaq-vms:pipeline", or hands over a topic and expects a finished MP4 — even if they don't name the individual steps.
+model: opus
 ---
 
 # ngmthaq-vms:pipeline — topic → finished video
@@ -29,6 +30,40 @@ The studio version gate (step 0) runs after the user has answered step A, before
 `STYLES.md` for step B. Asking a question is not studio work; reading the studio is.
 
 Track the steps in the task list (TodoWrite, or the app's plan list) so the user sees where the run is.
+
+## Model routing
+
+Like ngmthaq-ccs, the work is split over three model tiers. Each tier does one kind of work:
+
+| Tier | Model | Who | Does | Never |
+| --- | --- | --- | --- | --- |
+| Lead | **Opus** | you (the main session) | the idea, style options, the script, every approval gate, voice/render/preview commands, the live preview, reviewing stills and screenshots, publish copy | search the web or write code itself (when sub-agents work) |
+| Search | **Haiku** | `vms-researcher` ([role](./agents/vms-researcher.md)) | facts, numbers and sources; real news articles; CC0 images (`assets.mjs search/get`); CC0 3D models; library docs | write script.json, code or copy |
+| Code | **Sonnet** | `vms-developer` ([role](./agents/vms-developer.md)) | custom scenes, code look changes, fixes for tsc and render errors; checks with `tsc` and stills | edit script.json, render, voice, open the preview |
+
+- **Lead model check.** This skill sets `model: opus` when the user types `/ngmthaq-vms:pipeline`.
+  If the session is not on Opus, tell the user once: *"pipeline chạy tốt nhất với Opus làm lead. Gõ
+  `/model opus` rồi gửi lại, hoặc nói 'tiếp' để giữ model này."* Then do what they say.
+- **Always set the `model` parameter on every Agent call** (`haiku` for the researcher, `sonnet` for
+  the developer). It wins over any agent file and `CLAUDE_CODE_SUBAGENT_MODEL`.
+- **How to start one:** a named agent if `vms-researcher` / `vms-developer` exists in the user's
+  agents; otherwise a `general-purpose` agent whose prompt is the full role file, then the task.
+- **Researcher tasks:** one narrow question per researcher (e.g. "Docker market share 2026, with
+  source"), several in parallel in the same turn. Give each an id `R-01`, `R-02`… and its reference
+  file `public/videos/<slug>/research/R-XX-<short-name>.md`. Image jobs for the same slug run **one
+  at a time** (they share `out/<slug>/last-search.json`); give the scene id, the `--as` name, the
+  brief and the keywords to try.
+- **Developer tasks:** one custom scene per developer, several in parallel when they touch different
+  files; only one developer edits `src/custom/index.ts` at a time (or register all scenes yourself
+  after they finish — that is a one-line import, not new code). The brief: studio path, slug, scene
+  id, component name, the `visual` props, which narration words each reveal lands on, the style id,
+  and the path of the render skill's `references/custom-scenes.md`.
+- **Read only their short results.** Then look at what matters yourself (open the stills the
+  developer lists, the images the researcher got) before showing it at a gate.
+- **Failures:** a developer that still fails after its 2 tries comes back to you: change the brief
+  (simpler animation, a built-in scene type) and start a new developer, or ask the user.
+- **No sub-agents available** (no Agent tool, e.g. some Claude Desktop chats): do the work yourself
+  and say so once.
 
 ## Approval at every step
 
@@ -109,7 +144,7 @@ in a studio you found until this gate has passed. An old studio has old scenes, 
 SCENES.md, so using it breaks the newer skills.
 1. Read this plugin's version: `version` in `<plugin root>/.claude-plugin/plugin.json` (the plugin
    root is two levels above this skill's base directory). Read the studio's `.vms-version` file.
-   Say both versions in one line, e.g. `Studio v1.10.0, plugin v1.12.0 → reinstalling`.
+   Say both versions in one line, e.g. `Studio v1.10.0, plugin v1.13.0 → reinstalling`.
    **Gate:** when the studio must be created or reinstalled, say what will happen (studio path,
    both versions, the backup path, `npm install`) and wait for "ok" before step 2 or 3. When the
    versions match, say so in one line and go on to step B without asking.
@@ -140,6 +175,8 @@ Outputs go to `out/<slug>/`.
 ## 1. Script — follow the ngmthaq-vms:script skill
 Produce `public/videos/<slug>/script.json` from the idea of step A, in the style the user picked in
 step B (`"style"` at the top; the script skill's "Pick visuals" uses it as given).
+Every fact, number and news article the script needs is searched by Haiku researchers first (see
+"Model routing"); write the narration from their findings and put their URLs in `sources`.
 
 **Outline gate (long videos only):** for long-form YouTube (2–8 min, or more than ~12
 scenes), first show the style and a one-line-per-scene outline (type + beat) as the script skill's
@@ -150,7 +187,8 @@ narration — and wait for "ok" or edits. Script changes are cheap now and expen
 
 ## 1b. Images and models — ngmthaq-vms:render, "Images and 3D models"
 Only when the script uses `image` scenes or `three` models: get every file the script points to
-(the user's own, free CC0 search, or local AI generation), look at each one, and confirm
+(the user's own, free CC0 search by a Haiku researcher, a CC0 model URL found by a researcher, or local
+AI generation), look at each one yourself, and confirm
 `credits.json` has them. If images can't be fetched or generated here (no internet, no local Stable
 Diffusion), say so and either swap those scenes for code-drawn ones (story scenery, map, chart) or
 give the user the commands to run on their computer.
@@ -168,7 +206,8 @@ a preview; re-run without `--silent` once TTS works.
 to listen to. Wait for "ok" or fixes (a word read wrong, pace, a different voice) before the preview.
 
 ## 3. Live preview & edit — ngmthaq-vms:render, "Live preview & editing in Remotion Studio"
-Write any custom scenes (`npx tsc --noEmit`), then **open the live page automatically**. Don't render
+Have Sonnet developers write the custom scenes (they run `npx tsc --noEmit` and check stills), look at
+their stills yourself, then **open the live page automatically**. Don't render
 first and ask the user to review the MP4:
 `bash scripts/studio.sh <slug>`, then open the printed `VMS_LIVE_URL` in a browser the user can see:
 Studio on the left, this Claude session live on the right, with a message box. Start
@@ -177,7 +216,8 @@ the scenes there: seek each one, take a screenshot, fix obvious layout problems 
 the user it's ready for their comments, in the terminal or in the panel.
 
 **Gate:** the user reviews in the page and asks for changes, in the terminal or the
-panel. You make each change in the files and show it in the open page (hot reload, or re-voice one
+panel. You make each change — script.json and re-voicing yourself, code changes through a Sonnet
+developer — and show it in the open page (hot reload, or re-voice one
 scene and restart `studio.sh`), re-arming `wait` after each panel message. Repeat until they say to render.
 With no browser, or in fully automatic runs, use `scripts/stills.sh <slug>` and look at the stills instead.
 
@@ -209,6 +249,8 @@ video, never mixed inside it; suggest different styles across videos), vary scen
 a channel of near-identical template videos risks YouTube's "repetitive content" demonetization.
 
 ## When something fails
-- Render error naming a scene → fix that scene's `visual` or custom component, re-run stills for it.
-- `tsc` errors in custom scenes → fix before rendering; Remotion's errors are harder to read.
+- Render error naming a scene → fix that scene's `visual` yourself, or send the custom component to a
+  Sonnet developer with the error; re-run stills for it.
+- `tsc` errors in custom scenes → a Sonnet developer fixes them before rendering; Remotion's errors
+  are harder to read.
 - Don't silently drop a scene to make a render pass; tell the user what you changed.

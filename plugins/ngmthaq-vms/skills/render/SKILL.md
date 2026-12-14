@@ -90,9 +90,11 @@ out/<slug>/                   ← renders, stills, covers
 
 0. **Images and models** (slideshows, stories with illustrations, `three` models): every file a
    scene's `src` points to must exist before previewing — see "Images and 3D models" below.
-1. **Custom scenes.** For every scene with `"type": "custom"`, write the component — read
-   `references/custom-scenes.md` first (the determinism rules there prevent flicker and broken
-   renders). Then `npx tsc --noEmit`.
+1. **Custom scenes.** For every scene with `"type": "custom"`, a Sonnet developer writes the
+   component (`vms-developer`, Agent call with `model: sonnet`; see ngmthaq-vms:pipeline "Model
+   routing"). It reads `references/custom-scenes.md` first (the determinism rules there prevent
+   flicker and broken renders), then runs `npx tsc --noEmit` and checks its stills. Code fixes later
+   (tsc, render errors, look changes in code) go to a developer too. Without sub-agents, do it yourself.
 2. **Timeline.** Make sure `timeline.json` is newer than `script.json`; if not, run
    `node scripts/build-timeline.mjs <slug>` (ngmthaq-vms:voice).
 3. **Preview.** With a browser panel available, do the review in Remotion Studio (next section)
@@ -191,7 +193,9 @@ creator) that ngmthaq-vms:publish turns into the description credits. Never put 
 without knowing where it came from.
 
 - **The user's own files:** `node scripts/assets.mjs add <slug> <file> --as s03`.
-- **Free images (CC0 / public domain):** `node scripts/assets.mjs search <slug> "<english keywords>"`
+- **Free images (CC0 / public domain):** a Haiku researcher (`vms-researcher`, `model: haiku`) does
+  the search and pick, one image job at a time per slug; you look at what it got.
+  `node scripts/assets.mjs search <slug> "<english keywords>"`
   (`--source wikimedia` for landmarks, history, nature; default Openverse; `--shape tall` for 9:16;
   `--license by` to include CC BY, which must then be credited). It prints a numbered list and writes a
   contact sheet `out/<slug>/thumbs/sheet.jpg` — **look at it** and pick the picture that really shows
