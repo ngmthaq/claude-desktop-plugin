@@ -1,6 +1,7 @@
 ---
 name: resolve
-description: "Resolve the review comments on a pull request (PR) or merge request (MR): fetch the reviewer threads, triage and group them, hand the fixes to ngmthaq-ccs:build (developer/tester sub-agents, after plan approval), then reply to and resolve each fixed thread. Uses the platform MCP, the gh / glab / Bitbucket CLI, or Claude browser control. Use when: resolving PR comments, addressing review feedback, fixing review comments, 'apply the reviewer's changes', /ngmthaq-ccs:resolve. (Formerly pull-request resolve.)"
+description: "Resolve the review comments on a pull request (PR) or merge request (MR): fetch the reviewer threads, triage and group them, hand the fixes to ngmthaq-ccs:build (Opus spec, Sonnet developer/tester, Haiku runner, after plan approval), then reply to and resolve each fixed thread. Uses the platform MCP, the gh / glab / Bitbucket CLI, or Claude browser control. Use when: resolving PR comments, addressing review feedback, fixing review comments, 'apply the reviewer's changes', /ngmthaq-ccs:resolve. (Formerly pull-request resolve.)"
+model: opus
 ---
 
 # Resolve
@@ -9,7 +10,7 @@ description: "Resolve the review comments on a pull request (PR) or merge reques
 
 > **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
 
-This skill fixes what reviewers asked for on a PR/MR, then replies to and resolves their threads. **It changes code, but never directly:** the developer and tester sub-agents of `ngmthaq-ccs:build` make every change. The Root Agent never edits files itself.
+This skill fixes what reviewers asked for on a PR/MR, then replies to and resolves their threads. **It changes code, but never directly:** the Sonnet developer and tester sub-agents of `ngmthaq-ccs:build` make every change, and its Haiku runner runs the tests. The Root Agent never edits files itself.
 
 ## Before step 1
 

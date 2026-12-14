@@ -1,6 +1,7 @@
 ---
 name: plan
 description: "Plan an epic or a user story the agile way: take the input, brainstorm with the user, break the work into user stories and dev tasks, estimate each story in Fibonacci story points, write a doc for each story, and create the tickets in Jira, Linear or GitHub Issues. Use whenever the user gives an epic, user story, big ticket or feature request and wants it planned — even if they just say \"break this down\", \"split this ticket\", \"estimate this story\", \"plan this epic\", \"groom this story\", \"create tickets for this\" or /ngmthaq-ccs:plan. Reads tickets via MCP, the CLI or Claude browser control, or plain text. Never writes code. (Formerly agile-planning.)"
+model: opus
 ---
 
 # Plan

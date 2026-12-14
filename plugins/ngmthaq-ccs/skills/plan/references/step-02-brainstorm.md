@@ -17,7 +17,7 @@ Check if the input answers all of these questions. If not, **ask the user**. Do 
 
 ## 2b. Look at the codebase (read-only)
 
-If the work changes an existing product, look at the code to learn the affected areas: pages, modules, APIs, and data. Use real paths. Do not make up files. Never edit files.
+If the work changes an existing product, learn the affected areas: pages, modules, APIs, and data. Do not search the code yourself: start read-only Haiku researchers (`party-mode-researcher`, Agent call with `model: haiku`; role file: [researcher](../../build/agents/party-mode-researcher.md)), one per narrow question, in the same tool turn. Read only their short summaries (paths, line numbers, signatures). Use real paths. Do not make up files. Never edit files.
 
 You need these facts in Step 3 to write real tasks, and in Step 4 to estimate.
 

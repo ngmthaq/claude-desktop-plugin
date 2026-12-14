@@ -1,6 +1,7 @@
 ---
 name: pipeline
 description: "End-to-end software delivery orchestrator for the ngmthaq-ccs skills. Takes a request like 'implement ticket PROJ-123', 'fix bug X', 'build epic Y' or 'address the comments on PR #12', picks the stages it needs, and runs them in order: onboarding (if missing) → plan (big work) → build (code) → verify (browser check) → commit → ship (open the PR), plus review and resolve for PR feedback. Use whenever the user wants a ticket, story, bug or feature taken from request to pull request, says 'implement', 'build', 'ship', 'làm ticket này', 'fix and open a PR', or types /ngmthaq-ccs:pipeline — even if they do not name the single skills."
+model: opus
 ---
 
 # Pipeline
@@ -8,6 +9,8 @@ description: "End-to-end software delivery orchestrator for the ngmthaq-ccs skil
 > **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
 
 > **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
+
+> **Model routing:** the pipeline and every stage's lead run on **Opus** (this skill sets `model: opus` when you type `/ngmthaq-ccs:pipeline`; if the session is not on Opus, tell the user once to run `/model opus`). Research goes to **Haiku** researchers, code and test files to **Sonnet**, test / browser / simulator runs to **Haiku** runners — see [build → Model Routing](../build/SKILL.md#model-routing). Keep the lead's context small: pass file paths between stages, not file contents.
 
 This skill runs the other ngmthaq-ccs skills in order, so the user only says **what** they want. Each stage still follows its own skill file. The pipeline adds only the order, the hand-over between stages, and a run log.
 
@@ -102,7 +105,7 @@ If the user says "go on with the export run" or "build the next story", find the
 
 ## Constraints
 
-- **The pipeline does not write code.** Only the developer and tester sub-agents of `build` do.
+- **The pipeline does not write code, create test files, run tests, or research the codebase itself.** Only the Sonnet developer and tester sub-agents of `build` write code and tests. Only the Haiku runner runs them. Only Haiku researchers search the codebase.
 - **One story per round.** Never build many stories in one `build` round.
 - **No hidden failures.** A stage that ends `incomplete`, `blocked`, or with FAIL cases is shown to the user and written in the run log.
 - **No AI attribution** in commits, PR titles, descriptions, or comments (see the [Output Rules](../../shared/AGENT_RULES.md#output-rules)).

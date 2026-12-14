@@ -1,6 +1,7 @@
 ---
 name: verify
 description: "Verify a web app in a real browser. First check that the user allows a browser and that a browser tool is available. Then brainstorm, write a test plan with test cases, and wait for approval. Then run each test case in the browser and report Pass / Fail / Blocked with evidence. Never changes code. Uses Claude in Chrome or a Playwright MCP. Use when: test the web, test this page in the browser, check the UI, smoke test the site, manual QA in the browser, E2E check, /ngmthaq-ccs:verify. (Formerly web-test.)"
+model: opus
 ---
 
 # Verify
@@ -40,7 +41,7 @@ Load the step files in order. Do not skip them or only skim them.
 
 - **No browser without a clear "yes".** Do not open a browser until Step 1 confirms the user allows it.
 - **No test run without an approved plan.** The approval gate (Step 4) is required. Do not open the browser to run tests before the user approves the test cases.
-- **The Root Agent drives the browser itself.** There is only one browser session. Do not start sub-agents to drive it. Read-only sub-agents may help in Step 2 to search the code.
+- **The Root Agent (Opus) designs the test cases; one Haiku runner drives the browser.** There is only one browser session, so start exactly **one** `party-mode-runner` (`model: haiku`) for Step 5 and never two at once. If the runner cannot reach the browser tools, drive the browser yourself and tell the user once. Codebase research in Step 2 goes to Haiku `party-mode-researcher` sub-agents (read-only), not to the Root Agent.
 - **Never change code.** Do not edit production code or test files. Do not start build, or its developer or tester sub-agents. Fixes are done only when the user runs `/ngmthaq-ccs:build`.
 - **Never type secrets.** If a page asks for a password, token, or payment details, stop and ask the user to type it. Never read or show secrets.
 - **Only safe actions.** Do the actions in the approved test steps only. Before an action you cannot undo (delete data, send real emails, pay, publish), ask the user — even if the plan has it.

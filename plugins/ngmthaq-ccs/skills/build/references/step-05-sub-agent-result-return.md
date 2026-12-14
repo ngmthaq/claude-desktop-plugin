@@ -1,98 +1,140 @@
 # Step 5 — Sub-Agent Result Return
 
-The developer and tester sub-agents send back their results with the **sub-agent result template** below.
+Every sub-agent answers with **one** of the templates below. The templates are short on purpose: the Root Agent (Opus) reads every result, so its context window must not fill up with code, logs, or file dumps.
 
-If a sub-agent needs more information to go on, it does not guess. It sends back the result and fills in the `Open Questions` section. The Root Agent finds the answers in the approved plan and the brainstorming notes. If the answer is not written down, it asks the user. Then it starts the sub-agent again with the answers.
+| Role                      | Model  | Template                                               |
+| ------------------------- | ------ | ------------------------------------------------------ |
+| researcher                | haiku  | [Research Result Template](#research-result-template)       |
+| developer, tester         | sonnet | [Implementer Result Template](#implementer-result-template) |
+| runner                    | haiku  | [Run Result Template](#run-result-template)                 |
+
+If a sub-agent needs more information to go on, it does not guess. It sends back the result and fills in `Open Questions`. The Root Agent finds the answers in the approved spec. If the answer is not written down, it asks the user. Then it starts the sub-agent again with the answers.
 
 ---
 
-## Sub-Agent Result Template
+## Research Result Template
 
 ```md
-# Title: Result — {short title that matches the original delegation title}
+# Research — {question in a few words}
 
-- From: developer | tester (the `party-mode-developer` or `party-mode-tester` sub-agent)
-- To: Root Agent
-- Classification: feature | bug
-- Description: {one sentence: what was done, or why it is not finished}
+- From: researcher (`party-mode-researcher`, haiku)
+- Status: complete | incomplete — {reason}
+
+## Findings
+
+- {fact} — `path/to/file.ts:42`
+- {signature}: `function calcTotal(items: Item[], coupon?: Coupon): Money` — `src/cart/total.ts:42`
+- {data flow hop}: `routes/cart.ts:18` → `services/cart.ts:55` → `repo/cart.ts:12`
+- {test setup}: framework, test folder, command
+
+## Not Found
+
+- {what was asked but does not exist, or could not be read}
+
+## Open Questions
+
+- {or "none"}
+```
+
+Rules: paths with line numbers; signatures, not bodies; at most 5 lines of quoted code in total; no full files.
 
 ---
 
-## Goal
+## Implementer Result Template
 
-- {Repeat the goal of this task, so the result is clear on its own.}
+```md
+# Result — {short title that matches the delegation title}
 
-## Status
-
-- [ ] complete
-- [ ] incomplete — reason: {short reason}
+- From: developer | tester (`party-mode-developer` / `party-mode-tester`, sonnet)
+- Run: write | fix try {1|2}/2 | review re-run
+- Spec version: {v1 | v2 | …}
+- Status: complete | incomplete — {reason} | blocked — spec — {reason}
 
 ## Work Summary
 
-{2–4 sentences about what was done. Name the functions, file paths, and tests.}
+{2–4 sentences. Name the functions and file paths. On a fix run: the cause you found and what you changed.}
 
 ## Files Changed
 
 | File           | Action                       | Notes                        |
 | -------------- | ---------------------------- | ---------------------------- |
 | {path/to/file} | created - modified - deleted | {short note on what changed} |
-| …              | …                            | …                            |
 
-## Tasks Completed
+## Spec Items Done (developer)
 
-| #   | Task               | Outcome                  |
-| --- | ------------------ | ------------------------ |
-| 1   | {task description} | done - skipped - blocked |
-| …   | …                  | …                        |
+| ID    | Outcome        | Note                          |
+| ----- | -------------- | ----------------------------- |
+| CS-01 | done - blocked | {or "matches spec"}           |
 
-## Test Results (tester sub-agent only)
+## Test Files Written (tester)
 
-| Test        | Type                     | Result                |
-| ----------- | ------------------------ | --------------------- |
-| {test name} | unit - integration - e2e | pass - fail - skipped |
-| …           | …                        | …                     |
+| TC    | Test file                | Test name                      |
+| ----- | ------------------------ | ------------------------------ |
+| TC-01 | {path/to/test}           | {`TC-01: …`, or `manual`}      |
 
-## Verification / Checks Run
+## Self-Checks (optional)
 
-| Check                                        | Command / How          | Result                |
-| -------------------------------------------- | ---------------------- | --------------------- |
-| {build - lint - test - secret-scan - manual} | {command run or steps} | pass - fail - not-run |
-| …                                            | …                      | …                     |
-
-## Acceptance Criteria
-
-| Task # | Criterion                   | Met                |
-| ------ | --------------------------- | ------------------ |
-| 1      | {criterion from delegation} | yes - no - partial |
-| …      | …                           | …                  |
+| Check                       | Command          | Result      |
+| --------------------------- | ---------------- | ----------- |
+| typecheck - lint - compile  | {command}        | pass - fail |
 
 ## Open Questions
 
-{List every question the Root Agent (or the user) must answer before the work can go on. For each one, name the task, the decision needed, and the options (if any). Never guess — ask.}
+- {task / ID, decision needed, options — or "none"}
 
-- Leave empty if none.
+## Blockers
 
-## Blockers / Missing Requirements
-
-{List everything that stopped you from finishing. Be exact. Unclear blockers cause extra planning rounds.}
-
-- Leave empty if status is complete.
-
-## Notes for Root Agent
-
-{Optional: things you noticed, risks, or next steps the Root Agent should know.}
+- {exact blocker, or "none". For `blocked — spec`: which `CS-XX` / `TC-XX` cannot work as written, and why}
 ```
+
+Rules:
+
+- No test results here — developers and testers do not run suites.
+- `Files Changed` must be full and correct. The review in Step 6 uses it.
+- Any `blocked` row, open question, or failed self-check → Status is not `complete`.
 
 ---
 
-## Usage Notes
+## Run Result Template
 
-- Always set Status to `complete` or `incomplete`. Nothing in between.
-- If `incomplete`, you must fill in `Blockers`. The Root Agent uses it to start the sub-agent again or change the plan.
-- If there are any `Open Questions`, Status must be `incomplete`. The Root Agent answers them (and asks the user if needed). Then it starts the sub-agent again with the answers.
-- The `Files Changed` table must be full and correct. The review in Step 6 uses it.
-- `Verification / Checks Run` must list **every** check you really ran (build, lint, tests, secret/security scan, manual steps). Add the command and the result for each one.
-- Give a reason for every `not-run` row. The Root Agent uses this table so it does not have to run everything again.
-- If any check is `fail`, Status must be `incomplete`.
-- In `Acceptance Criteria`, copy each task's criteria from the delegation. Mark each one `yes`, `no`, or `partial`. Any `no` or `partial` means the task is not done. Set Status to `incomplete`.
-- Do not mark `complete` if you skipped a task with no clear reason.
+````md
+# Run — {short title} — {first run | re-run after fix try n/2 | re-run after review}
+
+- From: runner (`party-mode-runner`, haiku)
+- Spec version: {v1 | v2 | …}
+- Status: complete | incomplete — {reason}
+- Summary: {n} PASS · {n} FAIL · {n} BLOCKED · {n} SKIPPED
+
+## Results by Test Case
+
+| TC    | Type                                           | Result                              | Evidence                                   |
+| ----- | ---------------------------------------------- | ----------------------------------- | ------------------------------------------ |
+| TC-01 | unit - integration - e2e - browser - simulator - check | PASS - FAIL - BLOCKED - SKIPPED | {evidence/terminal/03-test-cart.txt}     |
+
+## Failures
+
+### TC-{id} — {test name}
+
+- Evidence: {path} {and screenshot path for browser/simulator}
+- Expected: {from the TC}
+- Actual: {one line}
+- Excerpt (≤ 15 lines):
+
+  ```
+  {assert message, expected vs actual, top stack frames}
+  ```
+
+## Blocked
+
+- TC-{id}: {reason, exact error}
+
+## Open Questions
+
+- {or "none"}
+````
+
+Rules:
+
+- One row per `TC-XX` in the prompt. A TC with no matching test is `BLOCKED — no test found`.
+- Never paste full logs. They are in the evidence files.
+- `incomplete` only when some TCs could not be run (`BLOCKED`). A run with `FAIL` rows is still `complete` — the run finished; the code failed.

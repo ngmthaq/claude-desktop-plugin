@@ -10,7 +10,13 @@ Only **after** the user approves, save the plan as `plan.md` in the **run folder
 - Example: `ccs-runs/2026-12-01-handle-send-registration-mail/plan.md`
 - One story from a plan's `overview.md`: `plan-s<n>.md` in that story's run folder. A later planning round: `plan-2.md`, `plan-3.md`, …
 
+If the `Test Cases` have `browser` or `simulator` cases, ask in the same message whether the runner may open a browser or simulator (see [Browser Rules](../../../shared/BROWSER_RULES.md)). Save the answer in the plan. With a "no", those cases are `SKIPPED` in build and go to `ngmthaq-ccs:verify`.
+
 Then go to **Step 4**.
+
+## Spec revision after failures
+
+When Step 4c escalates a failing `TC-XX` to the Root Agent, the revised `Code Spec` / `Test Cases` go through this gate again. Show **only what changed** (a short before → after table per `CS-XX` / `TC-XX`, and why). On approval, save it as the next plan file (`plan-2.md`, …) with `Spec version` raised by one. Small fixes that do not change behaviour, a signature, or an expected result (for example a wrong file path in the spec) need no new approval: write them in the plan file and tell the user in one line.
 
 ## Requests Changes
 
