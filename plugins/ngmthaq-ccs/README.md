@@ -58,6 +58,7 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 - Every Agent call sets the `model` parameter, which wins over the `model:` line in any agent file (also your ai-kit files and `CLAUDE_CODE_SUBAGENT_MODEL`).
 - `build`, `pipeline`, `plan`, `verify` and `resolve` set `model: opus` when you type their slash command. When one skill loads another, the session keeps its model, so the lead asks you to run `/model opus` if it is not on Opus.
 - Context budget: the Opus lead reads only short sub-agent results and diffs, so its context window lasts for a big task.
+- Traceable research: each researcher saves its result to `ccs-runs/<run>/research/R-XX-<slug>.md` with `path:line` links and web source URLs. The plan cites the `R-XX` IDs and the summary report lists them, so you (and the lead) can double-check any fact later.
 - `verify` hands the browser run to one Haiku runner. The test plan and the approval gate stay with the lead.
 
 ## What's new in 2.3

@@ -42,7 +42,7 @@ Research (Haiku) ─► Plan Code Spec + Test Cases (Opus) ─► [user approval
 
 | Role       | Agent Name              | Role file                                       | `model` param | Mode        | Edits                                | Stage                             |
 | ---------- | ----------------------- | ----------------------------------------------- | ------------- | ----------- | ------------------------------------ | --------------------------------- |
-| Researcher | `party-mode-researcher` | [researcher](./agents/party-mode-researcher.md) | `haiku`       | read-only + web | none                             | Step 1 — Research (code + web docs) |
+| Researcher | `party-mode-researcher` | [researcher](./agents/party-mode-researcher.md) | `haiku`       | read-only + web | its own `research/R-XX-*.md` only | Step 1 — Research (code + web docs) |
 | Developer  | `party-mode-developer`  | [developer](./agents/party-mode-developer.md)   | `sonnet`      | acceptEdits | production files                     | Step 4a — Write, 4c — Fix         |
 | Tester     | `party-mode-tester`     | [tester](./agents/party-mode-tester.md)         | `sonnet`      | acceptEdits | test files (unit, integration, e2e)  | Step 4a — Write, 4c — Fix         |
 | Runner     | `party-mode-runner`     | [runner](./agents/party-mode-runner.md)         | `haiku`       | default     | evidence files only                  | Step 4b — Run (and every re-run)  |
@@ -61,7 +61,7 @@ Use the **first** way that works, and use the same way for the whole session. In
    - the filled delegation prompt template, then
    - the paths of `.claude/references/PROJECT_OVERVIEW.md` and `CODING_CONVENTIONS.md` (or the parts it needs, when they come from the bundled defaults), and full paths to every guide (see [Project Context](../../shared/PROJECT_CONTEXT.md)).
 
-   For the researcher, use the read-only `Explore` agent type with `model: haiku`. Otherwise say clearly in the prompt that it must not edit files.
+   For the researcher, also use `general-purpose` with `model: haiku` (not `Explore`: it cannot write the `research/R-XX-*.md` reference file). Say clearly in the prompt that it must not edit project files and may write only its own reference file.
 3. **No sub-agent tool** (rare; for example the Agent tool is turned off) — Do each role yourself, one at a time. Tell the user once that you work without sub-agents, so **the model split does not apply** in this session. Before each role, read its role file and follow it as if you were that sub-agent. Keep the role limits (developer: production files only; tester: test files only; runner: run and report only). Write the role's result with its result template from Step 5. Then switch back to the Root Agent. The approval gate, the fix limit and the review stay required.
 
 ### Common Rules
@@ -96,7 +96,8 @@ The Root Agent (Opus) must keep its context window small, so it can lead a big t
 
 - this skill's files, the shared rule files, and `PROJECT_OVERVIEW.md` / `CODING_CONVENTIONS.md`;
 - files it writes itself (the plan, `pipeline.md`) and the sub-agent result messages;
-- in Step 6 only: the diff of the changed files (`git diff -- <files>`), not whole files — see [Step 6](./references/step-06-review.md).
+- in Step 6 only: the diff of the changed files (`git diff -- <files>`), not whole files — see [Step 6](./references/step-06-review.md);
+- **one** saved research file (`research/R-XX-*.md`) when it must double-check a fact it is about to put in the spec or the review — never all of them at once, and never the source pages or files the file points to (start a researcher for that).
 
 **The Root Agent must NOT:**
 
@@ -104,6 +105,8 @@ The Root Agent (Opus) must keep its context window small, so it can lead a big t
 - run `WebSearch` or `WebFetch` — web docs research is the researcher's job too;
 - read whole test logs or browser dumps — the runner returns only failure excerpts and evidence paths;
 - paste large outputs from one sub-agent into another prompt — pass file paths and `path:line` refs.
+
+**Keep every reference.** Each researcher saves its result to `<run folder>/research/R-XX-<slug>.md`. The plan cites those IDs, and the summary report lists them, so the user and the Root Agent can check any fact later without new research. See [References](./references/step-02-planning.md#references-rules).
 
 **When a fact is missing,** start one more researcher with one narrow question. Start several in the same tool turn when the questions do not depend on each other.
 

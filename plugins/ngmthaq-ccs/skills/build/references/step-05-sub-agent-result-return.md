@@ -15,10 +15,17 @@ If a sub-agent needs more information to go on, it does not guess. It sends back
 ## Research Result Template
 
 ```md
-# Research — {question in a few words}
+# R-{nn} — Research — {question in a few words}
 
 - From: researcher (`party-mode-researcher`, haiku)
+- Research ID: R-{nn}
+- Saved to: {<run folder>/research/R-{nn}-<slug>.md}
+- Date: {yyyy-mm-dd}
 - Status: complete | incomplete — {reason}
+
+## Question
+
+- {the question(s) from the Root Agent, word for word}
 
 ## Findings
 
@@ -42,7 +49,7 @@ If a sub-agent needs more information to go on, it does not guess. It sends back
 - {or "none"}
 ```
 
-Rules: paths with line numbers; signatures, not bodies; every web fact has a numbered source with its URL and doc version; at most 5 lines of quoted code or doc text in total; no full files or pages.
+Rules: the same text is saved to the `Saved to` file; every finding links to its proof — `path:line` from the repo root, or a numbered source `[n]` with its URL and doc version; signatures, not bodies; at most 5 lines of quoted code or doc text in total; no full files or pages.
 
 ---
 

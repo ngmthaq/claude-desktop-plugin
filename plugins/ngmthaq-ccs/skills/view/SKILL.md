@@ -18,7 +18,7 @@ The `.md` files stay the source of truth. Skills keep reading and writing them. 
 
 ## Step 2 — Read the whole run
 
-- Read every `.md` and `.json` file in the folder in full. Skip `index.html`.
+- Read every `.md` and `.json` file in the folder (and in its `research/` folder) in full. Skip `index.html`.
 - List image files (`evidence/`, screenshots). Do not open them. Link them by relative path.
 - If the folder has no docs yet, tell the user and stop.
 
@@ -53,6 +53,7 @@ Read the docs for structure that is only written as text, and draw it. A plan th
 | `plan.md`, `plan-s1.md`, … | Changed-file tree with a tag per file (new / changed / removed). SVG diagrams where the plan describes it: sequence diagram for the request flow between UI, API, services and DB; ER diagram for table or field changes; module diagram (flowchart with groups) for new modules and how they connect; flowchart for logic with branches and for task order by sub-agent. Risks as callouts. The plan's test list as a checklist. |
 | `verify-plan*.md` | SVG flowchart of the user journey under test, with the test case IDs on the steps they check. Coverage matrix: acceptance criteria × test cases, with gaps marked. Test cases as cards, filterable by priority or type. |
 | `verify-report*.md` | Donut and stat tiles for Pass / Fail / Blocked / Skipped. The journey flowchart again, colored by result, so the failed step stands out. Result table, filterable and sortable. One card per failure with steps, expected, actual and evidence images. Console and network problems as a callout. Several reports (`-2`, `-3`) → SVG timeline of the rounds. |
+| `research/R-*.md` | One **References** section: a table of research IDs with question, code links (`path:line`) and web sources (URL + version), each row opening the full file text. Link `R-XX` mentions in the plan and the report to their row. |
 | `review.md` | Comments by severity as bars. SVG mind map of comments by file. Each comment as a card. |
 | any other `.md` or `.json` | One section with an SVG diagram if the doc has a flow or structure, else key points as cards. The full text below. |
 | images | Evidence gallery. Clicking an image opens it large. |

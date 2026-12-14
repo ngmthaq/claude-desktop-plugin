@@ -40,6 +40,14 @@ When the review is `accepted`, the Root Agent sends a report to the user **as a 
 
 - {Checks that ran and their results: build, lint, tests, secret/security scan. Copy them from the latest runner result (Run Result Template).}
 
+## References
+
+| ID   | Question                  | File                         | Key links                              |
+| ---- | ------------------------- | ---------------------------- | -------------------------------------- |
+| R-01 | {question in a few words} | {research/R-01-<slug>.md}    | {`path:line`, … / [1] URL (version)}   |
+
+- {Copied from the plan's `References` section, plus any research added in the fix loop or the review. Every file path is relative to the run folder.}
+
 ## Evidence
 
 | Kind                                   | Result      | File                                  |

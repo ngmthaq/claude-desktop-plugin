@@ -50,6 +50,12 @@ Take these habits from Plan mode:
 - **Nothing is left open.** If Sonnet would have to choose between two designs, the spec is not done. Choose, or ask the user.
 - The spec never contains code bodies. Short pseudo-code for tricky logic is fine (max ~5 lines).
 
+### References rules
+
+- **Every fact the spec relies on has a reference.** In `Data Flow`, `Error Handling`, and `Reuse`, cite the research file: `R-02` for a codebase fact (the file has the `path:line`), `R-03 [1]` for a web source. Put `path:line` inline too when it helps Sonnet find the spot.
+- The `References` section lists every research file of this run, with its question and its key links. The user reads it to double-check the plan.
+- A fact with no reference is an assumption. Move it to `Risks & Assumptions`, or start a researcher to back it.
+
 ### Test Case rules
 
 - **Number every case** `TC-01`, `TC-02`, … in run order. IDs never change and are never reused. A revision adds new IDs.
@@ -109,7 +115,7 @@ Show the full plan to the user **in a chat message** with this template. Do not 
 
 | ID    | File           | Action                   | Signature / Shape                                   | Data Flow                                       | Error Handling                                    |
 | ----- | -------------- | ------------------------ | --------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------- |
-| CS-01 | {path/to/file} | create - modify - delete | {exact signature, type, or endpoint + request/response} | {input → steps (helpers with path:line) → output} | {case → thrown/returned error + message or code} |
+| CS-01 | {path/to/file} | create - modify - delete | {exact signature, type, or endpoint + request/response} | {input → steps (helpers with path:line) → output} — R-01 | {case → thrown/returned error + message or code} — R-02 [1] |
 | …     | …              | …                        | …                                                   | …                                               | …                                                 |
 
 ### Conventions for this spec
@@ -128,7 +134,15 @@ Show the full plan to the user **in a chat message** with this template. Do not 
 
 ## Reuse
 
-- {Existing functions, utilities or patterns to reuse, with their paths. Or "none found".}
+- {Existing functions, utilities or patterns to reuse, with their paths and reference (`R-01`). Or "none found".}
+
+## References
+
+| ID   | Question                          | File                                  | Key links                                                      |
+| ---- | --------------------------------- | ------------------------------------- | -------------------------------------------------------------- |
+| R-01 | {question in a few words}         | `research/R-01-<slug>.md`             | `src/cart/total.ts:42`, `src/routes/cart.ts:18-40`             |
+| R-02 | {e.g. Stripe webhook signing v14} | `research/R-02-<slug>.md`             | [1] {URL} ({doc version})                                      |
+| …    | …                                 | …                                     | …                                                              |
 
 ## Verification
 
