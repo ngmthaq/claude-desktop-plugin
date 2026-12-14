@@ -51,7 +51,7 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 |---|---|---|---|
 | Lead | Opus | Root Agent | Brainstorming, architecture, the `Code Spec` (files, signatures, data flow, error handling) and numbered `Test Cases` (`TC-XX`, with browser/simulator steps), review. Never researches the codebase itself, never writes code or test files, never runs tests. |
 | Implement | Sonnet | `party-mode-developer`, `party-mode-tester` | Gets only its slice of the spec. Writes production code and every unit / integration / E2E test file to it. Fixes failures, max 2 tries. |
-| Research / Run | Haiku | `party-mode-researcher`, new `party-mode-runner` | Researcher: all repo and doc research, short summaries (paths, line numbers, signatures). Runner: all test suites, checks, browser / simulator / E2E runs; pass/fail per `TC-XX` with short failure excerpts and evidence paths. |
+| Research / Run | Haiku | `party-mode-researcher`, new `party-mode-runner` | Researcher: all codebase research and web docs research (official library / framework / API docs for the project's versions), short summaries (paths, line numbers, signatures, source URLs). Runner: all test suites, checks, browser / simulator / E2E runs; pass/fail per `TC-XX` with short failure excerpts and evidence paths. |
 
 - Loop: Research (Haiku) → Code Spec + Test Cases (Opus) → your approval → Write (Sonnet) → Run (Haiku) → Review (Opus).
 - Failure escalation: runner FAIL → Sonnet fix (up to 2 tries, re-run after each) → Opus revises the spec (and asks you to approve the change).

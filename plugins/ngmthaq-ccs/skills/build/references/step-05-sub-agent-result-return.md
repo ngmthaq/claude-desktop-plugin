@@ -26,6 +26,12 @@ If a sub-agent needs more information to go on, it does not guess. It sends back
 - {signature}: `function calcTotal(items: Item[], coupon?: Coupon): Money` — `src/cart/total.ts:42`
 - {data flow hop}: `routes/cart.ts:18` → `services/cart.ts:55` → `repo/cart.ts:12`
 - {test setup}: framework, test folder, command
+- {web fact}: `stripe.webhooks.constructEvent(payload, sig, secret)` throws `StripeSignatureVerificationError` (stripe-node v14) — [1]
+
+## Sources
+
+- [1] {page title} — {URL} — {doc version}
+- {or "none" for codebase-only research}
 
 ## Not Found
 
@@ -36,7 +42,7 @@ If a sub-agent needs more information to go on, it does not guess. It sends back
 - {or "none"}
 ```
 
-Rules: paths with line numbers; signatures, not bodies; at most 5 lines of quoted code in total; no full files.
+Rules: paths with line numbers; signatures, not bodies; every web fact has a numbered source with its URL and doc version; at most 5 lines of quoted code or doc text in total; no full files or pages.
 
 ---
 

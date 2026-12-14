@@ -9,7 +9,7 @@ The Sonnet sub-agents build **only** from these two parts. So they must be exact
 
 > Planning is read-only. Do not edit files. **DO NOT** save the plan to the run folder in this step. The plan is saved to a file only in [Step 3 — User Approval Gate](./step-03-user-approval-gate.md), after the user approves.
 >
-> **No research here either.** If the spec needs a fact the researcher summaries do not have (a signature, a type, a test command), start another Haiku `party-mode-researcher` with one narrow question. Do not open the code yourself.
+> **No research here either.** If the spec needs a fact the researcher summaries do not have (a signature, a type, a test command, an outside API's options in the project's version), start another Haiku `party-mode-researcher` with one narrow question. Do not open the code yourself.
 
 ---
 
@@ -45,7 +45,7 @@ Take these habits from Plan mode:
 
 - **One `CS-XX` row per unit of code**: a new or changed function, class, component, endpoint, migration, or config.
 - **Signature / Shape** is exact: name, parameters with types, return type, and for an endpoint the method, path, request and response shape. Sonnet copies it as is.
-- **Data Flow** says where the data comes from and where it goes: `input → steps → output`, with the existing helpers it calls (from the researcher summaries, with `path:line`).
+- **Data Flow** says where the data comes from and where it goes: `input → steps → output`, with the existing helpers it calls (from the researcher summaries, with `path:line`). For an outside API, name the call and its doc URL from the researcher's `Sources`, so Sonnet does not guess it.
 - **Error Handling** lists every error case: what triggers it, what is thrown or returned, and the message or code.
 - **Nothing is left open.** If Sonnet would have to choose between two designs, the spec is not done. Choose, or ask the user.
 - The spec never contains code bodies. Short pseudo-code for tricky logic is fine (max ~5 lines).

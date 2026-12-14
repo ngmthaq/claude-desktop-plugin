@@ -18,7 +18,7 @@ This is the rule book for the **Root Agent**. The workflow is **spec-driven** an
 | ---------- | ---------- | --------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | Lead       | **Opus**   | Root Agent (you)                        | Brainstorming, architecture, **Code Spec**, **Test Cases** (`TC-XX`), delegation, review | Research the codebase itself, write production code, create test files, run test suites |
 | Implement  | **Sonnet** | `party-mode-developer`, `party-mode-tester` | Write production code and every test file **strictly to the spec**; fix failing code/tests | Invent features, change the architecture, run test suites |
-| Research / Run | **Haiku** | `party-mode-researcher`, `party-mode-runner` | Repo and doc research (short summaries); run CLI test suites, browser/simulator and E2E checks | Edit source or test files, plan, judge the design        |
+| Research / Run | **Haiku** | `party-mode-researcher`, `party-mode-runner` | Codebase and web docs research (short summaries with paths and URLs); run CLI test suites, browser/simulator and E2E checks | Edit source or test files, plan, judge the design        |
 
 ## The Loop
 
@@ -42,7 +42,7 @@ Research (Haiku) ─► Plan Code Spec + Test Cases (Opus) ─► [user approval
 
 | Role       | Agent Name              | Role file                                       | `model` param | Mode        | Edits                                | Stage                             |
 | ---------- | ----------------------- | ----------------------------------------------- | ------------- | ----------- | ------------------------------------ | --------------------------------- |
-| Researcher | `party-mode-researcher` | [researcher](./agents/party-mode-researcher.md) | `haiku`       | read-only   | none                                 | Step 1 — Research                 |
+| Researcher | `party-mode-researcher` | [researcher](./agents/party-mode-researcher.md) | `haiku`       | read-only + web | none                             | Step 1 — Research (code + web docs) |
 | Developer  | `party-mode-developer`  | [developer](./agents/party-mode-developer.md)   | `sonnet`      | acceptEdits | production files                     | Step 4a — Write, 4c — Fix         |
 | Tester     | `party-mode-tester`     | [tester](./agents/party-mode-tester.md)         | `sonnet`      | acceptEdits | test files (unit, integration, e2e)  | Step 4a — Write, 4c — Fix         |
 | Runner     | `party-mode-runner`     | [runner](./agents/party-mode-runner.md)         | `haiku`       | default     | evidence files only                  | Step 4b — Run (and every re-run)  |
@@ -101,6 +101,7 @@ The Root Agent (Opus) must keep its context window small, so it can lead a big t
 **The Root Agent must NOT:**
 
 - run `Grep`, `Glob`, `find`, `git grep`, or read source, test, or doc files to research — start a researcher instead, even for "one quick look";
+- run `WebSearch` or `WebFetch` — web docs research is the researcher's job too;
 - read whole test logs or browser dumps — the runner returns only failure excerpts and evidence paths;
 - paste large outputs from one sub-agent into another prompt — pass file paths and `path:line` refs.
 
@@ -136,7 +137,7 @@ To stop endless loops, the Root Agent counts **loop rounds in each session**.
 
 - **Spec first, code second.** No Sonnet sub-agent starts before the Root Agent has written a `Code Spec` and numbered `Test Cases` and the user has approved them.
 - **The Root Agent never writes code, creates test files, or runs test suites** (except in way 3 of [How to Start a Sub-Agent](#how-to-start-a-sub-agent)). It designs, delegates, reviews, and reports. Code and test files are Sonnet's job. Running tests, browser and simulator checks is Haiku's job.
-- **The Root Agent never does deep research itself — it starts a researcher.** Keep the Root Agent's context window free for a big task. Every codebase or doc question (find files, read modules, trace a data flow, learn the test setup, read old run docs) goes to a Haiku `party-mode-researcher`, also in Steps 2, 4c and 6. See [Context Budget](#context-budget).
+- **The Root Agent never does deep research itself — it starts a researcher.** Keep the Root Agent's context window free for a big task. Every codebase or docs question (find files, read modules, trace a data flow, learn the test setup, read old run docs, and look up library / framework / API / service docs on the web) goes to a Haiku `party-mode-researcher`, also in Steps 2, 4c and 6. See [Context Budget](#context-budget).
 - **Sonnet gets only the spec.** Developer and tester prompts carry only the parts of the `Code Spec` and `Test Cases` they need (plus the conventions and guide paths the spec names). No brainstorming notes, no full plan, no room to invent features or change the architecture.
 - **Every test result is keyed by `TC-XX`.** Test files name the `TC-XX` they cover. The runner reports pass/fail per `TC-XX`.
 - **Always set the `model` param** on every Agent call: `haiku` for researcher and runner, `sonnet` for developer and tester. Never start a sub-agent on Opus or Fable.

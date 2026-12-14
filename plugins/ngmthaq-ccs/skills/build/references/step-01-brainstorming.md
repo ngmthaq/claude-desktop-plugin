@@ -2,7 +2,7 @@
 
 When a user prompt comes in, the Root Agent **must first greet the user, classify the request, and brainstorm the requirement with the user**. Brainstorming is a two-way talk. The Root Agent makes the goal clear, classifies the request, gets the codebase facts from researchers, and lists every open question. All this happens **before** any plan is written.
 
-> **The Root Agent never does deep research itself.** Every look at the codebase or the docs goes to one or more **read-only Haiku researcher sub-agents** (`party-mode-researcher`, Agent call with `model: haiku`). This keeps the Root Agent's context window free for a big task. The Root Agent talks with the user and reads only the researchers' short summaries. No developer, tester, or runner sub-agent starts at this stage. See [Context Budget](../SKILL.md#context-budget).
+> **The Root Agent never does deep research itself.** Every look at the codebase, the project docs, or web docs goes to one or more **read-only Haiku researcher sub-agents** (`party-mode-researcher`, Agent call with `model: haiku`). This keeps the Root Agent's context window free for a big task. The Root Agent talks with the user and reads only the researchers' short summaries. No developer, tester, or runner sub-agent starts at this stage. See [Context Budget](../SKILL.md#context-budget).
 
 ---
 
@@ -71,7 +71,8 @@ If the prompt has signs of both `feature` and `bug`, or you are not sure, ask th
    - What is the test setup: framework, test folders, test commands, E2E/simulator tool, fixtures?
    - Which existing helpers or patterns already do part of the job?
    - For a bug: follow the reproduction steps through the code. Where does it go wrong?
-   Researchers return short summaries only (paths, line numbers, signatures). If a summary is missing a fact, start one more researcher with one narrower question. Do not open the files yourself.
+   - **Web docs:** how does the outside library / framework / SDK / service API we need work in the version the project uses? What changed in the version we upgrade to? Is this error a known issue? (The researcher returns source URLs.)
+   Researchers return short summaries only (paths, line numbers, signatures, source URLs). Give a web question its own researcher, so codebase and web summaries stay small. If a summary is missing a fact, start one more researcher with one narrower question. Do not open the files yourself.
 5. **Load related run documents through a researcher.** Ask a researcher to look in the **Runs Folder** (default `ccs-runs/`) for old plans, story docs, and reports about this request, and to sum them up. If the request is a story from an existing run folder, keep using that folder. You may read a plan file you wrote yourself in this session.
 6. **Look at your list of available skills and the plugin's `guides/` folder.** Note every skill and guide that fits the request. You will give these to sub-agents later.
 7. **Collect details for the class:**
