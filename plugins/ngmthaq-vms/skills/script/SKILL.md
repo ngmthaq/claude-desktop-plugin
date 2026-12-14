@@ -53,7 +53,7 @@ Long-form YouTube: same shape, 10–30 scenes, with a mini-hook every ~60s.
 ### Outline first (long videos only)
 For a long-form video (YouTube 2–8 min, or more than ~12 scenes), get the structure approved
 **before** writing the full narration: a wrong structure found after a full script means rewriting
-everything. Pick the style (section 4), then show the user an outline:
+everything. Use the style the user picked (or pick one, section 4), then show the user an outline:
 - the style id and why it fits,
 - target length and scene count,
 - one line per scene: id · type · beat (what the scene says, ≤ 12 words) — mark the mini-hooks and
@@ -203,7 +203,9 @@ One idea per scene, each scene one canvas the camera explores. Per scene:
 5. Big red numbers and short tags carry the facts on screen; the narration carries the story.
 
 ## 4. Pick visuals
-**Pick one style first, and keep it from the hook to the outro.** Choose an id from the studio's
+**Pick one style first, and keep it from the hook to the outro.** When the user already picked a
+style (ngmthaq-vms:pipeline offers at least 4 options before the script), use that one as given and
+skip choosing. Otherwise choose an id from the studio's
 `STYLES.md` that fits the topic (space → `cosmic-scale`, a product → `product-turntable`, history →
 `parchment-map`, a children's tale → `storybook`…), set `"style"` at the top of script.json, and use
 only the scene types that style lists — mostly its signature scene (the first one), with its plain
