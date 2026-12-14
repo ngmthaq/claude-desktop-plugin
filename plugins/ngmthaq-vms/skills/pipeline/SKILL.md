@@ -85,7 +85,7 @@ steps in a row without the user's "ok" in between.
 | --- | --- | --- |
 | A. Idea | your questions about the idea (the answer is the approval) | 0 + B |
 | 0. Studio | only when the studio must be created or reinstalled: studio path, both versions, the backup path it will use, and that it runs `npm install` | the reinstall, then B |
-| B. Style | at least 4 style options, your pick first | 1 |
+| B. Style | at least 4 style options, your pick first, **each with its preview image** (`style-options.mjs`) | 1 |
 | 1. Outline (long videos) | style + one line per scene (id · type · beat) | the full script |
 | 1. Script | style + one line per scene (id · type · speaker · narration), the images/models it needs, the slug | 1b, or 2 when nothing must be fetched |
 | 1b. Images and models | before AI generation or a long download: what and how; after: every file (paths, look at them yourself) and its credit | 2 |
@@ -121,21 +121,47 @@ choose sensible defaults, say them in one line, and go on.
 
 ## B. Offer at least 4 styles
 
-After the version gate (step 0), read the studio's `STYLES.md` and think about which styles fit the
+After the version gate (step 0), read the studio's `STYLES.md` and `SCENES.md` and think about which styles fit the
 idea: the topic, the kind, the audience and the platform. Then show the user **at least 4 options**
-(4–6), a numbered list, your pick first and marked as recommended. For each option give:
+(4–6), numbered, your pick first and marked as recommended. **Every option comes with a preview
+image** — text alone is not enough for the user to picture a style. For each option give:
 - the style id and its name,
+- **a preview image**: the style's signature scene drawn from this idea (below),
 - what the video will look like in that style (its signature scene, colors, captions, mood) in one
   line,
-- why it fits this idea, in one line,
-- for the first scenes, a one-line taste: what the hook would show in that style.
+- why it fits this idea, in one line.
+
+**Make the preview images** (≈ 20–40 s for 4–6 options, no voice needed):
+1. Pick the slug now. Write `public/videos/<slug>/style-options.json`: `title` (the idea), `language`,
+   and `options`, each `{ "style", "look", "why", "recommended", "scene" }`. `scene` is ONE scene of the
+   style's **signature type** (the first type the style lists in `STYLES.md`) about this topic, with
+   a short `narration` (shown as the caption) and a full `visual` from `SCENES.md`: real headings,
+   items, numbers and labels from the idea, not placeholders. Fill enough fields that the frame is
+   rich — an empty `visual` gives an empty picture. This is JSON data, so you write it yourself.
+2. Run `node scripts/style-options.mjs <slug>` (add `--horizontal` when the video is YouTube-only).
+   It renders one still per option to `out/<slug>/style-options/<n>-<style>.png`, plus `sheet.png`
+   (all side by side) and `index.html` (a card per option: number, name, image, look, why).
+3. **Look at `sheet.png` yourself.** An empty, broken or confusing preview (nothing drawn, text cut
+   off, items off-screen or tiny) is fixed in `style-options.json` and the script run again, before
+   the user sees it. A failed option is reported by the script; fix its `visual` against `SCENES.md`.
+4. **Show the images to the user**, the first way that works: open `index.html` in a browser the user
+   can see (Claude in Chrome, the app's browser pane: a `file://` URL); or send `sheet.png` and the
+   option PNGs with a file-sending tool (e.g. SendUserFile, displayed inline); or, with neither, give
+   the paths. Then write the numbered list in chat as well, so the user can answer with a number.
+
+Footage styles (`punch-captions`, `doc-cinema`…) need the user's own clip or photos under
+`public/videos/<slug>/` for their preview; without them, offer such a style only when the user has
+footage, and say the preview will use their clip once they add it. When the studio can't render
+here (Claude Desktop with commands in the user's Terminal), give the user the one command to run,
+then show the images it made.
 
 Make the options really different from each other (e.g. a hand-drawn one, a 3D one, a data one, a
 cinematic one), not four variations of the same look. When the user already named a look ("làm kiểu
 đất sét"), make the closest style option 1 and still offer at least 3 others. If no listed style
 fits well, the classic look (no `style`) may be one of the options. Where an ask-the-user tool with
-buttons is available, you may use it for the options; otherwise list them in text and let the user
-answer with a number, an id or their own description.
+buttons is available, you may use it for the choice after the images are shown; otherwise let the
+user answer with a number, an id or their own description. When they ask to see more styles, make
+previews for the new ones the same way.
 
 Wait for the choice (this is the step B gate). That style is fixed for the whole video: pass it to the script step, which
 must use it and not pick another. If the user asks to change the style later, rewrite the script's
@@ -153,7 +179,7 @@ in a studio you found until this gate has passed. An old studio has old scenes, 
 SCENES.md, so using it breaks the newer skills.
 1. Read this plugin's version: `version` in `<plugin root>/.claude-plugin/plugin.json` (the plugin
    root is two levels above this skill's base directory). Read the studio's `.vms-version` file.
-   Say both versions in one line, e.g. `Studio v1.10.0, plugin v1.14.0 → reinstalling`.
+   Say both versions in one line, e.g. `Studio v1.10.0, plugin v1.15.0 → reinstalling`.
    **Gate:** when the studio must be created or reinstalled, say what will happen (studio path,
    both versions, the backup path, `npm install`) and wait for "ok" before step 2 or 3. When the
    versions match, say so in one line and go on to step B without asking.

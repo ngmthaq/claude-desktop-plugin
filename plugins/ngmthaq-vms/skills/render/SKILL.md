@@ -91,6 +91,7 @@ src/shared/                   ← everything scenes share: types.ts, theme.ts (c
                                  styles/ (the 54 style presets), characters/ (SVG character kit)
 src/custom/<slug>/*.tsx       ← per-video custom scenes, registered in src/custom/index.ts
 scripts/                      ← build-timeline.mjs, studio.sh + live-bridge.mjs (live preview + Claude panel), stills.sh, render.sh, cover.sh,
+                                 style-options.mjs (one preview image per style option, from style-options.json),
                                  assets.mjs (free images / models + credits), gen-image.mjs (local AI images)
 out/<slug>/                   ← renders, stills, covers
 ```

@@ -9,6 +9,7 @@
     "check": "tsc --noEmit",
     "tts": "node scripts/build-timeline.mjs",
     "stills": "bash scripts/stills.sh",
+    "styles": "node scripts/style-options.mjs",
     "render": "bash scripts/render.sh",
     "cover": "bash scripts/cover.sh"
   },
