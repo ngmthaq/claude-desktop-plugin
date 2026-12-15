@@ -1,10 +1,10 @@
 # Step 5 — Run Tests in the Browser
 
-The Root Agent hands the approved test cases to **one Haiku runner** (`party-mode-runner`, Agent call with `model: haiku`; role file: [runner](../../build/agents/party-mode-runner.md)). The runner opens the browser and runs each test case. It follows sections 1–4 below, saves the evidence, and returns the [Run Result Template](../../build/references/step-05-sub-agent-result-return.md#run-result-template). The Root Agent reads only that result, updates the plan's `Status` column, and goes to Step 6.
+The Root Agent hands the approved test cases to **one Opus browser runner** (`party-mode-browser-runner`, Agent call with `model: opus`; role file: [browser runner](../../build/agents/party-mode-browser-runner.md)). Browser checks need judgement, so they never run on Haiku. The browser runner opens the browser and runs each test case. It follows sections 1–4 below, saves the evidence, and returns the [Run Result Template](../../build/references/step-05-sub-agent-result-return.md#run-result-template). The Root Agent reads only that result, updates the plan's `Status` column, and goes to Step 6.
 
-In the runner's prompt, give: the approved test case table, the target URL, the run folder and `evidence/` paths, and the full paths of `<plugin-dir>/shared/BROWSER_RULES.md`, `<plugin-dir>/shared/EVIDENCE.md`, and this file. Say that the user already allowed the browser (Step 1) and which steps are marked `⚠️`. The runner must stop and return before a `⚠️` step; the Root Agent asks the user and then starts the runner again for the rest.
+In the browser runner's prompt, give: the approved test case table, the target URL, the run folder and `evidence/` paths, and the full paths of `<plugin-dir>/shared/BROWSER_RULES.md`, `<plugin-dir>/shared/EVIDENCE.md`, and this file. Say that the user already allowed the browser (Step 1) and which steps are marked `⚠️`. The browser runner must stop and return before a `⚠️` step; the Root Agent asks the user and then starts it again for the rest.
 
-If the runner cannot reach the browser tools, the Root Agent drives the browser itself with the same rules and tells the user once.
+If the browser runner cannot reach the browser tools, the Root Agent drives the browser itself with the same rules and tells the user once.
 
 > Run only the test cases in the approved plan. Do not add, remove, or change test cases during the run. If a test case is wrong, mark it `BLOCKED` and explain why in the report.
 
@@ -27,7 +27,7 @@ Run the test cases in the order of the plan. For each test case:
 
 1. **Check the preconditions.** If one is not met, mark the case `BLOCKED` with the reason. Go to the next case.
 2. **Do each step** exactly as written. Use the test data from the plan.
-   - Before a step marked `⚠️`, the user must confirm. (A runner stops and returns; the Root Agent asks.) If the user says no, mark the case `SKIPPED`.
+   - Before a step marked `⚠️`, the user must confirm. (The browser runner stops and returns; the Root Agent asks.) If the user says no, mark the case `SKIPPED`.
 3. **Check the expected result.** Read the page (text, URL, elements). Do not guess from what you expect to see.
 4. **Collect evidence** and save it as told in [Evidence](../../../shared/EVIDENCE.md):
    - A screenshot saved to `<run folder>/evidence/browser/<TC-id>-<slug>.png` (or `.gif`). If the browser tool cannot save files, save the URL and page text as `<TC-id>-<slug>.txt` and mark it `add by hand`. Always save one for a `FAIL` case.

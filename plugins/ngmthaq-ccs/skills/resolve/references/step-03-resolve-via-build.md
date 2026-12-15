@@ -18,9 +18,9 @@ Check that there are no uncommitted changes before you delegate.
 Load the `ngmthaq-ccs:build` skill and run it. Use the **`resolve` rows from the Step 2 triage table** as the requirement. Here is how each build step works here:
 
 1. **Brainstorming** — Use each reviewer request as the requirement. Answer each open question with the user, or by reading the comment again. Mark each as `feature` or `bug`, using the Step 2 tags.
-2. **Planning** — The Root Agent writes a plan with a `Code Spec` and numbered `Test Cases`. Its **Task List** has one task per reviewer request (or per group). Each task has a `Responsible Role` (developer, tester, or runner), its `CS-XX` / `TC-XX` IDs, and the **comment IDs**.
+2. **Planning** — The Root Agent writes a plan with a `Code Spec` and numbered `Test Cases`. Its **Task List** has one task per reviewer request (or per group). Each task has a `Responsible Role` (developer, tester, runner, or browser-runner), its `CS-XX` / `TC-XX` IDs, and the **comment IDs**.
 3. **Approval gate** — Show the plan. **Wait for the user to clearly approve it.** Make no fix before that. This step is required.
-4. **Write, run, fix** — Start Sonnet developer/tester sub-agents to make the changes (tasks that do not depend on each other at the same time), then the Haiku runner to run the `TC-XX`. Failures follow build's fix loop (max 2 Sonnet tries, then the spec is revised).
+4. **Write, run, fix** — Start Sonnet developer/tester sub-agents to make the changes (tasks that do not depend on each other at the same time), then the runners to run the `TC-XX` (Haiku for CLI cases, Opus for e2e / browser / simulator cases). Failures follow build's fix loop (max 2 Sonnet tries, then the spec is revised).
 5. **Result return + Review** — The Root Agent checks every result against the reviewer's comment, the project conventions, and the plan. If a task does not fully fix its comment, delegate it again.
 6. **Summary** — build reports the result of each task back to this skill.
 

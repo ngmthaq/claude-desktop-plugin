@@ -32,7 +32,7 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 | `ngmthaq-ccs:pipeline` | Takes a ticket, bug or epic from request to pull request by running the skills below in order. |
 | `ngmthaq-ccs:onboarding` | Researches a project and writes short `PROJECT_OVERVIEW.md` and `CODING_CONVENTIONS.md` files that every other ccs skill reads. |
 | `ngmthaq-ccs:plan` | Plans an epic or story. It brainstorms with you, splits the work into stories and dev tasks, estimates in Fibonacci story points, writes a doc per story, and can create tickets in Jira, Linear or GitHub Issues. Never writes code. |
-| `ngmthaq-ccs:build` | Spec-driven multi-agent development on 3 model tiers. Haiku researchers collect the facts; Opus brainstorms with you and writes a Code Spec and numbered Test Cases (`TC-01`, …) for your approval; Sonnet writes the code and test files to that spec; Haiku runs the tests and browser/simulator checks; failures go back to Sonnet (max 2 tries), then to Opus to revise the spec. Opus reviews and reports. It only starts when you ask for it, or when the pipeline or `resolve` runs it. |
+| `ngmthaq-ccs:build` | Spec-driven multi-agent development on 3 model tiers. Haiku researchers collect the facts; Opus brainstorms with you and writes a Code Spec and numbered Test Cases (`TC-01`, …) for your approval; Sonnet writes the code and test files to that spec; Haiku runs the simple CLI checks and an Opus browser runner runs the browser/simulator checks; failures go back to Sonnet (max 2 tries), then to Opus to revise the spec. Opus reviews and reports. It only starts when you ask for it, or when the pipeline or `resolve` runs it. |
 | `ngmthaq-ccs:verify` | Tests a web app in a real browser, after asking permission. It writes a test plan, gets your approval, runs it, and reports Pass / Fail / Blocked with evidence. Never changes code. |
 | `ngmthaq-ccs:ship` | Opens a PR/MR with a fully filled template, built from your commits, the ticket and the plan. |
 | `ngmthaq-ccs:review` | Reviews a PR with a correctness pass (modelled on Claude Code's `/code-review`), clean-code, security-scanner and AAA-testing checks. With your OK, it posts file + line comments. |
@@ -45,13 +45,19 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 
 `build` and `verify` save proof of each check in the run folder's `evidence/` folder: terminal output of tests, lint, typecheck, build and the security scan, plus one browser screenshot per test case. `ship` pastes the terminal output into the PR (in collapsible blocks) and lists the screenshots for you to drag into the PR, since GitHub has no API to upload them. Evidence stays local and is kept out of git.
 
+## What's new in 2.6 — browser checks on Opus
+
+- New `party-mode-browser-runner` sub-agent on **Opus** runs every `e2e`, `browser` and `simulator` test case — E2E suites (Playwright, Cypress, Detox, …) and manual steps in a browser or simulator — and judges the screen against each TC.
+- The Haiku `party-mode-runner` now runs only simple CLI checks: unit and integration suites, lint, typecheck, build, and the security scan.
+- `verify` hands its browser run to the Opus browser runner. It is a sub-agent, so the lead's context stays small.
+
 ## What's new in 2.4 — 3-tier model routing
 
 | Tier | Model | Role(s) | Does |
 |---|---|---|---|
 | Lead | Opus | Root Agent | Brainstorming, architecture, the `Code Spec` (files, signatures, data flow, error handling) and numbered `Test Cases` (`TC-XX`, with browser/simulator steps), review. Never researches the codebase itself, never writes code or test files, never runs tests. |
 | Implement | Sonnet | `party-mode-developer`, `party-mode-tester` | Gets only its slice of the spec. Writes production code and every unit / integration / E2E test file to it. Fixes failures, max 2 tries. |
-| Research / Run | Haiku | `party-mode-researcher`, new `party-mode-runner` | Researcher: all codebase research and web docs research (official library / framework / API docs for the project's versions), short summaries (paths, line numbers, signatures, source URLs). Runner: all test suites, checks, browser / simulator / E2E runs; pass/fail per `TC-XX` with short failure excerpts and evidence paths. |
+| Research / Run | Haiku | `party-mode-researcher`, new `party-mode-runner` | Researcher: all codebase research and web docs research (official library / framework / API docs for the project's versions), short summaries (paths, line numbers, signatures, source URLs). Runner: simple CLI checks only — unit / integration suites, lint, typecheck, build, security scan; pass/fail per `TC-XX` with short failure excerpts and evidence paths. (Since 2.6, e2e / browser / simulator runs go to the Opus `party-mode-browser-runner`.) |
 
 - Loop: Research (Haiku) → Code Spec + Test Cases (Opus) → your approval → Write (Sonnet) → Run (Haiku) → Review (Opus).
 - Failure escalation: runner FAIL → Sonnet fix (up to 2 tries, re-run after each) → Opus revises the spec (and asks you to approve the change).
@@ -59,7 +65,7 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 - `build`, `pipeline`, `plan`, `verify` and `resolve` set `model: opus` when you type their slash command. When one skill loads another, the session keeps its model, so the lead asks you to run `/model opus` if it is not on Opus.
 - Context budget: the Opus lead reads only short sub-agent results and diffs, so its context window lasts for a big task.
 - Traceable research: each researcher saves its result to `ccs-runs/<run>/research/R-XX-<slug>.md` with `path:line` links and web source URLs. The plan cites the `R-XX` IDs and the summary report lists them, so you (and the lead) can double-check any fact later.
-- `verify` hands the browser run to one Haiku runner. The test plan and the approval gate stay with the lead.
+- `verify` hands the browser run to one runner sub-agent (Opus since 2.6). The test plan and the approval gate stay with the lead.
 
 ## What's new in 2.3
 
@@ -81,7 +87,7 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 | `web-test` | `verify` |
 | `pull-request create` / `review` / `resolve` | `ship` / `review` / `resolve` |
 
-The sub-agent role names (`party-mode-developer`, `party-mode-tester`, `party-mode-researcher`) are unchanged, so the agent files from ai-kit still match. 2.4 adds `party-mode-runner`. If you keep named agent files from ai-kit, copy the updated role files from `skills/build/agents/` over them: the per-call `model` param already routes them to the right tier, but the old tester file still says to run tests.
+The sub-agent role names (`party-mode-developer`, `party-mode-tester`, `party-mode-researcher`) are unchanged, so the agent files from ai-kit still match. 2.4 adds `party-mode-runner`; 2.6 adds `party-mode-browser-runner`. If you keep named agent files from ai-kit, copy the updated role files from `skills/build/agents/` over them: the per-call `model` param already routes them to the right tier, but the old tester file still says to run tests.
 
 ## What it runs and sends
 

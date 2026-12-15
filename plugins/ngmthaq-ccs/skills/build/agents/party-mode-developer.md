@@ -64,7 +64,7 @@ Return one answer with the **Implementer Result Template**.
 2. **Read every guide in `Skill References`** and use it (code style, security, architecture patterns).
 3. **Only change files in scope.** If you need another file, stop and report it as a blocker.
 4. **Build each `CS-XX` item in order.** Use the exact names, signatures, types, and error handling from the spec. Do not add parameters, endpoints, options, or behaviour the spec does not list.
-5. **Self-check without tests.** You may run a fast compile, typecheck, or lint **on the files you changed** to catch typos. You must not run unit, integration, or E2E test suites. Do not save evidence — the runner does that.
+5. **Self-check without tests.** You may run a fast compile, typecheck, or lint **on the files you changed** to catch typos. You must not run unit, integration, or E2E test suites. Do not save evidence — the runners do that.
 6. **On a fix run,** change only what the failure needs. Fix the root cause the failure log shows. Never change a test file to make it pass.
 7. **If the spec cannot work as written** (a signature that cannot compile, a data flow that contradicts the code, a TC that the spec cannot meet), stop. Set Status to `blocked — spec` and explain. Do not work around it. The Root Agent revises the spec.
 8. **Ask, do not guess.** If you are not sure about a decision, add it to `Open Questions`. Set Status to `incomplete` and return.

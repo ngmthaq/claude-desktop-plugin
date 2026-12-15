@@ -2,7 +2,7 @@
 
 The Root Agent (Opus) reviews the developer and tester work itself. It does not start a reviewer sub-agent. The review checks the work against the **approved Code Spec and Test Cases**, the project **conventions**, **security**, and **business logic**. It is the last check before the user gets the result. The review starts only when the latest runner result has every `TC-XX` `PASS` (or `SKIPPED` with a reason the user accepted).
 
-> The review is read-only. Do not edit files, write tests, or run test suites or checks yourself — the Haiku runner runs them. You may run `git diff` / `git diff --stat`.
+> The review is read-only. Do not edit files, write tests, or run test suites, checks, or browser runs yourself — the Haiku runner and the Opus browser runner run them. You may run `git diff` / `git diff --stat`.
 >
 > **Context budget:** read the **diff** of the changed files, not whole files. When the diff is big (more than ~400 lines), start Haiku researchers to sum up each file's change against its `CS-XX` (one question per file group), and read the full diff only for the files that carry the core logic or security risk.
 
@@ -26,7 +26,7 @@ The Root Agent (Opus) reviews the developer and tester work itself. It does not 
 1. **First, check the `Status` from each sub-agent.** If a result is `incomplete` or `blocked`, or has `Open Questions`, handle that first. See the routing table above.
 2. **Check against the approved spec and the user's original request.** Re-read the user's original prompt word for word and the approved plan's `Code Spec` and `Test Cases`. The work must match both. A delegation summary can drift away from what the user wanted.
 3. **Read the diff of every file in the `Files Changed` tables** (see the context budget note above). Do not trust the sub-agent summaries alone. Check that each `CS-XX` is built as specified — same signatures, data flow, and error handling — and that **nothing was added that the spec does not list** (extra features, options, endpoints, dependencies). Unspecified code is a `high` issue.
-4. **Check the runner's evidence.** Every `TC-XX` must be `PASS` in the latest Run Result. Every test file must name its `TC-XX`. Check that `<run folder>/evidence/INDEX.md` has a file for every `PASS` and for the security scan. A `PASS` you cannot trace to an evidence file is not proof — start the runner again for it (`model: haiku`). If a `check` case or the security/secret scan was not run, start the runner for it. Never run it yourself.
+4. **Check the runners' evidence.** Every `TC-XX` must be `PASS` in the latest Run Result of its runner. Every test file must name its `TC-XX`. Check that `<run folder>/evidence/INDEX.md` has a file for every `PASS` and for the security scan. A `PASS` you cannot trace to an evidence file is not proof — start its runner again (`haiku` for CLI cases, `opus` for browser/simulator cases). If a `check` case or the security/secret scan was not run, start the runner for it. Never run it yourself.
 5. **Check project conventions.** The work must follow the naming, folder structure, patterns, frameworks, and every skill given in the delegation.
 6. **Check security.** Read the runner's security/secret scan evidence and apply the security guide to the diff. If a scan found anything, the review fails.
 7. **Check business logic.** Follow the changed code paths. Compare them with the plan's requirements: the behavior is correct, edge cases are handled, and there are no unwanted side effects or regressions.
@@ -43,7 +43,7 @@ The Root Agent (Opus) reviews the developer and tester work itself. It does not 
 | ----------------------------------------------------- | --------------------- |
 | Satisfies the approved plan and original requirement  | pass - fail - partial |
 | Every task's Acceptance Criteria met                  | pass - fail - partial |
-| Every `TC-XX` PASS in the latest runner result, with evidence | pass - fail - partial |
+| Every `TC-XX` PASS in the latest runner / browser runner result, with evidence | pass - fail - partial |
 | Code matches the `Code Spec`, nothing unspecified added | pass - fail - partial |
 | Follows project conventions and skill references      | pass - fail - partial |
 | No unwanted side effects or regressions               | pass - fail - partial |
@@ -74,7 +74,7 @@ For each issue, give enough detail so the sub-agent can fix it without asking qu
 ## Rules
 
 - **No hidden failures.** Show and fix every `incomplete`, `blocked`, or open question. Never hide one.
-- The Root Agent never fixes issues itself. Every fix goes back to the responsible Sonnet sub-agent, and then the Haiku runner runs the TCs again (Step 4b) before the next review.
+- The Root Agent never fixes issues itself. Every fix goes back to the responsible Sonnet sub-agent, and then the runners run the TCs again (Step 4b) before the next review.
 - Loop guard: if the same work fails **2 reviews in a row**, show the results to the user. Ask if you should go on or stop.
 
 ---
