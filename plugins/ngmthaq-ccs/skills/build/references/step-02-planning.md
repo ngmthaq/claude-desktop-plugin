@@ -37,7 +37,7 @@ Take these habits from Plan mode:
    - Each task must name a file, a function, or a clear output.
    - Each task must have acceptance criteria you can test.
    - Do not write unclear tasks like "Refactor codebase".
-5. **Set the role for each task** (`developer`, `tester`, or `runner`) in the `Responsible Role` column, and link it to its `CS-XX` / `TC-XX` IDs. Then you can build the delegation prompts straight from the task list.
+5. **Set the role for each task** (`developer`, `tester`, `runner`, or `browser-runner`) in the `Responsible Role` column, and link it to its `CS-XX` / `TC-XX` IDs. Then you can build the delegation prompts straight from the task list.
 6. **List risks and assumptions.** Anything you guessed from context, that the user did not say, goes here.
 7. **Follow the existing code style.** Use the same patterns, frameworks, and folder structure as the codebase.
 
@@ -64,7 +64,8 @@ Take these habits from Plan mode:
 - **Steps / Input and Expected Result are exact**: real input values, numbered steps for `browser`/`simulator` cases (URL or screen, what to click or type, what must show), and the exact expected output or message.
 - Cover the happy path, edge cases, and failure cases (one per `Error Handling` entry).
 - `Testing Workflow: Skip-Testing` → only `check` and manual `browser`/`simulator` cases. No test files.
-- A `browser`/`simulator` case with no E2E framework in the project is `manual`: the runner does its steps by hand, after the user allows a browser.
+- **Who runs what:** `unit`, `integration`, and `check` cases go to the Haiku `runner`. Every `e2e`, `browser`, and `simulator` case goes to the Opus `browser-runner` — with or without a test file.
+- A `browser`/`simulator` case with no E2E framework in the project is `manual`: the browser runner does its steps by hand, after the user allows a browser.
 
 ### Additional rules for `bug` plans
 
@@ -130,7 +131,7 @@ Show the full plan to the user **in a chat message** with this template. Do not 
 | TC-02 | CS-01, FR-2   | browser (manual)                                        | app running   | 1. Open `/cart` 2. Click "Apply" | {what the page shows}    |
 | …     | …             | …                                                       | …             | …                                | …                        |
 
-- Test command(s) the runner will use: {from the researcher summary, e.g. `npm test`, `npx playwright test`}
+- Test command(s): runner (Haiku) {e.g. `npm test`, `npm run lint`}; browser runner (Opus) {e.g. `npx playwright test`, or "manual"} — from the researcher summary
 
 ## Reuse
 
@@ -176,12 +177,13 @@ Show the full plan to the user **in a chat message** with this template. Do not 
 | --- | ------ | ------------------ | ------------------------ | -------------- | ------------ | ---------------------------- | ---------------------------------- |
 | 1   | TODO   | {task description} | developer (sonnet)       | CS-01, CS-02   | none         | {matches CS-01, CS-02}       | `guides/CLEAN_CODE/ENTRY_POINT.md` |
 | 2   | TODO   | {task description} | tester (sonnet)          | TC-01 … TC-04  | task 1       | {one test per TC, ID in name} | `guides/AAA_TESTING.md`            |
-| 3   | TODO   | run all TCs        | runner (haiku)           | TC-01 … TC-06  | tasks 1, 2   | {every TC PASS}              | `shared/EVIDENCE.md`               |
+| 3   | TODO   | run CLI TCs        | runner (haiku)           | TC-01 … TC-04  | tasks 1, 2   | {every TC PASS}              | `shared/EVIDENCE.md`               |
+| 4   | TODO   | run browser TCs    | browser-runner (opus)    | TC-05, TC-06   | tasks 1, 2   | {every TC PASS}              | `shared/BROWSER_RULES.md`          |
 | …   | …      | …                  | …                        | …              | …            | …                            | …                                  |
 
 > **Note:** Tasks must be small and clear. Do not write unclear tasks like "Refactor codebase". Split them into exact changes to files or functions. Each task must have:
 >
-> - a `Responsible Role` (developer, tester, or runner) and its `Spec / TC IDs`, so the Root Agent can build delegation prompts straight from the task list;
+> - a `Responsible Role` (developer, tester, runner, or browser-runner) and its `Spec / TC IDs`, so the Root Agent can build delegation prompts straight from the task list;
 > - testable `Acceptance Criteria` (copied as-is into the delegation's `Tasks Assigned` table, and checked again at Step 6);
 > - the related skills and guides to use for the task, written as file paths (from `skills/` or `guides/`).
 
@@ -198,7 +200,7 @@ Show the full plan to the user **in a chat message** with this template. Do not 
 
 ## Usage Notes
 
-- Every task in the Task List must have a `Responsible Role` (developer, tester, or runner). The Root Agent picks the matching rows, and only their `CS-XX` / `TC-XX` rows, to build the [developer](../agents/party-mode-developer.md#delegation-prompt-template), [tester](../agents/party-mode-tester.md#delegation-prompt-template) and [runner](../agents/party-mode-runner.md#delegation-prompt-template) delegation prompts.
+- Every task in the Task List must have a `Responsible Role` (developer, tester, runner, or browser-runner). The Root Agent picks the matching rows, and only their `CS-XX` / `TC-XX` rows, to build the [developer](../agents/party-mode-developer.md#delegation-prompt-template), [tester](../agents/party-mode-tester.md#delegation-prompt-template) and [runner](../agents/party-mode-runner.md#delegation-prompt-template) and [browser runner](../agents/party-mode-browser-runner.md#delegation-prompt-template) delegation prompts.
 - No task may start before the `Code Spec` and `Test Cases` sections are complete. A plan without them is `Blocked`.
 - **ALWAYS set Status to `Blocked` and list every open question** when anything is unclear. Do not plan around missing information. Do not guess. Go back to [Step 1 — Brainstorming](./step-01-brainstorming.md) and solve them with the user.
 - The Root Agent **MUST** show the full plan to the user **as a chat message only**. Do not write it to the run folder in this step. **ALWAYS read [Step 3 — User Approval Gate](./step-03-user-approval-gate.md)**. It says how to handle the user's choice and when to save the plan to a file.

@@ -38,7 +38,7 @@ When the review is `accepted`, the Root Agent sends a report to the user **as a 
 
 ## Verification
 
-- {Checks that ran and their results: build, lint, tests, secret/security scan. Copy them from the latest runner result (Run Result Template).}
+- {Checks that ran and their results: build, lint, tests, secret/security scan. Copy them from the latest runner and browser runner results (Run Result Template).}
 
 ## References
 
@@ -71,7 +71,7 @@ When the review is `accepted`, the Root Agent sends a report to the user **as a 
 ## Usage Notes
 
 - Every row comes from the sub-agent results and the review. The report only puts them together. It is not new work. If a fact is not written down, say so. Do not guess.
-- **Tests** and **Verification** must show only what the Haiku runner really ran. If no runner result lists a check, do not say it passed.
+- **Tests** and **Verification** must show only what the runners really ran. If no runner result lists a check, do not say it passed.
 - List every `medium`/`low` issue that the review accepted under **Recommendations**. Then the user can decide what to do next.
 - **Inside `ngmthaq-ccs:pipeline`:** after the report, give control back to the pipeline. It runs verify, the commit, and the PR. Do not tell the user to run another command.
 - After the report, update the `Status` column in the `## Task List` section of the plan file. Show the final state of each task (`DONE`, `SKIPPED`, etc.).

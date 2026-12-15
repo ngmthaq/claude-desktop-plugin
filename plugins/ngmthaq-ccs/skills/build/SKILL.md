@@ -1,6 +1,6 @@
 ---
 name: build
-description: "Build a feature, refactor or bug fix with a spec-driven, 3-tier multi-agent team: Haiku researchers collect codebase facts, the Opus Root Agent brainstorms with the user and writes a Code Spec and numbered Test Cases (TC-01, TC-02, …), waits for approval, Sonnet sub-agents write the code and test files strictly to the spec, Haiku runners run the tests and browser/simulator checks, and failures go back to Sonnet (max 2 fixes) and then to Opus to revise the spec. The Root Agent then reviews and reports. User-invoked: load ONLY when the user runs /ngmthaq-ccs:build (or asks for \"build mode\" / \"party mode\" in plain words), or when ngmthaq-ccs:pipeline, ngmthaq-ccs:resolve or ngmthaq-ccs:verify's fix round runs it. Do NOT auto-load on every user prompt. (Formerly party-mode.)"
+description: "Build a feature, refactor or bug fix with a spec-driven, 3-tier multi-agent team: Haiku researchers collect codebase facts, the Opus Root Agent brainstorms with the user and writes a Code Spec and numbered Test Cases (TC-01, TC-02, …), waits for approval, Sonnet sub-agents write the code and test files strictly to the spec, Haiku runners run the simple CLI checks (unit/integration tests, lint, typecheck, build), an Opus browser runner runs the e2e/browser/simulator checks, and failures go back to Sonnet (max 2 fixes) and then to Opus to revise the spec. The Root Agent then reviews and reports. User-invoked: load ONLY when the user runs /ngmthaq-ccs:build (or asks for \"build mode\" / \"party mode\" in plain words), or when ngmthaq-ccs:pipeline, ngmthaq-ccs:resolve or ngmthaq-ccs:verify's fix round runs it. Do NOT auto-load on every user prompt. (Formerly party-mode.)"
 model: opus
 ---
 
@@ -25,14 +25,15 @@ This is the rule book for the **Root Agent**. The workflow is **spec-driven** an
 
 | Tier       | Model      | Who                                     | Does                                                                                     | Never                                                    |
 | ---------- | ---------- | --------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Lead       | **Opus**   | Root Agent (you)                        | Brainstorming, architecture, **Code Spec**, **Test Cases** (`TC-XX`), delegation, review | Research the codebase itself, write production code, create test files, run test suites |
+| Lead       | **Opus**   | Root Agent (you)                        | Brainstorming, architecture, **Code Spec**, **Test Cases** (`TC-XX`), delegation, review | Research the codebase itself, write production code, create test files, run tests or browser checks itself |
+| Browser check | **Opus** | `party-mode-browser-runner`           | Run every `e2e` / `browser` / `simulator` test case (E2E suites and manual steps) and judge the screen against each TC | Edit source or test files, fix anything, plan |
 | Implement  | **Sonnet** | `party-mode-developer`, `party-mode-tester` | Write production code and every test file **strictly to the spec**; fix failing code/tests | Invent features, change the architecture, run test suites |
-| Research / Run | **Haiku** | `party-mode-researcher`, `party-mode-runner` | Codebase and web docs research (short summaries with paths and URLs); run CLI test suites, browser/simulator and E2E checks | Edit source or test files, plan, judge the design        |
+| Research / Run | **Haiku** | `party-mode-researcher`, `party-mode-runner` | Codebase and web docs research (short summaries with paths and URLs); run simple CLI checks: unit / integration suites, lint, typecheck, build, security scan | Edit source or test files, plan, judge the design        |
 
 ## The Loop
 
 ```
-Research (Haiku) ─► Plan Code Spec + Test Cases (Opus) ─► [user approval] ─► Write Code & Tests (Sonnet) ─► Run Tests / Simulator (Haiku)
+Research (Haiku) ─► Plan Code Spec + Test Cases (Opus) ─► [user approval] ─► Write Code & Tests (Sonnet) ─► Run: CLI (Haiku) + Browser/Simulator (Opus)
                          ▲                                                         ▲                               │
                          │                                                         └──── fail: fix (max 2 tries) ──┤
                          └──────────────────── still failing after 2 fixes: Opus revises the spec ─────────────────┘
@@ -54,9 +55,10 @@ Research (Haiku) ─► Plan Code Spec + Test Cases (Opus) ─► [user approval
 | Researcher | `party-mode-researcher` | [researcher](./agents/party-mode-researcher.md) | `haiku`       | read-only + web | its own `research/R-XX-*.md` only | Step 1 — Research (code + web docs) |
 | Developer  | `party-mode-developer`  | [developer](./agents/party-mode-developer.md)   | `sonnet`      | acceptEdits | production files                     | Step 4a — Write, 4c — Fix         |
 | Tester     | `party-mode-tester`     | [tester](./agents/party-mode-tester.md)         | `sonnet`      | acceptEdits | test files (unit, integration, e2e)  | Step 4a — Write, 4c — Fix         |
-| Runner     | `party-mode-runner`     | [runner](./agents/party-mode-runner.md)         | `haiku`       | default     | evidence files only                  | Step 4b — Run (and every re-run)  |
+| Runner (CLI) | `party-mode-runner` | [runner](./agents/party-mode-runner.md) | `haiku` | default | evidence files only | Step 4b — Run `unit` / `integration` / `check` (and every re-run) |
+| Browser Runner | `party-mode-browser-runner` | [browser runner](./agents/party-mode-browser-runner.md) | `opus` | default | evidence files only | Step 4b — Run `e2e` / `browser` / `simulator` (and every re-run) |
 
-> Developer and tester are the two halves of the **Sonnet implementer** tier: one writes production code, one writes test files. Both get only the spec. Researcher and runner are the two halves of the **Haiku** tier.
+> Developer and tester are the two halves of the **Sonnet implementer** tier: one writes production code, one writes test files. Both get only the spec. Researcher and runner are the **Haiku** tier: research and simple CLI checks only. Browser and simulator checks need judgement (reading a screen, telling a bug from a slow load), so the browser runner runs on **Opus** — as a sub-agent, to keep the Root Agent's context small.
 >
 > Planning (Code Spec + Test Cases) and review are **jobs for the Root Agent** — see [Step 2 — Planning](./references/step-02-planning.md) and [Step 6 — Review](./references/step-06-review.md). The Root Agent never starts planner, debugger, or reviewer sub-agents.
 
@@ -64,14 +66,14 @@ Research (Haiku) ─► Plan Code Spec + Test Cases (Opus) ─► [user approval
 
 Use the **first** way that works, and use the same way for the whole session. In ways 1 and 2, always pass the `model` value from the table above.
 
-1. **Named sub-agent** — the repo (or `~/.claude/agents/`) has the ai-kit agent files (`party-mode-developer.md`, …). Start the sub-agent by its `Agent Name` (for example `party-mode-developer`) **with the `model` param**. Claude Code loads its role file, so do not paste the role file into the prompt. If there is no named file for a role (for example `party-mode-runner`), use way 2 for that role only.
+1. **Named sub-agent** — the repo (or `~/.claude/agents/`) has the ai-kit agent files (`party-mode-developer.md`, …). Start the sub-agent by its `Agent Name` (for example `party-mode-developer`) **with the `model` param**. Claude Code loads its role file, so do not paste the role file into the prompt. If there is no named file for a role (for example `party-mode-runner` or `party-mode-browser-runner`), use way 2 for that role only.
 2. **General sub-agent** — no agent file. Start a `general-purpose` sub-agent with the Agent tool **with the `model` param**. Its prompt is:
    - the full role file from this skill's `agents/` folder, then
    - the filled delegation prompt template, then
    - the paths of `.claude/references/PROJECT_OVERVIEW.md` and `CODING_CONVENTIONS.md` (or the parts it needs, when they come from the bundled defaults), and full paths to every guide (see [Project Context](../../shared/PROJECT_CONTEXT.md)).
 
    For the researcher, also use `general-purpose` with `model: haiku` (not `Explore`: it cannot write the `research/R-XX-*.md` reference file). Say clearly in the prompt that it must not edit project files and may write only its own reference file.
-3. **No sub-agent tool** (rare; for example the Agent tool is turned off) — Do each role yourself, one at a time. Tell the user once that you work without sub-agents, so **the model split does not apply** in this session. Before each role, read its role file and follow it as if you were that sub-agent. Keep the role limits (developer: production files only; tester: test files only; runner: run and report only). Write the role's result with its result template from Step 5. Then switch back to the Root Agent. The approval gate, the fix limit and the review stay required.
+3. **No sub-agent tool** (rare; for example the Agent tool is turned off) — Do each role yourself, one at a time. Tell the user once that you work without sub-agents, so **the model split does not apply** in this session. Before each role, read its role file and follow it as if you were that sub-agent. Keep the role limits (developer: production files only; tester: test files only; runners: run and report only). Write the role's result with its result template from Step 5. Then switch back to the Root Agent. The approval gate, the fix limit and the review stay required.
 
 ### Common Rules
 
@@ -112,7 +114,7 @@ The Root Agent (Opus) must keep its context window small, so it can lead a big t
 
 - run `Grep`, `Glob`, `find`, `git grep`, or read source, test, or doc files to research — start a researcher instead, even for "one quick look";
 - run `WebSearch` or `WebFetch` — web docs research is the researcher's job too;
-- read whole test logs or browser dumps — the runner returns only failure excerpts and evidence paths;
+- read whole test logs or browser dumps — the runners return only failure excerpts, notes and evidence paths;
 - paste large outputs from one sub-agent into another prompt — pass file paths and `path:line` refs.
 
 **Keep every reference.** Each researcher saves its result to `<run folder>/research/R-XX-<slug>.md`. The plan cites those IDs, and the summary report lists them, so the user and the Root Agent can check any fact later without new research. See [References](./references/step-02-planning.md#references-rules).
@@ -124,9 +126,9 @@ The Root Agent (Opus) must keep its context window small, so it can lead a big t
 ## Failure Escalation
 
 ```
-Haiku runner reports FAIL on TC-XX
-  └─► Sonnet fix try 1 (developer for code, tester for test files) ─► Haiku re-run
-        └─► still FAIL ─► Sonnet fix try 2 ─► Haiku re-run
+Runner (Haiku, CLI) or browser runner (Opus) reports FAIL on TC-XX
+  └─► Sonnet fix try 1 (developer for code, tester for test files) ─► re-run (same runner)
+        └─► still FAIL ─► Sonnet fix try 2 ─► re-run (same runner)
               └─► still FAIL ─► Opus revises the Code Spec / Test Cases (back to Step 2 → Step 3 approval)
 ```
 
@@ -148,16 +150,16 @@ To stop endless loops, the Root Agent counts **loop rounds in each session**.
 ## Constraints
 
 - **Spec first, code second.** No Sonnet sub-agent starts before the Root Agent has written a `Code Spec` and numbered `Test Cases` and the user has approved them.
-- **The Root Agent never writes code, creates test files, or runs test suites** (except in way 3 of [How to Start a Sub-Agent](#how-to-start-a-sub-agent)). It designs, delegates, reviews, and reports. Code and test files are Sonnet's job. Running tests, browser and simulator checks is Haiku's job.
+- **The Root Agent never writes code, creates test files, or runs test suites** (except in way 3 of [How to Start a Sub-Agent](#how-to-start-a-sub-agent)). It designs, delegates, reviews, and reports. Code and test files are Sonnet's job. Running CLI tests and checks is Haiku's job. Running e2e, browser and simulator checks is the Opus browser runner's job.
 - **The Root Agent never does deep research itself — it starts a researcher.** Keep the Root Agent's context window free for a big task. Every codebase or docs question (find files, read modules, trace a data flow, learn the test setup, read old run docs, and look up library / framework / API / service docs on the web) goes to a Haiku `party-mode-researcher`, also in Steps 2, 4c and 6. See [Context Budget](#context-budget).
 - **Sonnet gets only the spec.** Developer and tester prompts carry only the parts of the `Code Spec` and `Test Cases` they need (plus the conventions and guide paths the spec names). No brainstorming notes, no full plan, no room to invent features or change the architecture.
 - **Every test result is keyed by `TC-XX`.** Test files name the `TC-XX` they cover. The runner reports pass/fail per `TC-XX`.
-- **Always set the `model` param** on every Agent call: `haiku` for researcher and runner, `sonnet` for developer and tester. Never start a sub-agent on Opus or Fable.
+- **Always set the `model` param** on every Agent call: `haiku` for researcher and runner, `sonnet` for developer and tester, `opus` for the browser runner. No other sub-agent runs on Opus, and none runs on Fable.
 - **Only the Root Agent delegates.** Sub-agents never start or message other sub-agents.
 - **Brainstorm before you plan.** The user must answer every open question before a plan is written. No guesses, no placeholders.
 - **The approval gate is required.** No coding sub-agent runs until the user approves a plan. A spec revision after failures needs a new approval.
 - **Only the Root Agent checks the work.** The Root Agent reviews the code and test files at Step 6 — against the approved spec, project conventions, security, and business logic. The runner only reports results. Sub-agents do not judge each other.
-- **Researcher and runner never edit source or test files.** The runner writes only evidence files.
-- **Run independent sub-agents in parallel** by making many start calls in the same tool turn. Exception: browser/simulator runs use one runner at a time (one browser session).
+- **Researcher and runners never edit source or test files.** The runners write only evidence files.
+- **Run independent sub-agents in parallel** by making many start calls in the same tool turn. Exception: only one browser runner at a time (one browser session). The CLI runner may run next to it.
 - **Sub-agents ask, never guess.** If a sub-agent cannot continue, it returns `Open Questions` to the Root Agent. The Root Agent answers from the spec/context or asks the user, then delegates again.
 - **No silent failures.** If a sub-agent returns `incomplete`, `blocked`, or `FAIL`, the Root Agent must show it — never hide it.

@@ -63,7 +63,7 @@ Return one response with the **Implementer Result Template**.
 2. **Read every guide in `Skill References`** and use it: AAA test pattern, naming, framework usage.
 3. **Find the code to test.** `Code-First`: read the files the developer changed, only to learn imports and names. Do not judge them. `Test-First`: use the `CS-XX` signatures. There is no code yet.
 4. **Write the tests for each `TC-XX`.** Put the ID in the test name, for example `it("TC-03: rejects an expired coupon", …)` or `test_tc03_rejects_expired_coupon`. Use the inputs and expected results from the TC. Do not add cases the spec does not list. If a case is missing, ask.
-5. **For `browser` / `simulator` TCs,** write the E2E test file that follows the TC's numbered steps. If the project has no E2E framework, do not add one. Mark the TC `manual` in `Test Files Written`. The runner runs it by hand in the browser/simulator.
+5. **For `browser` / `simulator` TCs,** write the E2E test file that follows the TC's numbered steps. If the project has no E2E framework, do not add one. Mark the TC `manual` in `Test Files Written`. The Opus browser runner runs it by hand in the browser/simulator.
 6. **For bug fixes,** the regression TC must fail on the buggy code and pass after the fix. Write it so.
 7. **Self-check without running suites.** You may run a typecheck or lint on the test files you wrote. You must not run the test suites. Do not save evidence.
 8. **On a fix run,** change only the test code the failure needs (imports, setup, selectors, waits). **Never make an assert weaker** or change an expected result to make a test pass. If the expected result itself looks wrong, return `blocked — spec`.
@@ -182,7 +182,7 @@ See **Testing Workflow** in the [PROJECT OVERVIEW](../../../shared/PROJECT_CONTE
 
 ### Skip-Testing
 
-This project does not need test files. The tester is not started. The Root Agent's `Test Cases` then hold only `check` cases (build, lint, typecheck) and manual `browser` / `simulator` cases, which the runner runs.
+This project does not need test files. The tester is not started. The Root Agent's `Test Cases` then hold only `check` cases (build, lint, typecheck) and manual `browser` / `simulator` cases. The Haiku runner runs the `check` cases; the Opus browser runner runs the rest.
 
 ### Code-First
 
