@@ -1,32 +1,68 @@
-# Step 9 — Offer to Post Review (File + Line Comments)
+# Step 9 — Show the Comment List and Offer to Post It
 
-After you show the report, ask:
+## 9.1 Show the list in the chat
 
-> _"Should I post these findings as file + line comments on PR #[number]?"_
+**Always print the comment list in your chat message.** The user must not need to open `review.md` to know what to post. Never send only the file path, only a summary, or only the counts. Do this also when the pipeline runs this skill.
 
-Post each finding as an **inline comment on an exact file and line**. Do **not** post a general PR-level or summary comment. Every comment must point to a file + line.
+Send one message with, in this order:
+
+1. The overall verdict in one line, and the counts by priority.
+2. The full **Comments to Post** table from the report: ID, priority, post?, file:line, and the exact comment text. Show every row, highest priority first.
+3. The full **Not to Post** table, with the reason for each.
+4. The path of `review.md`, for the details.
+5. The question from 9.2.
 
 ```markdown
-Review Comments:
+**PR #12 — ❌ Request Changes (major)** · 1 CRITICAL · 2 HIGH · 2 MEDIUM · 1 LOW
 
-| File           | Line | Comment                                                                                        |
-| -------------- | ---- | ---------------------------------------------------------------------------------------------- |
-| `file.ts`      | 42   | "SRP violation: this function does too much. Need to refactor into smaller functions."         |
-| `file.ts`      | 88   | "Avoid interpolating user input directly into SQL queries. Use parameterized queries instead." |
-| `file.spec.ts` | 40   | "AAA violation: test name describes implementation details rather than behavior."              |
+**Comments to post**
+
+| ID  | Priority    | Post?       | File:Line         | Comment                                                                                         |
+| --- | ----------- | ----------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| C1  | 🔴 CRITICAL | ✅ Yes      | `file.ts:88`      | User input goes straight into the SQL query, so anyone can read the table. Use a parameterized query. |
+| C2  | 🟠 HIGH     | ✅ Yes      | `file.ts:42`      | When the cart is empty, `total` is `NaN`. Return `0` for an empty cart.                        |
+| C3  | 🟡 MEDIUM   | ✅ Yes      | `file.ts:120`     | This function checks, saves and sends mail. Split it so each part can be tested alone.          |
+| C4  | ⚪ LOW      | ➖ Optional | `file.spec.ts:40` | The test name describes the code, not the behavior. Try "returns 401 for a wrong password".     |
+
+**Not to post**
+
+| ID  | Priority  | Post?     | File:Line   | Finding                      | Why not                           |
+| --- | --------- | --------- | ----------- | ---------------------------- | --------------------------------- |
+| C5  | 🟠 HIGH   | ⛔ Cannot | no line     | Export to Excel is not built | No line. Tell the author yourself |
+| C6  | 🟡 MEDIUM | ❌ No     | `old.ts:12` | Missing `await` in old code  | It was there before this PR       |
 ```
 
-If a finding has no real file + line, skip it. Do not turn it into a general comment.
+If a table is empty, write "None". If there are no comments to post, say so and stop here. Do not ask 9.2.
 
-Follow the [Output Rules](../../../shared/AGENT_RULES.md#output-rules): no AI attribution in the comment. Each comment has only the finding.
+## 9.2 Ask which ones to post
+
+> _"Which comments should I post on PR #[number]?"_
+
+Give these choices, with the real IDs and counts:
+
+1. **Recommended** — only the ✅ `Yes` ones (C1, C2, C3)
+2. **All** — ✅ `Yes` and ➖ `Optional` (C1–C4)
+3. **Pick** — the user names the IDs, for example "C1, C3"
+4. **None**
+
+- A plain "yes" means **Recommended**.
+- The user can change a text, a priority or a choice first ("post C6 too", "make C3 softer"). Update `review.md`, show the changed rows again, and ask again.
+- A ⛔ `Cannot` finding is never posted.
+- Post only the chosen IDs, with the exact text from the table.
+
+## 9.3 Rules for posting
+
+Post each chosen comment as an **inline comment on an exact file and line**. Do **not** post a general PR-level or summary comment. If a comment has no real file + line, do not turn it into a general comment.
+
+Follow the [Output Rules](../../../shared/AGENT_RULES.md#output-rules): no AI attribution in the comment. Each comment has only the comment text: no ID and no table.
 
 ## Posting via MCP
 
-If the user says yes, use the MCP tool. Post each finding as a **line review comment** on its file and line. If the MCP can, post one **review** with all inline comments, not many separate comments. Never post a top-level PR comment.
+Use the MCP tool. Post each chosen comment as a **line review comment** on its file and line. If the MCP can, post one **review** with all inline comments, not many separate comments. Never post a top-level PR comment.
 
 ## Posting via CLI
 
-If you only have a CLI, post one inline comment per finding. Use the platform's API command. It needs the file path, the line, and (for GitHub) the head commit SHA.
+If you only have a CLI, post one inline comment per chosen ID. Use the platform's API command. It needs the file path, the line, and (for GitHub) the head commit SHA.
 
 **GitHub** — use the REST API through `gh` for line comments. Do **not** use plain `gh pr comment`. It posts a PR-level comment.
 
@@ -54,11 +90,11 @@ glab api projects/:id/merge_requests/<number>/discussions \
   -f "position[start_sha]=<base-sha>"
 ```
 
-**Bitbucket** — use the inline comment command of the installed CLI. Each CLI has different flags. The command must take a file path and a line number. If the CLI cannot comment on a file + line, do not post a general comment. Show the findings to the user in the table above instead.
+**Bitbucket** — use the inline comment command of the installed CLI. Each CLI has different flags. The command must take a file path and a line number. If the CLI cannot comment on a file + line, do not post a general comment. Tell the user which IDs are left to post by hand.
 
 ## Posting via browser
 
-If you only have a browser tool, open the **Files changed** tab (GitHub) or the **Changes** tab (GitLab, Bitbucket). For each finding:
+If you only have a browser tool, open the **Files changed** tab (GitHub) or the **Changes** tab (GitLab, Bitbucket). For each chosen comment:
 
 1. Find the file and line.
 2. Click the comment button on that line (e.g. the **+** icon).
@@ -67,6 +103,9 @@ If you only have a browser tool, open the **Files changed** tab (GitHub) or the 
 
 On GitHub, finish with **Finish your review** → **Comment**. Leave the summary box empty. Never choose **Approve** or **Request changes**, unless the user asks.
 
-If you cannot comment on a line, do not post a general comment. Show that finding to the user in the table above.
+If you cannot comment on a line, do not post a general comment. Tell the user its ID.
 
-After posting, tell the user how many inline comments you posted. Give the PR/MR link.
+## 9.4 After posting
+
+1. In `review.md`, change `Post?` to `📨 Posted` for each comment you posted.
+2. Tell the user which IDs you posted, which you did not (and why, if one failed), and give the PR/MR link.

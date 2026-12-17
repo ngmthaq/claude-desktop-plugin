@@ -14,3 +14,5 @@ For each gap or difference, write down:
 - **Requirement** (quote it from the description or issue)
 - **Status**: `Missing` / `Partial` / `Mismatch` / `Unexplained change`
 - **Details** (which files or logic)
+- **File and line**, if one changed line shows the gap. Else write `no line`
+- **Severity**: `HIGH` for a missing or wrong requirement, `MEDIUM` for a partial one, `LOW` for an unexplained change with no clear risk

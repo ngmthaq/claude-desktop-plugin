@@ -6,5 +6,6 @@ For each problem, write down:
 
 - **File and line range** (from the diff)
 - **Principle violated**
+- **Severity**: `HIGH` only for a design problem that will soon cause bugs or block the next change, `MEDIUM` for a problem that makes the code clearly harder to change, `LOW` for style, naming and small cleanups
 - **Explanation** (one sentence)
 - **Suggested fix**

@@ -35,7 +35,7 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 | `ngmthaq-ccs:build` | Spec-driven multi-agent development on 3 model tiers. Haiku researchers collect the facts; Opus brainstorms with you and writes a Code Spec and numbered Test Cases (`TC-01`, …) for your approval; Sonnet writes the code and test files to that spec; Haiku runs the simple CLI checks and an Opus browser runner runs the browser/simulator checks; failures go back to Sonnet (max 2 tries), then to Opus to revise the spec. Opus reviews and reports. It only starts when you ask for it, or when the pipeline or `resolve` runs it. |
 | `ngmthaq-ccs:verify` | Tests a web app in a real browser, after asking permission. It writes a test plan, gets your approval, runs it, and reports Pass / Fail / Blocked with evidence. Never changes code. |
 | `ngmthaq-ccs:ship` | Opens a PR/MR with a fully filled template, built from your commits, the ticket and the plan. |
-| `ngmthaq-ccs:review` | Reviews a PR with a correctness pass (modelled on Claude Code's `/code-review`), clean-code, security-scanner and AAA-testing checks. With your OK, it posts file + line comments. |
+| `ngmthaq-ccs:review` | Reviews a PR with a correctness pass (modelled on Claude Code's `/code-review`), clean-code, security-scanner and AAA-testing checks. It shows one comment list, sorted by priority, that says which comments to post. You pick, and it posts them as file + line comments. |
 | `ngmthaq-ccs:resolve` | Fixes reviewer comments through `build`, then replies to and resolves each fixed thread. |
 | `ngmthaq-ccs:view` | Writes `index.html` in a run folder: the run as diagrams, with the full docs one click away. Local only. |
 
@@ -44,6 +44,13 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 ## Evidence for your PR
 
 `build` and `verify` save proof of each check in the run folder's `evidence/` folder: terminal output of tests, lint, typecheck, build and the security scan, plus one browser screenshot per test case. `ship` pastes the terminal output into the PR (in collapsible blocks) and lists the screenshots for you to drag into the PR, since GitHub has no API to upload them. Evidence stays local and is kept out of git.
+
+## What's new in 2.7 — a clear comment list in `review`
+
+- `review` merges all findings into one list, sorted by priority, with IDs (`C1`, `C2`, …). Every finding now has a priority, also clean code, testing and requirements.
+- Each one says ✅ Yes, ➖ Optional, ❌ No or ⛔ Cannot post, and shows the exact comment text.
+- The list is at the top of `review.md` and is always shown in the chat.
+- You choose what to post: recommended, all, or by ID ("C1, C3").
 
 ## What's new in 2.6 — browser checks on Opus
 

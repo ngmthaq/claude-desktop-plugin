@@ -63,7 +63,7 @@ Read the docs for structure that is only written as text, and draw it. A plan th
 | `verify-plan*.md` | SVG flowchart of the user journey under test, with the test case IDs on the steps they check. Coverage matrix: acceptance criteria × test cases, with gaps marked. Test cases as cards, filterable by priority or type. |
 | `verify-report*.md` | Donut and stat tiles for Pass / Fail / Blocked / Skipped. The journey flowchart again, colored by result, so the failed step stands out. Result table, filterable and sortable. One card per failure with steps, expected, actual and evidence images. Console and network problems as a callout. Several reports (`-2`, `-3`) → SVG timeline of the rounds. |
 | `research/R-*.md` | One **References** section: a table of research IDs with question, code links (`path:line`) and web sources (URL + version), each row opening the full file text. Link `R-XX` mentions in the plan and the report to their row. |
-| `review.md` | Comments by severity as bars. SVG mind map of comments by file. Each comment as a card. |
+| `review.md` | The **Comments to Post** table first, filterable by priority and by `Post?`, then **Not to Post**. Comments by priority as bars. SVG mind map of comments by file. Each comment as a card with its ID (`C1`, …). |
 | any other `.md` or `.json` | One section with an SVG diagram if the doc has a flow or structure, else key points as cards. The full text below. |
 | images | Evidence gallery. Clicking an image opens it large. |
 
