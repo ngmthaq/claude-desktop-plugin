@@ -25,7 +25,7 @@ git diff origin/<base-branch>...origin/<head-branch>
 
 If git cannot get the branches (e.g. the PR comes from a fork), open the **Files changed** tab (GitHub) or the **Changes** tab (GitLab) and read the diff there. Expand any files that are hidden or collapsed.
 
-**Large diffs (more than 400 changed lines):** sum up by file or module, not line by line.
+**Large diffs (more than 400 changed lines):** sum up by file or module, not line by line. Findings still need an exact file and line.
 
 From the diff, find:
 

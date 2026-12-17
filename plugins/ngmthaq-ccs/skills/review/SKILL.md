@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Review a pull request (PR) or merge request (MR): fetch its description and diff, check that the code matches the ticket's requirements, run a correctness pass (modelled on the built-in /code-review), apply clean-code, security-scanner (with a secrets scan) and AAA-testing checks (when tests are present), write a review report, and — after the user's 'yes' — post file + line comments. Uses the platform MCP, the gh / glab / Bitbucket CLI, or Claude browser control. Use when: code review, review PR #n, MR review, audit a PR for security, check test quality, /ngmthaq-ccs:review. (Formerly pull-request review.)"
+description: "Review a pull request (PR) or merge request (MR): fetch its description and diff, check that the code matches the ticket's requirements, run a correctness pass (modelled on the built-in /code-review), apply clean-code, security-scanner (with a secrets scan) and AAA-testing checks (when tests are present), write a review report, show one prioritized comment list that says which comments to post, and — after the user picks — post them as file + line comments. Uses the platform MCP, the gh / glab / Bitbucket CLI, or Claude browser control. Use when: code review, review PR #n, MR review, audit a PR for security, check test quality, /ngmthaq-ccs:review. (Formerly pull-request review.)"
 ---
 
 # Review
@@ -18,7 +18,7 @@ description: "Review a pull request (PR) or merge request (MR): fetch its descri
 
 > **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
 
-This skill reviews a PR/MR and writes a review report. Then, if the user wants, it posts the findings as file + line comments. **It is read-only:** it does not change any files unless the user clearly asks for fixes — and fixes are the job of `ngmthaq-ccs:resolve` or `ngmthaq-ccs:build`.
+This skill reviews a PR/MR and writes a review report. It shows one list of comments in the chat, with a priority and a post / do not post choice for each. Then it posts the ones the user picks as file + line comments. **It is read-only:** it does not change any files unless the user clearly asks for fixes — and fixes are the job of `ngmthaq-ccs:resolve` or `ngmthaq-ccs:build`.
 
 ## Before step 1
 
@@ -39,10 +39,11 @@ Load the step files in order. Do not skip them or only skim them.
 6. [Step 6 — Apply Security Scanner Review](./references/step-06-apply-security-scanner-review.md)
 7. [Step 7 — Apply AAA Testing Review](./references/step-07-apply-aaa-testing-review.md)
 8. [Step 8 — Write the Review Report](./references/step-08-write-the-review-report.md)
-9. [Step 9 — Offer to Post Review (File + Line Comments)](./references/step-09-offer-to-post-review.md)
+9. [Step 9 — Show the Comment List and Offer to Post It](./references/step-09-offer-to-post-review.md)
 
 ## Rules
 
 - Follow the [Output Rules](../../shared/AGENT_RULES.md#output-rules): no AI attribution, and secrets become `[REDACTED]`.
 - If the PR description is empty or very short, note this in the Summary as a process issue.
-- Never post comments without a clear "yes".
+- Always show the full comment list (ID, priority, post?, file:line, text) in the chat. A link to `review.md` is not enough.
+- Never post comments without a clear "yes". Post only the IDs the user picked.
