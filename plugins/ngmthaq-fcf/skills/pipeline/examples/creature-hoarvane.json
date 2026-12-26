@@ -1,7 +1,15 @@
 {
  "id": "hoarvane",
  "name": "Hoarvane",
- "concept": "A silent ice hunter that fights with blades grown from its own frost",
+ "kind": "fox",
+ "must_haves": [
+  "narrow pointed muzzle",
+  "large upright ears",
+  "slim legs and deep chest",
+  "long full tail"
+ ],
+ "kind_check": "pass",
+ "concept": "An ice fox that fights with blades grown from its own frost",
  "power": "ice and wind",
  "role": "assassin",
  "silhouette": "long low body, swept back mane plates, one crescent tail",

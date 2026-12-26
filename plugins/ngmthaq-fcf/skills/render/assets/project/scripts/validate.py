@@ -16,13 +16,14 @@ def need(d, keys, where):
         if d.get(k) in (None, "", [], {}): err.append(f"{where}: '{k}' is empty")
 def creature(cid):
     c = read("creatures", cid, "creature.json"); w = f"creature {cid}"
-    need(c, ["id", "name", "concept", "power", "role", "silhouette", "body", "palette", "features", "weakness", "habitat", "voice", "moves", "originality"], w)
+    need(c, ["id", "name", "kind", "must_haves", "concept", "power", "role", "silhouette", "body", "palette", "features", "weakness", "habitat", "voice", "moves", "originality"], w)
     if c.get("id") != cid: err.append(f"{w}: id does not match its folder")
     if not 3 <= len(c.get("palette", {})) <= 5: err.append(f"{w}: palette needs 3-5 named colours")
     if len(c.get("features", [])) < 3: err.append(f"{w}: needs at least 3 signature features of its own")
     o = c.get("originality", {})
     if o.get("source") not in SOURCES: err.append(f"{w}: originality.source must be one of {sorted(SOURCES)}")
     if o.get("review") != "pass": err.append(f"{w}: originality review has not passed")
+    if c.get("kind_check") != "pass": err.append(f"{w}: the kind check has not passed (is it recognised as a {c.get('kind')}?)")
     m = c.get("moves", []); ids = [x.get("id") for x in m]
     if not 8 <= len(m) <= 10: err.append(f"{w}: has {len(m)} moves, needs 8-10")
     if len(set(ids)) != len(ids): err.append(f"{w}: duplicate move ids")

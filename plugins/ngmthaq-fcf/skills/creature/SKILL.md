@@ -28,7 +28,8 @@ face, proportions, colour, pose, detail.
 
 **Start from a real source, not from rules.** For each concept collect 4-8 pictures of the real animal and the natural power (CC0 or public domain, or the
 user's own photos): skeleton, muscles, a threatening pose, the material close up. Note what makes that animal impressive (a gaur's shoulder wall, a
-shoebill's stare) and build the design around it. Every shape should be traceable to something in these pictures. The user's own drawing, when there is
+shoebill's stare) and build the design around it. The pictures supply anatomy, surface and attitude; **they never replace the kind**:
+a dragon drawn from monitor lizards and bats still has to be a dragon, not a lizard. The user's own drawing, when there is
 one, comes before everything else. Characters and other artists' work are never part of this board.
 
 Build each concept from **one animal base + one natural power** (stone, frost, storm, amber, spores, tide), with sources that have nothing to do
@@ -47,17 +48,33 @@ Each concept: name, one-line idea, body plan, one hero feature and up to two sup
 weakness, habitat. Make the three clearly different. For a pair, make them opposites in weight, speed,
 colour temperature and silhouette. Wait for the user's pick.
 
-## 3. Originality review (a gate, not a formality)
+## 3. Kind check (the first gate, before any other review)
 
-Give a **fresh sub-agent** only the text of the concept (later: the renders), without the reference or this
-chat, and ask: "Which existing characters does this remind you of, and how strongly, 0-10?" For any answer
-of 4 or more, or when it names the reference: keep the kind of creature, but change the body plan and the concept sources, not just
-colours or details, and review again. Without sub-agents, do the review yourself and say so.
+Write the kind in `creature.json` (`"kind": "dragon"`) with its **must-haves**: the 4-6 traits by which anyone, anywhere, knows it. They belong to
+everybody and stay in every version. The two asked for most:
+- **Dragon:** long arched neck clearly set off from the body, horned reptile head, two large wings growing from the shoulders, deep chest, strong hind legs, long
+  tapering tail. Not: fins or fans along the flanks, a flat lizard crawl, a snout on a neckless body.
+- **Turtle:** one closed domed shell covering the back, with a visible rim; head, four legs and short tail coming out from under it; toothless beak; thick
+  column legs. Not: loose scales or plates, a raised tail, a long snout with teeth.
+
+For another kind, list the must-haves yourself and show them to the user. Then give a **fresh sub-agent** only the black silhouette and ask: "What animal or mythical
+creature is this? One word." Ask three separate times. All three must name the kind. If not, stop: fix the must-haves and ask again. No colour, no
+other review and no showing it to the user until this passes. Repeat the check on the coloured three-quarter view. Record `kind_check: "pass"`.
+
+## 4. Originality review
+
+Give a **fresh sub-agent** only the text of the concept (later: the renders), without the reference or this chat, and say: "This is an original <kind>. Ignore what every
+<kind> has. Does the *combination* of build, head, colours, markings, main feature and power match one particular existing character? Which, and how strongly, 0-10?"
+Being a dragon with wings or a turtle with a shell is **not** resemblance and never lowers the result.
+For 4 or more, or when it names the reference: **keep the kind and its must-haves**, and change at least three of the others together (build, head and horn shape, colours, markings,
+main feature, way of using its power). Never solve it by turning the creature into another animal, and never by lowering the bar. Without sub-agents, do the
+review yourself and say so.
+
 **Name:** English-sounding, invented, for an international audience: 2-3 syllables, easy to say and spell from hearing it, no accents or
 non-English words, unless the user asks for another language. Search it on the web and change it when a creature or brand already uses it. Record `originality: {source, review: "pass", notes}`, where notes say
 what the design is built from. `scripts/validate.py` refuses a creature without a pass.
 
-## 4. Appeal review (a second gate)
+## 5. Appeal review
 
 Original is not enough: it must be a creature people want to look at. Before showing any colour image to the user, give a **fresh sub-agent** only the image
 and ask for a score from 0 to 10 with one reason each: (1) reads at 120 pixels wide, (2) one clear focal point, (3) lively pose with a line of action,
@@ -66,20 +83,20 @@ creatures: does it look 5 metres tall with no scale reference?
 Any score under 7: fix the weakest two and ask again, up to four rounds. Still under 7: change the concept instead of polishing it, and tell the user.
 Show the scores with the images. Never call a design finished because the script ran.
 
-## 5. Design sheet
+## 6. Design sheet
 
 Follow [references/style.md](references/style.md) (the look) and [references/modelling.md](references/modelling.md) (how to build it).
 Work in this order and show each to the user, because early changes are cheap:
 1. **Silhouettes**: three black shapes per creature with clearly different proportions (tall or squat, big head or big chest), in a lively pose.
    Simple enough that a child could redraw the outline, readable at thumbnail size, and not to be confused with the opponent.
-   **Gate:** the user picks one before any colour. Combine picks only when the shapes agree.
+   Only silhouettes that passed the kind check are shown. **Gate:** the user picks one before any colour. Combine picks only when the shapes agree.
 2. **Blockout in flat colour**: three-quarter view in an action pose first, then side and face. A stiff side view hides
    and flattens everything. Colour from the start: grey clay hides
    whether a creature is appealing.
 3. **Final**: outline, eyes, three expressions (calm, angry, hurt), powered-up form.
 4. **Pair image**: both creatures facing each other at true scale.
 
-Run the originality review again on the final renders. Then `python3 scripts/validate.py creature <id>` (move errors
+Run the kind check and the originality review again on the final renders. Then `python3 scripts/validate.py creature <id>` (move errors
 are expected until ngmthaq-fcf:moves has run).
 
 **Gate:** send the images themselves, not only paths. Ask what to change: face, shape or colour. Wait for "ok".

@@ -1,10 +1,18 @@
 {
  "id": "calderok",
  "name": "Calderok",
- "concept": "A slow volcano beast that carries a ring of basalt columns around a small crater",
+ "kind": "turtle",
+ "must_haves": [
+  "one closed domed shell with a visible rim",
+  "head, legs and tail come out from under the shell",
+  "toothless beak",
+  "thick column legs"
+ ],
+ "kind_check": "pass",
+ "concept": "A giant turtle whose shell is a live volcano",
+ "silhouette": "wide domed shell rising to a crater, basalt columns around it, low head, hammer tail",
  "power": "basalt and lava",
  "role": "fortress",
- "silhouette": "low wide dome of uneven columns, heavy jaw, hammer tail",
  "body": "four legs, front legs thicker, back sloping down to the tail",
  "palette": {
   "charcoal_violet": "#4a4456",

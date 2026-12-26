@@ -38,8 +38,8 @@ Every step ends with a gate: show the result, ask one question, wait for a clear
 | 9. Final | render | the MP4 |
 | 10. Upload kit | publish | titles, description, thumbnail |
 
-"Tự làm hết" / "auto" skips gates 1, 3, 4, 7 and 8. Gates 2, 5, 6 and 9 always stay: they are the expensive ones. The originality and appeal reviews
-in step 2 are never skipped, by any request.
+"Tự làm hết" / "auto" skips gates 1, 3, 4, 7 and 8. Gates 2, 5, 6 and 9 always stay: they are the expensive ones. The kind check and the originality and appeal
+reviews in step 2 are never skipped, by any request.
 
 Keep `fights/<slug>/STATUS.md` with the approved steps, open problems and the next action, so a new session can continue. Commit after every gate.
 
