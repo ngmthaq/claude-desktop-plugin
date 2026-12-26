@@ -27,7 +27,7 @@ Every step ends with a gate: show the result, ask one question, wait for a clear
 
 | Step | Skill | Show at the gate |
 | --- | --- | --- |
-| 1. Concepts | creature | three concepts per creature |
+| 1. Concepts | creature | three strong concepts per creature, already scored, one recommended |
 | 2. Design | creature | three silhouettes each to pick from, then colour views, faces, pair image |
 | 3. Moves | moves | the move tables, then both drawn sheets |
 | 4. Arena | arena | concepts, then every state with both creatures in it |

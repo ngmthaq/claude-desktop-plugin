@@ -1,7 +1,7 @@
 {
   "name": "ngmthaq-fcf",
   "displayName": "FCF Creature Fights",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Fictional creatures fighting: design two original creatures (from reference images used as mood only, own drawings, animals or a text idea), give each 8-10 illustrated moves, build an arena that fuses both habitats, choreograph and render a 3-5 minute 3D fight in Blender with generated sound effects and a live preview page, and prepare the YouTube upload. Free tools only.",
   "author": { "name": "ngmthaq", "url": "https://github.com/ngmthaq" },
   "homepage": "https://github.com/ngmthaq/claude-desktop-plugin",

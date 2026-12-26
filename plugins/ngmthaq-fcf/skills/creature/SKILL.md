@@ -32,10 +32,11 @@ shoebill's stare) and build the design around it. The pictures supply anatomy, s
 a dragon drawn from monitor lizards and bats still has to be a dragon, not a lizard. The user's own drawing, when there is
 one, comes before everything else. Characters and other artists' work are never part of this board.
 
-Build each concept from **one animal base + one natural power** (stone, frost, storm, amber, spores, tide), with sources that have nothing to do
-with the reference. **Keep the kind of creature the user wants.** If they ask for a dragon, all three concepts are dragons;
-never swap it for another animal to be safe. When the reference is `mood_only`, ask which kind they want if they have not said, then design a new one of that
-kind from real animals and nature: its own build, colours, hero feature and way of using its power, none of them taken from the reference.
+**The kind comes first.** Build each concept as a complete, impressive example of the kind the user wants (a dragon, a turtle), with all its must-haves from
+section 3, plus **one natural power** (storm, stone, frost, tide, ember). If they ask for a dragon, all three concepts are dragons; never swap it for another animal
+to be safe. A real animal lends **one detail only** (the ridges on a horn, the way a wing folds), never the build: write "a dragon whose horns have an ibex's
+ridges", not "a dragon shaped like an ibex". When the reference is `mood_only`, ask which kind they want if they have not said; build, colours, main feature
+and use of power are new, none of them taken from the reference.
 - **One sentence.** "A saola whose horns fade into mist." If it needs an "and also", cut something.
 - **Grown, not attached.** The power changes the animal's own parts: horn, mane, shell, tail, claws, markings. No tools, vessels, weights, machines or
   other man-made objects on the body. If a part can be lifted off and the animal is still complete, redesign it.
@@ -44,9 +45,20 @@ kind from real animals and nature: its own build, colours, hero feature and way 
 - **One stature**: cute, agile or majestic (`references/style.md`). Fighters are majestic unless the user wants otherwise. Small animals such as mice become
   a giant beast of that kind, with adult proportions, not an enlarged pet.
 - **One attitude** in one word (stubborn, sly, proud), visible in posture, brow and mouth.
-Each concept: name, one-line idea, body plan, one hero feature and up to two supporting ones, palette of 3-5 colours, power,
-weakness, habitat. Make the three clearly different. For a pair, make them opposites in weight, speed,
-colour temperature and silhouette. Wait for the user's pick.
+- **Power at the scale of weather or landscape.** It changes the sky or the ground. Dust, sparkles and small tricks are supporting effects, not a power.
+- **One unforgettable moment**: a single shot people would replay, in one sentence ("it roars and the whole sky strikes its horns"). No such moment, no concept.
+
+**Judge the ideas before showing them.** Write at least six, then drop the weak ones: score each 0-10 on (1) says the kind at once, (2) scale and threat, (3) the
+unforgettable moment, (4) one clear main feature, (5) makes a good fight against the opponent. Show only ideas with 7 or more on all five, three of them,
+clearly different from each other, the recommended one first with the reason. If fewer pass, write more; never fill the table with weak ones.
+
+Show per concept: name, the sentence, how it reads as its kind (neck, wings, shell…), main feature, the moment, power and its limit, colours, home. For a pair, also
+say in one line why these two make a fight: opposite in weight, height, colour temperature and silhouette, and how each one's strength runs into the other's.
+
+**After the pick the user is done.** Write the full design brief yourself into `creatures/<id>/brief.md`: must-haves, proportions, the main feature and its size against the body, colours by
+area, attitude, three silhouette poses (one of them the unforgettable moment), and what to leave out. Then go straight on to the silhouettes. Never ask the user to
+describe the creature again; ask only when two of their wishes conflict. When they pick two creatures whose colours or shapes are too close, adjust the
+second one yourself and say so.
 
 ## 3. Kind check (the first gate, before any other review)
 
@@ -87,9 +99,10 @@ Show the scores with the images. Never call a design finished because the script
 
 Follow [references/style.md](references/style.md) (the look) and [references/modelling.md](references/modelling.md) (how to build it).
 Work in this order and show each to the user, because early changes are cheap:
-1. **Silhouettes**: three black shapes per creature with clearly different proportions (tall or squat, big head or big chest), in a lively pose.
+1. **Silhouettes**: three black shapes per creature in the three poses of `brief.md`, with clearly different proportions.
    Simple enough that a child could redraw the outline, readable at thumbnail size, and not to be confused with the opponent.
    Only silhouettes that passed the kind check are shown. **Gate:** the user picks one before any colour. Combine picks only when the shapes agree.
+   For a pair, show the two best facing each other at true scale as well.
 2. **Blockout in flat colour**: three-quarter view in an action pose first, then side and face. A stiff side view hides
    and flattens everything. Colour from the start: grey clay hides
    whether a creature is appealing.
