@@ -1,0 +1,57 @@
+{
+ "id": "rim_of_steam",
+ "name": "The Rim of Steam",
+ "concept": "A glacier has slid into a live volcano; the fight happens where they meet",
+ "from": {
+  "calderok": [
+   "basalt columns that can be climbed",
+   "lava channels that light the scene from below"
+  ],
+  "hoarvane": [
+   "glacier wall with blue crevasses",
+   "wind that carries snow across the floor"
+  ]
+ },
+ "seam": "a black glass floor with steam vents where lava meets ice",
+ "light": "low orange sun behind the ice wall, blue sky light, lava glow from below",
+ "palette": {
+  "basalt": "#3a3444",
+  "lava": "#ff6a1f",
+  "glacier": "#7fd3f2",
+  "sky": "#c65a8a",
+  "steam": "#f0e3da"
+ },
+ "states": [
+  {
+   "id": "calm",
+   "change": "thin steam, floor whole"
+  },
+  {
+   "id": "cracked",
+   "change": "floor split into plates, more vents, columns broken"
+  },
+  {
+   "id": "storm",
+   "change": "ice wall falls into the lava, steam everywhere, sky dark"
+  },
+  {
+   "id": "after",
+   "change": "steam clears, new black glass and snow"
+  }
+ ],
+ "hazards": [
+  "steam vent that bursts and hides both fighters",
+  "floor plate that tips under weight",
+  "ice blocks falling from the wall"
+ ],
+ "ambience": [
+  [
+   "amb_lava",
+   -14
+  ],
+  [
+   "amb_wind",
+   -17
+  ]
+ ]
+}

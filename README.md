@@ -7,6 +7,7 @@ Skill packs for Claude Code.
 | `ngmthaq-ccs` | Takes a ticket from plan to code to pull request | `/ngmthaq-ccs:pipeline implement PROJ-123` |
 | `ngmthaq-mqcs` | Manual QA: test cases, test runs, reports | `/ngmthaq-mqcs:pipeline test PROJ-123 on staging` |
 | `ngmthaq-vms` | Makes animated explainer videos | `/ngmthaq-vms:pipeline explain Docker in 60s` |
+| `ngmthaq-fcf` | Makes 3D fight videos of original creatures in Blender | `/ngmthaq-fcf:pipeline a lava turtle vs an ice fox` |
 | `ngmthaq-interview` | Interview practice and question sets | `/ngmthaq-interview:answer-coach` |
 
 ## How to install

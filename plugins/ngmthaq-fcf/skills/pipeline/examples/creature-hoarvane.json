@@ -1,0 +1,182 @@
+{
+ "id": "hoarvane",
+ "name": "Hoarvane",
+ "concept": "A silent ice hunter that fights with blades grown from its own frost",
+ "power": "ice and wind",
+ "role": "assassin",
+ "silhouette": "long low body, swept back mane plates, one crescent tail",
+ "body": "four long legs, deep chest, narrow waist",
+ "palette": {
+  "deep_blue": "#234a9a",
+  "silver": "#cfd8e6",
+  "ice": "#8fe3ff",
+  "amber": "#ffab2e"
+ },
+ "features": [
+  "one see-through crescent tail with a sharp edge",
+  "nine large ice plates as a mane",
+  "short ice blades on the front elbows"
+ ],
+ "weakness": "light, loses every clash of weight; melts near lava",
+ "habitat": "wind-cut glacier with blue crevasses",
+ "voice": "fast_shriek",
+ "moves": [
+  {
+   "id": "elbow",
+   "name": "Elbow Edge",
+   "role": "basic",
+   "timing": {
+    "anticipation": 5,
+    "active": 4,
+    "recovery": 6
+   },
+   "visual": "two quick cuts with the elbow blades",
+   "camera": "close side",
+   "sfx": [
+    "swish",
+    "ice_shatter"
+   ],
+   "countered_by": "block with stone"
+  },
+  {
+   "id": "dash",
+   "name": "Rime Streak",
+   "role": "dash",
+   "timing": {
+    "anticipation": 10,
+    "active": 12,
+    "recovery": 8
+   },
+   "visual": "streaks across leaving a thin ribbon of frost",
+   "camera": "tracking, parallel",
+   "sfx": [
+    "dash",
+    "ice_trail"
+   ],
+   "countered_by": "a wall in its path"
+  },
+  {
+   "id": "needles",
+   "name": "Mane Volley",
+   "role": "ranged",
+   "timing": {
+    "anticipation": 8,
+    "active": 18,
+    "recovery": 8
+   },
+   "visual": "mane plates flick out a volley of needles",
+   "camera": "from behind the target",
+   "sfx": [
+    "swish",
+    "ice_shatter"
+   ],
+   "countered_by": "heat melts them"
+  },
+  {
+   "id": "crescent",
+   "name": "Crescent Reaper",
+   "role": "heavy",
+   "timing": {
+    "anticipation": 18,
+    "active": 8,
+    "recovery": 18
+   },
+   "visual": "spins, the tail throws a crescent blade along the ground",
+   "camera": "low, blade passes the lens",
+   "sfx": [
+    "dash",
+    "impact_big"
+   ],
+   "countered_by": "duck behind columns"
+  },
+  {
+   "id": "mirror",
+   "name": "Bent Glass",
+   "role": "defence",
+   "timing": {
+    "anticipation": 6,
+    "active": 30,
+    "recovery": 8
+   },
+   "visual": "raises thin ice panes that bend the attack away",
+   "camera": "through the ice",
+   "sfx": [
+    "ice_trail"
+   ],
+   "countered_by": "hit twice in the same place"
+  },
+  {
+   "id": "double",
+   "name": "Cold Double",
+   "role": "counter",
+   "timing": {
+    "anticipation": 4,
+    "active": 16,
+    "recovery": 10
+   },
+   "visual": "leaves a frost statue, appears behind the enemy",
+   "camera": "quick pan",
+   "sfx": [
+    "ice_shatter",
+    "swish"
+   ],
+   "countered_by": "watch the breath cloud"
+  },
+  {
+   "id": "floor",
+   "name": "Black Mirror",
+   "role": "setup",
+   "timing": {
+    "anticipation": 20,
+    "active": 30,
+    "recovery": 8
+   },
+   "visual": "breath freezes the ground into a mirror",
+   "camera": "overhead",
+   "sfx": [
+    "blizzard",
+    "ice_trail"
+   ],
+   "countered_by": "crack it with weight"
+  },
+  {
+   "id": "aurora",
+   "name": "Aurora Collar",
+   "role": "transform",
+   "timing": {
+    "anticipation": 24,
+    "active": 36,
+    "recovery": 12
+   },
+   "visual": "mane opens into a ring of blades, green light runs down the body",
+   "camera": "rising orbit",
+   "sfx": [
+    "charge",
+    "fast_shriek"
+   ],
+   "countered_by": "attack during the change"
+  },
+  {
+   "id": "storm",
+   "name": "The White Hour",
+   "role": "ultimate",
+   "timing": {
+    "anticipation": 40,
+    "active": 72,
+    "recovery": 24
+   },
+   "visual": "a blizzard swallows the arena, only its eyes and the blades show",
+   "camera": "inside the storm",
+   "sfx": [
+    "blizzard",
+    "impact_big"
+   ],
+   "countered_by": "a light strong enough to find it"
+  }
+ ],
+ "originality": {
+  "source": "text_only",
+  "review": "pass",
+  "notes": "built from frost blades and a single crescent tail"
+ }
+}

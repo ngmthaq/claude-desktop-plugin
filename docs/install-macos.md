@@ -13,7 +13,7 @@ claude plugin install ngmthaq-mqcs@ngmthaq-plugins
 That's it. Open Claude Code and type `/ngmthaq` to see the new commands.
 
 > Only need one plugin? Run only that `install` line.
-> Want the others too? Add `claude plugin install ngmthaq-vms@ngmthaq-plugins` or `claude plugin install ngmthaq-interview@ngmthaq-plugins`.
+> Want the others too? Add `claude plugin install ngmthaq-vms@ngmthaq-plugins`, `claude plugin install ngmthaq-fcf@ngmthaq-plugins` or `claude plugin install ngmthaq-interview@ngmthaq-plugins`.
 
 ## 2. Update
 
