@@ -28,7 +28,7 @@ Every step ends with a gate: show the result, ask one question, wait for a clear
 | Step | Skill | Show at the gate |
 | --- | --- | --- |
 | 1. Concepts | creature | three concepts per creature |
-| 2. Design | creature | silhouettes, colour views, faces, pair image |
+| 2. Design | creature | three silhouettes each to pick from, then colour views, faces, pair image |
 | 3. Moves | moves | the move tables, then both drawn sheets |
 | 4. Arena | arena | concepts, then every state with both creatures in it |
 | 5. Story and shots | fight | story in five lines, shot table, length |
@@ -38,8 +38,8 @@ Every step ends with a gate: show the result, ask one question, wait for a clear
 | 9. Final | render | the MP4 |
 | 10. Upload kit | publish | titles, description, thumbnail |
 
-"Tự làm hết" / "auto" skips gates 1, 3, 4, 7 and 8. Gates 2, 5, 6 and 9 always stay: they are the expensive ones. The originality review in step 2 is
-never skipped, by any request.
+"Tự làm hết" / "auto" skips gates 1, 3, 4, 7 and 8. Gates 2, 5, 6 and 9 always stay: they are the expensive ones. The originality and appeal reviews
+in step 2 are never skipped, by any request.
 
 Keep `fights/<slug>/STATUS.md` with the approved steps, open problems and the next action, so a new session can continue. Commit after every gate.
 

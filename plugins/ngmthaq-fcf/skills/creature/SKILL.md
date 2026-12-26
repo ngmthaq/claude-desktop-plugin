@@ -26,10 +26,15 @@ face, proportions, colour, pose, detail.
 
 ## 2. Offer three concepts
 
-Build each concept from **two sources that have nothing to do with the reference**: one from nature or
-geology, one from an object, craft or legend (basalt columns + a blacksmith's hammer; a pangolin + a
-paper lantern). Choose a different animal base from the reference when it is `mood_only`.
-Each concept: name, one-line idea, body plan, three signature features, palette of 3-5 colours, power,
+Build each concept from **one animal base + one natural power** (stone, frost, storm, amber, spores, tide), with sources that have nothing to do
+with the reference. Choose a different animal from the reference when it is `mood_only`.
+- **One sentence.** "A saola whose horns fade into mist." If it needs an "and also", cut something.
+- **Grown, not attached.** The power changes the animal's own parts: horn, mane, shell, tail, claws, markings. No tools, vessels, weights, machines or
+  other man-made objects on the body. If a part can be lifted off and the animal is still complete, redesign it.
+- **One hero feature** carries the idea and takes most of the detail. At most two smaller features repeat its shape and colour.
+- **One shape language** per creature: round, square or pointed, from head to foot.
+- **One attitude** in one word (stubborn, sly, proud), visible in posture, brow and mouth.
+Each concept: name, one-line idea, body plan, one hero feature and up to two supporting ones, palette of 3-5 colours, power,
 weakness, habitat. Make the three clearly different. For a pair, make them opposites in weight, speed,
 colour temperature and silhouette. Wait for the user's pick.
 
@@ -43,13 +48,23 @@ colours or details, and review again. Without sub-agents, do the review yourself
 non-English words, unless the user asks for another language. Search it on the web and change it when a creature or brand already uses it. Record `originality: {source, review: "pass", notes}`, where notes say
 what the design is built from. `scripts/validate.py` refuses a creature without a pass.
 
-## 4. Design sheet
+## 4. Appeal review (a second gate)
+
+Original is not enough: it must be a creature people want to look at. Before showing any colour image to the user, give a **fresh sub-agent** only the image
+and ask for a score from 0 to 10 with one reason each: (1) reads at 120 pixels wide, (2) one clear focal point, (3) lively pose with a line of action,
+(4) face shows an attitude, (5) parts look grown, not stuck on, (6) colours are clear and balanced, (7) would you click this thumbnail?
+Any score under 7: fix the weakest two and ask again, up to four rounds. Still under 7: change the concept instead of polishing it, and tell the user.
+Show the scores with the images. Never call a design finished because the script ran.
+
+## 5. Design sheet
 
 Follow [references/style.md](references/style.md) (the look) and [references/modelling.md](references/modelling.md) (how to build it).
 Work in this order and show each to the user, because early changes are cheap:
-1. **Silhouette**: black shape, side view. It must read at thumbnail size, and the two fighters must
-   not be confused.
-2. **Blockout in flat colour**: three-quarter, side and face views. Colour from the start: grey clay hides
+1. **Silhouettes**: three black shapes per creature with clearly different proportions (tall or squat, big head or big chest), in a lively pose.
+   Simple enough that a child could redraw the outline, readable at thumbnail size, and not to be confused with the opponent.
+   **Gate:** the user picks one before any colour. Combine picks only when the shapes agree.
+2. **Blockout in flat colour**: three-quarter view in an action pose first, then side and face. A stiff side view hides
+   and flattens everything. Colour from the start: grey clay hides
    whether a creature is appealing.
 3. **Final**: outline, eyes, three expressions (calm, angry, hurt), powered-up form.
 4. **Pair image**: both creatures facing each other at true scale.
