@@ -26,13 +26,22 @@ face, proportions, colour, pose, detail.
 
 ## 2. Offer three concepts
 
+**Start from a real source, not from rules.** For each concept collect 4-8 pictures of the real animal and the natural power (CC0 or public domain, or the
+user's own photos): skeleton, muscles, a threatening pose, the material close up. Note what makes that animal impressive (a gaur's shoulder wall, a
+shoebill's stare) and build the design around it. Every shape should be traceable to something in these pictures. The user's own drawing, when there is
+one, comes before everything else. Characters and other artists' work are never part of this board.
+
 Build each concept from **one animal base + one natural power** (stone, frost, storm, amber, spores, tide), with sources that have nothing to do
-with the reference. Choose a different animal from the reference when it is `mood_only`.
+with the reference. **Keep the kind of creature the user wants.** If they ask for a dragon, all three concepts are dragons;
+never swap it for another animal to be safe. When the reference is `mood_only`, ask which kind they want if they have not said, then design a new one of that
+kind from real animals and nature: its own build, colours, hero feature and way of using its power, none of them taken from the reference.
 - **One sentence.** "A saola whose horns fade into mist." If it needs an "and also", cut something.
 - **Grown, not attached.** The power changes the animal's own parts: horn, mane, shell, tail, claws, markings. No tools, vessels, weights, machines or
   other man-made objects on the body. If a part can be lifted off and the animal is still complete, redesign it.
 - **One hero feature** carries the idea and takes most of the detail. At most two smaller features repeat its shape and colour.
 - **One shape language** per creature: round, square or pointed, from head to foot.
+- **One stature**: cute, agile or majestic (`references/style.md`). Fighters are majestic unless the user wants otherwise. Small animals such as mice become
+  a giant beast of that kind, with adult proportions, not an enlarged pet.
 - **One attitude** in one word (stubborn, sly, proud), visible in posture, brow and mouth.
 Each concept: name, one-line idea, body plan, one hero feature and up to two supporting ones, palette of 3-5 colours, power,
 weakness, habitat. Make the three clearly different. For a pair, make them opposites in weight, speed,
@@ -42,7 +51,7 @@ colour temperature and silhouette. Wait for the user's pick.
 
 Give a **fresh sub-agent** only the text of the concept (later: the renders), without the reference or this
 chat, and ask: "Which existing characters does this remind you of, and how strongly, 0-10?" For any answer
-of 4 or more, or when it names the reference: change the body plan and the concept sources, not just
+of 4 or more, or when it names the reference: keep the kind of creature, but change the body plan and the concept sources, not just
 colours or details, and review again. Without sub-agents, do the review yourself and say so.
 **Name:** English-sounding, invented, for an international audience: 2-3 syllables, easy to say and spell from hearing it, no accents or
 non-English words, unless the user asks for another language. Search it on the web and change it when a creature or brand already uses it. Record `originality: {source, review: "pass", notes}`, where notes say
@@ -52,7 +61,8 @@ what the design is built from. `scripts/validate.py` refuses a creature without 
 
 Original is not enough: it must be a creature people want to look at. Before showing any colour image to the user, give a **fresh sub-agent** only the image
 and ask for a score from 0 to 10 with one reason each: (1) reads at 120 pixels wide, (2) one clear focal point, (3) lively pose with a line of action,
-(4) face shows an attitude, (5) parts look grown, not stuck on, (6) colours are clear and balanced, (7) would you click this thumbnail?
+(4) face shows an attitude, (5) parts look grown, not stuck on, (6) colours are clear and balanced, (7) would you click this thumbnail? (8) for majestic
+creatures: does it look 5 metres tall with no scale reference?
 Any score under 7: fix the weakest two and ask again, up to four rounds. Still under 7: change the concept instead of polishing it, and tell the user.
 Show the scores with the images. Never call a design finished because the script ran.
 
