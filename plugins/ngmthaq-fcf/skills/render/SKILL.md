@@ -7,8 +7,10 @@ description: Set up the fcf Blender project, animate the shots of a fight, rende
 
 ## The project
 Run on the user's own computer (Claude Code), since Blender needs its GPU:
-`bash <this skill>/scripts/init-project.sh [dir]` (default `~/fcf-studio`). Run it at the start of every run: it creates the project or
-updates `scripts/` when the plugin is newer, keeping the old scripts as a backup and all the user's work. Needs Blender 4.2+,
+`bash <this skill>/scripts/init-project.sh`, from **the folder the user has open**: that folder becomes the project. Pass another path only when
+the user names one; never pick a different place yourself. Run it at the start of every run: it sets the project up, or updates `scripts/` when the
+plugin is newer, keeping the old scripts as a backup and all the user's work. When it prints `STOP` (home folder, a plugin repository, or a folder
+with its own `scripts`, `lib`…), show the reason, offer a new subfolder such as `./<slug>`, and wait for the answer. Needs Blender 4.2+,
 ffmpeg, git, Python 3 with numpy and scipy. Ask before installing any of them.
 Without a shell on the user's computer, write the files into a connected folder and give the user the commands to run.
 

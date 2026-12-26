@@ -14,6 +14,8 @@ Two ideas in, a 3-5 minute 3D creature fight for YouTube out. Made with Blender,
 | `audio` | synthesized effects and frame-exact mix |
 | `publish` | titles, description, thumbnail, Shorts, checklist |
 
+Open the folder you want the project in, start Claude Code there and run the pipeline. The project is made in that folder.
+
 ## Install
 
 ```

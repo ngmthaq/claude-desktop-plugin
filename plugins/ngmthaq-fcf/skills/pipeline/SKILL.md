@@ -20,7 +20,7 @@ ideas ─▶ creature A + B ─▶ moves ─▶ arena ─▶ fight.json ─▶ t
    - A 4-minute fight is about 5,760 frames. The final render usually takes one or more nights, and the whole project several sessions. Offer
      a 45-60 second pilot first (`"length": [40, 65]` in fight.json) and recommend it for a first video.
 3. Names, moves, titles and upload text are in English for international viewers. Talk to the user in their own language.
-4. Set up the project (ngmthaq-fcf:render, "The project"). If one exists, read its files and continue from the first step that is not approved.
+4. Set up the project in the folder the user has open (ngmthaq-fcf:render, "The project"). If it already is one, read its files and continue from the first step that is not approved.
 
 ## Steps and gates
 Every step ends with a gate: show the result, ask one question, wait for a clear "ok". After it, go on without asking again.
