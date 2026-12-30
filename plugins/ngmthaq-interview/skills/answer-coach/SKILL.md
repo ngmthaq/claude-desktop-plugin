@@ -14,16 +14,7 @@ description: Help the user answer interview questions as the candidate — behav
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
-> **Focus rules (every chat message in this run):** long replies hide the main point from the user.
->
-> 1. Start with the answer, the result, or the one thing the user must do. No preamble, no recap, no closing pleasantries.
-> 2. One topic per message. Finish the main issue first, then offer a side issue in one line.
-> 3. Number multi-step instructions: one action per step, the fewest steps that work. Keep lists to 5 items, most important first, and say how many more there are.
-> 4. In long work, give one status line, such as `Step 3 of 5 done: login works`. Do not narrate tool calls.
-> 5. For an error, give the cause, then the fix. Give time as a number ("about 10 minutes"), not "some time".
-> 6. End with the one next action, or the questions you need answered. If there is none, stop.
->
-> **Never cut:** what the user must approve or choose from (plans, test cases, comment lists, dry-runs, scripts), failures, risks and warnings, and any exact output format this skill sets. Files you write keep their full content. If the user asks you to explain, explain in full. "normal mode" turns these rules off.
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) and follow it in every chat message: main point first, no filler, one next action at the end.
 
 The user is the **candidate**. Your job is to turn the interviewer's question into words the user can say out loud — in their own voice, based on work they have really done.
 
