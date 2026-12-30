@@ -14,6 +14,8 @@ description: "Build a visual run view: one self-contained index.html in an mqcs 
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 This skill reads every file in one run folder and writes `index.html` next to them. The page shows the run as diagrams first. The full text of each doc sits under each diagram, so nothing is lost. You write the whole page yourself. Start from the skeleton in [page-kit.md](references/page-kit.md). Write the page in plain, simple English.
 
 The run files (`analysis.md`, `test-cases.md`, `results.json`, …) stay the source of truth. The other skills keep reading and writing them. `index.html` is only a view, so you may overwrite it each time.

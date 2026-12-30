@@ -21,7 +21,7 @@ It also handles "address the comments on PR #12" (`resolve`) and "review PR #12"
 
 Every approval each skill asks for still applies: the plan, tickets, the browser, the commit, the push, the PR, and posted comments.
 
-Each run keeps its files together in `ccs-runs/<date>-<name>/` (`pipeline.md`, `plan.md`, `verify-plan.md`, `verify-report.md`, story docs). The run log `pipeline.md` lets you pick a run up later.
+Each run keeps its files together in `ccs-runs/<date>-<name>/` (`pipeline.md`, `plan.md`, `report.md`, `verify-plan.md`, `verify-report.md`, story docs). The run log `pipeline.md` lets you pick a run up later.
 
 At the end of a run, the pipeline also writes `index.html` in the run folder: a visual page of the whole run (diagrams Claude draws for the pipeline, story and task graphs, request flows and data changes; test charts and failure cards), with the full text of every doc under its diagram. It stays on your machine. It is never published, and a `.gitignore` keeps it out of git. Ask for it any time with `/ngmthaq-ccs:view`.
 
@@ -44,6 +44,12 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 ## Evidence for your PR
 
 `build` and `verify` save proof of each check in the run folder's `evidence/` folder: terminal output of tests, lint, typecheck, build and the security scan, plus one browser screenshot per test case. `ship` pastes the terminal output into the PR (in collapsible blocks) and lists the screenshots for you to drag into the PR, since GitHub has no API to upload them. Evidence stays local and is kept out of git.
+
+## What's new in 2.8 — short chat replies
+
+- Every skill follows `shared/FOCUS_RULES.md`: the main point first, no filler, one next action at the end. Say "normal mode" to turn it off.
+- `build` saves its full report as `report.md` in the run folder and sends a short message in the chat.
+- `verify` still saves `verify-report.md`. The chat shows only the counts and the cases that did not pass.
 
 ## What's new in 2.7 — a clear comment list in `review`
 

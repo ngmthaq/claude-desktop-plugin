@@ -15,6 +15,8 @@ model: opus
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 > **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write — chat messages, questions, plans, reports, and generated docs.
 
 > **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
@@ -82,7 +84,7 @@ Load and follow each stage's own skill. Track the stages in the todo list (TodoW
    - posting review comments or replies (`review`, `resolve`).
    When the user says "auto", only the content reviews inside `plan` steps 1–5 may be shown together in one message instead of one by one.
 4. **Did `plan` make several stories?** Show the story list with points and ask which story to build first (suggest the first one with no "blocked by" link). Build **one story per round** (build → verify → commit → ship). Then ask before the next story.
-5. **Does `verify` have FAIL cases?** Show the report. Ask: _"Start a fix round for the FAIL cases?"_ On "yes", run `build` with the report as a `bug` request, then run `verify` again for the failed cases only. Use the loop guard of `build`: after 2 fix rounds that still fail, stop and ask the user.
+5. **Does `verify` have FAIL cases?** The short chat message from `verify` already lists them, so do not paste the report again. Ask: _"Start a fix round for the FAIL cases?"_ On "yes", run `build` with the report as a `bug` request, then run `verify` again for the failed cases only. Use the loop guard of `build`: after 2 fix rounds that still fail, stop and ask the user.
 6. **Skip `verify`** when the change has no UI, when `Playwright Check` is `None` and the user did not ask for a browser test, or when the user says no to the browser. Write the reason in the run log.
 
 ## Step 5 — Commit (between build and ship)

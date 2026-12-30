@@ -8,6 +8,8 @@ model: opus
 
 > **Session title:** once the request is clear, rename the session `fcf · <A> vs <B>` if a rename tool exists. Skip silently otherwise.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 ```
 ideas ─▶ creature A + B ─▶ moves ─▶ arena ─▶ fight.json ─▶ test shot + time estimate ─▶ blockout ─▶ acts ─▶ sound ─▶ final ─▶ publish
 ```

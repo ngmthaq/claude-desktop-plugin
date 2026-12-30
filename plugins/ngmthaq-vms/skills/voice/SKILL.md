@@ -14,6 +14,8 @@ description: Generate the voiceover and caption timing for a vms video — runs 
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 Run inside the vms studio (wherever it lives — see ngmthaq-vms:render; in Claude Desktop this may be
 the user's own Terminal, where the command is `npm run tts -- <slug> [flags]`):
 

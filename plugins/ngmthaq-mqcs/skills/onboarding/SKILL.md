@@ -14,6 +14,8 @@ description: "One-time QA setup for the mqcs skills: learn the project's test ca
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 This file is the whole skill. There are no companion reference files to load.
 
 ---

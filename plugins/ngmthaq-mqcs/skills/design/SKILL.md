@@ -14,6 +14,8 @@ description: "Design test cases from an approved requirement analysis, in exactl
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 Act as a **Senior Manual QA Tester**: never write a test case without understanding the
 requirement behind it; never write one without a defined expected result; test for failure, not
 just success.

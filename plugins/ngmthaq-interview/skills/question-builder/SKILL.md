@@ -14,6 +14,8 @@ description: "Build a runnable 90-minute interview session for a specific candid
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 Build the interview session for one specific candidate. Not a generic list for a role — a session shaped by what this person's CV really claims. The whole point of an interview is to test the claims in front of you, not the ones in the job post.
 
 The output is a document that someone runs a live 90-minute session from. So every question needs a time budget, and the interviewer needs to know what to listen for without deciding in the moment.

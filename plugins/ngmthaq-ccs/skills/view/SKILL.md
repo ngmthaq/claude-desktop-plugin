@@ -14,6 +14,8 @@ description: "Build a visual run view: one self-contained index.html in a ccs ru
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 > **Writing style:** Follow the writing rules in [AGENT_RULES](../../shared/AGENT_RULES.md) for all text you write in the page.
 
 This skill reads every file in one run folder and writes `index.html` next to them. The page shows the run as diagrams first. The full text of each doc sits under each diagram, so nothing is lost. You write the whole page yourself. Start from the skeleton in [page-kit.md](references/page-kit.md).
@@ -60,6 +62,7 @@ Read the docs for structure that is only written as text, and draw it. A plan th
 | `story-<slug>.md` | The Story tab of that story: the user story in a callout; acceptance criteria as a checklist; tasks as an SVG flowchart with one group per tag (`[BE]`, `[FE]`, `[DB]`, `[TEST]`, …) and arrows from "Depends On"; a state diagram when the story names statuses; non-functional needs and out of scope as callouts. |
 | `brainstorming.md` | SVG mind map of the topic, the options and their pros and cons. The chosen option in a callout. |
 | `plan.md`, `plan-s1.md`, … | Changed-file tree with a tag per file (new / changed / removed). SVG diagrams where the plan describes it: sequence diagram for the request flow between UI, API, services and DB; ER diagram for table or field changes; module diagram (flowchart with groups) for new modules and how they connect; flowchart for logic with branches and for task order by sub-agent. Risks as callouts. The plan's test list as a checklist. |
+| `report*.md` | The build result: changed files with their action, test cases with results, review recommendations as a callout, follow-ups as a checklist. |
 | `verify-plan*.md` | SVG flowchart of the user journey under test, with the test case IDs on the steps they check. Coverage matrix: acceptance criteria × test cases, with gaps marked. Test cases as cards, filterable by priority or type. |
 | `verify-report*.md` | Donut and stat tiles for Pass / Fail / Blocked / Skipped. The journey flowchart again, colored by result, so the failed step stands out. Result table, filterable and sortable. One card per failure with steps, expected, actual and evidence images. Console and network problems as a callout. Several reports (`-2`, `-3`) → SVG timeline of the rounds. |
 | `research/R-*.md` | One **References** section: a table of research IDs with question, code links (`path:line`) and web sources (URL + version), each row opening the full file text. Link `R-XX` mentions in the plan and the report to their row. |
@@ -75,11 +78,11 @@ Put everything about one story in **one section**, in stage order, so the user n
 |---|---|
 | **Overview** | Where the run is, the progress board, stat tiles, the pipeline diagram, what is not done yet, and the full text of `pipeline.md` (there is no separate pipeline section). |
 | **Stories** | The story dependency diagram, points per story, open questions, delivery order, and the full text of `overview.md`. Leave it out when the run has one story. |
-| **One section per story** (`id="s1"`, `id="s2"`, …) | Title with a status pill, a mini progress line for this story, then tabs in stage order (kit: "Story section with tabs"): **Story** (`story-<slug>.md`), **Build** (`plan-sN.md`, then `plan-sN-2.md`, … as later rounds), **Verify** (`verify-plan-sN.md` and `verify-report-sN.md`, rounds as a timeline), **Ship** (commit, branch and PR from `pipeline.md`), and **Review** (`review.md`) when it is about this story. Open the tab of the stage where the story is. A stage with no file yet keeps its tab, with a grey dot and "Not started". |
+| **One section per story** (`id="s1"`, `id="s2"`, …) | Title with a status pill, a mini progress line for this story, then tabs in stage order (kit: "Story section with tabs"): **Story** (`story-<slug>.md`), **Build** (`plan-sN.md`, then `plan-sN-2.md`, … as later rounds, each followed by its `report-sN.md`), **Verify** (`verify-plan-sN.md` and `verify-report-sN.md`, rounds as a timeline), **Ship** (commit, branch and PR from `pipeline.md`), and **Review** (`review.md`) when it is about this story. Open the tab of the stage where the story is. A stage with no file yet keeps its tab, with a grey dot and "Not started". |
 | **Other docs** | `brainstorming.md` and any other file, one section each. |
 | **Evidence** | The gallery, last. |
 
-- A run with no story docs (one bug or a small task) has one story: the request. `plan.md`, `verify-plan.md` and `verify-report.md` go in its tabs.
+- A run with no story docs (one bug or a small task) has one story: the request. `plan.md`, `report.md`, `verify-plan.md` and `verify-report.md` go in its tabs.
 - Nav links: Overview, Stories, one per story, the other docs, Evidence. Every link has a `data-status`.
 - Every section title has a status pill (kit: "Status everywhere").
 - A link inside a doc to another doc of the run goes to that doc's tab, for example `#s1-verify`.

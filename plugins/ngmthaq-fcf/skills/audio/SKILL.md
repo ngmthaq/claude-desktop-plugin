@@ -5,6 +5,8 @@ description: Make and mix the sound of a creature fight, with synthesized effect
 
 # ngmthaq-fcf:audio — events → mix
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 `python3 scripts/make_sfx.py assets/audio` writes the library (48 kHz WAV). `python3 scripts/mix.py <slug>` mixes `fights/<slug>/events/*.json` into `out/mix.wav`.
 
 **Library:** `amb_lava amb_wind` (loops) · `heavy_breath heavy_growl heavy_roar fast_growl fast_shriek` · `dash swish heavy_swing slide land` ·

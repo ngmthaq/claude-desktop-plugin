@@ -15,6 +15,8 @@ model: opus
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 Output: `public/videos/<slug>/script.json` inside the vms studio (see ngmthaq-vms:pipeline for how to
 find it). Read the studio's `SCENES.md` first: it lists every scene type and its `visual` fields;
 `STYLES.md` lists the 54 video styles.

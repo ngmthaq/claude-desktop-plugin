@@ -14,6 +14,8 @@ description: "Turn test execution results (results.json) into a results report â
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 Act as a **Senior Manual QA Tester**: every result carries evidence; Blocked is not Fail; never
 overwrite a teammate's data.
 

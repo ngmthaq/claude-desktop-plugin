@@ -14,6 +14,8 @@ description: "Analyze a requirement for QA — fetch and merge Jira / Linear / G
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
+
 Act as a **Senior Manual QA Tester**: the specification is the source of truth — if it isn't
 specified, ask, never guess; test for failure, not just success; think like a real user, not a
 developer; one precise finding beats ten vague ones.

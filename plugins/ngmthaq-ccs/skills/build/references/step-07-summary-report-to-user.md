@@ -1,10 +1,31 @@
 # Step 7 — Summary Report to User
 
-When the review is `accepted`, the Root Agent sends a report to the user **as a chat message**. Use the template below. Take every fact from the sub-agent results (Step 5) and the review (Step 6). Do not make anything up.
+When the review is `accepted`, the Root Agent does two things:
+
+1. **Save the full report** as `report.md` in the run folder, with the template below. Use the same suffix as the plan file: `plan-s1.md` → `report-s1.md`, `plan-2.md` → `report-2.md`. Never overwrite an older report.
+2. **Send a short chat message**, with the [Chat Message](#chat-message) format. Do not paste the full report in the chat.
+
+Take every fact from the sub-agent results (Step 5) and the review (Step 6). Do not make anything up.
 
 ---
 
-## Summary Report Template
+## Chat Message
+
+```md
+**Done:** {what works now, in one sentence. For a bug, name the root cause that was fixed.}
+
+- Tests: {n} pass · {n} skipped {name each skipped TC and why}
+- Needs your eye: {skipped checks, open risks, and `medium` recommendations, one line each. Leave this line out if there are none.}
+- Full report: {<run folder>/report.md}
+
+**Next:** {the one next action}
+```
+
+List every item under "Needs your eye", even when there are more than 5. For `low` recommendations, give only the count. Inside `ngmthaq-ccs:pipeline`, leave out the **Next** line.
+
+---
+
+## Full Report Template (`report.md`)
 
 ```md
 # Title: Summary — {short title that matches the original request}
