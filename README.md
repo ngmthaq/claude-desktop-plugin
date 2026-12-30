@@ -15,7 +15,13 @@ Skill packs for Claude Code.
 👉 **Mac or Linux:** [docs/install-macos.md](docs/install-macos.md)
 👉 **Windows:** [docs/install-windows.md](docs/install-windows.md)
 
+## Short, focused replies
+
+Every skill has the same **Focus rules** block: the main point first, no filler, one next action at the end. Say "normal mode" to turn it off. The rules are adapted from [i-have-adhd](https://github.com/ayghri/i-have-adhd) (MIT).
+
 ## For maintainers
+
+The Focus rules block must stay the same in every `SKILL.md`. Change it in all of them together.
 
 Before pushing a change, raise `version` in the plugin's `.claude-plugin/plugin.json` and run `claude plugin validate --strict ./plugins/<name>`.
 

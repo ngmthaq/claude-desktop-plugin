@@ -14,6 +14,17 @@ description: "Build a visual run view: one self-contained index.html in an mqcs 
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
+> **Focus rules (every chat message in this run):** long replies hide the main point from the user.
+>
+> 1. Start with the answer, the result, or the one thing the user must do. No preamble, no recap, no closing pleasantries.
+> 2. One topic per message. Finish the main issue first, then offer a side issue in one line.
+> 3. Number multi-step instructions: one action per step, the fewest steps that work. Keep lists to 5 items, most important first, and say how many more there are.
+> 4. In long work, give one status line, such as `Step 3 of 5 done: login works`. Do not narrate tool calls.
+> 5. For an error, give the cause, then the fix. Give time as a number ("about 10 minutes"), not "some time".
+> 6. End with the one next action, or the questions you need answered. If there is none, stop.
+>
+> **Never cut:** what the user must approve or choose from (plans, test cases, comment lists, dry-runs, scripts), failures, risks and warnings, and any exact output format this skill sets. Files you write keep their full content. If the user asks you to explain, explain in full. "normal mode" turns these rules off.
+
 This skill reads every file in one run folder and writes `index.html` next to them. The page shows the run as diagrams first. The full text of each doc sits under each diagram, so nothing is lost. You write the whole page yourself. Start from the skeleton in [page-kit.md](references/page-kit.md). Write the page in plain, simple English.
 
 The run files (`analysis.md`, `test-cases.md`, `results.json`, …) stay the source of truth. The other skills keep reading and writing them. `index.html` is only a view, so you may overwrite it each time.

@@ -1,11 +1,26 @@
 # Step 6 — Test Report
 
-Send a report to the user **as a chat message**. Use the template below. Take every fact from the test run in Step 5. Do not make anything up.
+Take every fact from the test run in Step 5. Do not make anything up.
 
-Then save the same report in the same run folder as the test plan:
+First save the full report, with the [Test Report Template](#test-report-template), in the same run folder as the test plan:
 
 - Path: `<Runs Folder>/<yyyy-mm-dd>-<slug>/verify-report.md`
 - Use the same suffix as the test plan: `verify-plan-s1.md` → `verify-report-s1.md`, `verify-plan-2.md` → `verify-report-2.md`.
+
+Then send a short chat message. Do not paste the full report in the chat:
+
+```md
+**Result:** {n} pass · {n} fail · {n} blocked · {n} skipped
+
+- ❌ TC-{id} {title}: expected {…}, got {…}
+- ⚠️ TC-{id} {title}: blocked or skipped because {reason}
+- Console or network problems: {one line. Leave it out if there are none.}
+- Full report: {path to the report file}
+
+**Next:** {the one next action}
+```
+
+List every FAIL, BLOCKED and SKIPPED case, even when there are more than 5. Do not list the PASS cases. Inside `ngmthaq-ccs:pipeline`, leave out the **Next** line.
 
 ---
 
