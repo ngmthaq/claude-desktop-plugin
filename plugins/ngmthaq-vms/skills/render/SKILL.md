@@ -14,7 +14,7 @@ description: Build and render vms animated videos with Remotion (React + Motion 
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
-> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) and follow it in every chat message: main point first, no filler, one next action at the end.
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
 
 ## The studio
 A Remotion project (template in this skill's `assets/studio/`; the skill's base directory is shown

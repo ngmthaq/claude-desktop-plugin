@@ -5,7 +5,7 @@ description: Choreograph a 3-5 minute fight between two approved creatures as a 
 
 # ngmthaq-fcf:fight — creatures + arena → shot list
 
-> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) and follow it in every chat message: main point first, no filler, one next action at the end.
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
 
 Output: `fights/<slug>/fight.json`.
 

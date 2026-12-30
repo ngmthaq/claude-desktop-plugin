@@ -5,7 +5,7 @@ description: Prepare a finished creature fight for YouTube, with titles, descrip
 
 # ngmthaq-fcf:publish — video → upload kit
 
-> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) and follow it in every chat message: main point first, no filler, one next action at the end.
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
 
 Write `fights/<slug>/out/publish.md` in English for an international audience, unless the user names another language. Add a short translation next to it when the user works in another language:
 - **5 titles**, under 60 characters, using the creatures' own names or powers. Never use the name of a game, show or character in titles, tags, thumbnail or

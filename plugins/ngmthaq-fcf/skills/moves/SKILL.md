@@ -5,7 +5,7 @@ description: Give a creature 8-10 original fighting moves and draw each one, as 
 
 # ngmthaq-fcf:moves — creature → 8-10 drawn moves
 
-> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) and follow it in every chat message: main point first, no filler, one next action at the end.
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
 
 ## Write the set
 Read `creatures/<id>/creature.json`. Every move must grow from the creature's own features, power or weight: if

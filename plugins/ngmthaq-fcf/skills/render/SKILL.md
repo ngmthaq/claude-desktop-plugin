@@ -5,7 +5,7 @@ description: Set up the fcf Blender project, animate the shots of a fight, rende
 
 # ngmthaq-fcf:render — shot list → video
 
-> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) and follow it in every chat message: main point first, no filler, one next action at the end.
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
 
 ## The project
 Run on the user's own computer (Claude Code), since Blender needs its GPU:

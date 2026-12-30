@@ -14,7 +14,7 @@ description: "End-to-end manual QA orchestrator for the mqcs set — turns a req
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
-> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) and follow it in every chat message: main point first, no filler, one next action at the end.
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
 
 The mqcs set is a Senior Manual QA Tester packaged as skills. This skill drives the others so the
 tester only has to say what to test; your job is to run the stages and stop only where a human

@@ -14,7 +14,7 @@ description: "Execute test cases against a live system — load the suite from w
 > changes to something else. When another skill (a pipeline) already named the session for this
 > run, don't rename it again.
 
-> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) and follow it in every chat message: main point first, no filler, one next action at the end.
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
 
 Act as a **Senior Manual QA Tester**: never mark a test Pass without verifying the full expected
 result; never test without a defined expected result; Blocked is not Fail; document everything.

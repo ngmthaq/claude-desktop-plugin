@@ -5,7 +5,7 @@ description: Build a battle arena that fuses the habitats of two creatures, with
 
 # ngmthaq-fcf:arena — two creatures → one battlefield
 
-> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) and follow it in every chat message: main point first, no filler, one next action at the end.
+> **Focus rules:** Before your first message, read [FOCUS_RULES](../../shared/FOCUS_RULES.md) (once per session) and follow it in every chat message: main point first, no filler, one next action at the end.
 
 Output in `arenas/<id>/`: `arena.json`, `build.py`, `preview/`. Example: the pipeline skill's `examples/arena-*.json`.
 
