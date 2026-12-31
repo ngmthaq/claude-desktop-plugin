@@ -13,7 +13,7 @@ The pipeline works out which stages the request needs and runs them in order:
 1. `onboarding`, if the project has not been set up yet.
 2. `plan`, for big work. Stories are then built one per round.
 3. `build`, which writes the code.
-4. `verify`, for UI changes.
+4. `verify`, which runs the browser, E2E and simulator test cases.
 5. A commit.
 6. `ship`, which opens the PR.
 
@@ -32,8 +32,8 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 | `ngmthaq-ccs:pipeline` | Takes a ticket, bug or epic from request to pull request by running the skills below in order. |
 | `ngmthaq-ccs:onboarding` | Researches a project and writes short `PROJECT_OVERVIEW.md` and `CODING_CONVENTIONS.md` files that every other ccs skill reads. |
 | `ngmthaq-ccs:plan` | Plans an epic or story. It brainstorms with you, splits the work into stories and dev tasks, estimates in Fibonacci story points, writes a doc per story, and can create tickets in Jira, Linear or GitHub Issues. Never writes code. |
-| `ngmthaq-ccs:build` | Spec-driven multi-agent development on 3 model tiers. Haiku researchers collect the facts; Opus brainstorms with you and writes a Code Spec and numbered Test Cases (`TC-01`, …) for your approval; Sonnet writes the code and test files to that spec; Haiku runs the simple CLI checks and an Opus browser runner runs the browser/simulator checks; failures go back to Sonnet (max 2 tries), then to Opus to revise the spec. Opus reviews and reports. It only starts when you ask for it, or when the pipeline or `resolve` runs it. |
-| `ngmthaq-ccs:verify` | Tests a web app in a real browser, after asking permission. It writes a test plan, gets your approval, runs it, and reports Pass / Fail / Blocked with evidence. Never changes code. |
+| `ngmthaq-ccs:build` | Spec-driven multi-agent development on 3 model tiers. Haiku researchers collect the facts; Opus brainstorms with you and writes a Code Spec and numbered Test Cases (`TC-01`, …) for your approval; Sonnet writes the code and test files to that spec; Haiku runs the CLI checks (unit and integration tests, lint, typecheck, build); failures go back to Sonnet (max 2 tries), then to Opus to revise the spec. Opus reviews and reports. Browser, E2E and simulator cases are planned here and run in `verify`. It only starts when you ask for it, or when the pipeline or `resolve` runs it. |
+| `ngmthaq-ccs:verify` | The only skill that opens a browser or simulator to test, after asking permission. After `build`, it runs the test cases you already approved there. On its own, it writes a test plan and gets your approval first. An Opus browser runner runs the cases, and it reports Pass / Fail / Blocked with evidence. Never changes code. |
 | `ngmthaq-ccs:ship` | Opens a PR/MR with a fully filled template, built from your commits, the ticket and the plan. |
 | `ngmthaq-ccs:review` | Reviews a PR with a correctness pass (modelled on Claude Code's `/code-review`), clean-code, security-scanner and AAA-testing checks. It shows one comment list, sorted by priority, that says which comments to post. You pick, and it posts them as file + line comments. |
 | `ngmthaq-ccs:resolve` | Fixes reviewer comments through `build`, then replies to and resolves each fixed thread. |
@@ -44,6 +44,16 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 ## Evidence for your PR
 
 `build` and `verify` save proof of each check in the run folder's `evidence/` folder: terminal output of tests, lint, typecheck, build and the security scan, plus one browser screenshot per test case. `ship` pastes the terminal output into the PR (in collapsible blocks) and lists the screenshots for you to drag into the PR, since GitHub has no API to upload them. Evidence stays local and is kept out of git.
+
+## What's new in 2.9 — each check runs once
+
+- `build` runs only the CLI checks. `verify` runs every `browser`, `e2e` and `simulator` case. Before, both opened the browser for the same UI change.
+- `build` still plans those cases and writes the E2E files. It marks them `DEFERRED`, and its report lists them as not run yet. `verify` takes them over with the same `TC-XX` IDs.
+- You approve each case once. `verify` asks again only for cases it adds or changes. It still asks before it opens a browser.
+- A `FAIL` in `verify` goes through a short fix round in `build`: fix, CLI re-run, review, then `verify` again. No new plan unless the spec must change.
+- `resolve` runs `verify` before it pushes.
+- `build` now follows `Playwright Check: None` and plans no browser cases.
+- The browser runner's role file moved to `skills/verify/agents/party-mode-browser-runner.md`.
 
 ## What's new in 2.8 — short chat replies
 
@@ -100,7 +110,7 @@ At the end of a run, the pipeline also writes `index.html` in the run folder: a 
 | `web-test` | `verify` |
 | `pull-request create` / `review` / `resolve` | `ship` / `review` / `resolve` |
 
-The sub-agent role names (`party-mode-developer`, `party-mode-tester`, `party-mode-researcher`) are unchanged, so the agent files from ai-kit still match. 2.4 adds `party-mode-runner`; 2.6 adds `party-mode-browser-runner`. If you keep named agent files from ai-kit, copy the updated role files from `skills/build/agents/` over them: the per-call `model` param already routes them to the right tier, but the old tester file still says to run tests.
+The sub-agent role names (`party-mode-developer`, `party-mode-tester`, `party-mode-researcher`) are unchanged, so the agent files from ai-kit still match. 2.4 adds `party-mode-runner`; 2.6 adds `party-mode-browser-runner`. If you keep named agent files from ai-kit, copy the updated role files from `skills/build/agents/` and `skills/verify/agents/` over them: the per-call `model` param already routes them to the right tier, but the old tester file still says to run tests.
 
 ## What it runs and sends
 

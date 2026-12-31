@@ -17,7 +17,8 @@ Every ccs skill that saves evidence follows this file.
 
 - `<nn>` is a 2-digit counter in run order: `01`, `02`, …
 - `<slug>` is 1–4 words, lowercase-hyphenated. For example `03-test-cart-total.txt`.
-- A fix round adds files. It never overwrites old ones.
+- A fix round adds files. It never overwrites old ones. The second run of a browser case adds `-r2`, the third `-r3`: `TC-05-login-r2.png`.
+- `build` writes only `terminal/`. `verify` writes `browser/`, and `terminal/` for E2E suites. One piece of work uses one set of `TC-XX` IDs, so a file name always points to one case.
 - Create the folders if they do not exist.
 
 Evidence stays local. Add the line `evidence/` to the run folder's `.gitignore` (create it if missing). Never commit evidence files.
@@ -30,7 +31,7 @@ Save the output of each check you rely on:
 
 | Kind        | Examples                                           |
 | ----------- | -------------------------------------------------- |
-| `test`      | unit, integration, e2e test runs                   |
+| `test`      | unit, integration (build), e2e (verify) test runs  |
 | `lint`      | eslint, ruff, golangci-lint                        |
 | `typecheck` | `tsc --noEmit`, mypy                               |
 | `build`     | `npm run build`, `go build`, `cargo build`         |

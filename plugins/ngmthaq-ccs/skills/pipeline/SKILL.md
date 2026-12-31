@@ -21,7 +21,7 @@ model: opus
 
 > **Project context:** Before step 1, load `PROJECT_OVERVIEW.md`, `CODING_CONVENTIONS.md`, and `AGENT_RULES.md` as told in [Project Context](../../shared/PROJECT_CONTEXT.md). That file also says where to save the files this skill makes.
 
-> **Model routing:** the pipeline and every stage's lead run on **Opus** (this skill sets `model: opus` when you type `/ngmthaq-ccs:pipeline`; if the session is not on Opus, tell the user once to run `/model opus`). Research goes to **Haiku** researchers, code and test files to **Sonnet**, simple CLI checks (unit / integration tests, lint, typecheck, build) to **Haiku** runners, and e2e / browser / simulator checks to an **Opus** browser runner — see [build → Model Routing](../build/SKILL.md#model-routing). Keep the lead's context small: pass file paths between stages, not file contents.
+> **Model routing:** the pipeline and every stage's lead run on **Opus** (this skill sets `model: opus` when you type `/ngmthaq-ccs:pipeline`; if the session is not on Opus, tell the user once to run `/model opus`). Research goes to **Haiku** researchers, code and test files to **Sonnet**, simple CLI checks (unit / integration tests, lint, typecheck, build) to **Haiku** runners, and e2e / browser / simulator cases to the **Opus** browser runner of `verify` — see [build → Model Routing](../build/SKILL.md#model-routing). Keep the lead's context small: pass file paths between stages, not file contents.
 
 This skill runs the other ngmthaq-ccs skills in order, so the user only says **what** they want. Each stage still follows its own skill file. The pipeline adds only the order, the hand-over between stages, and a run log.
 
@@ -29,7 +29,7 @@ This skill runs the other ngmthaq-ccs skills in order, so the user only says **w
 request ─► [onboarding] ─► [plan] ─► build ─► [verify] ─► commit ─► ship
                                        ▲          │
                                        └─ fix ────┘ (FAIL cases, after the user's "yes")
-PR comments ─► resolve ─► [verify] ─► push
+PR comments ─► resolve (build ─► [verify] ─► push)
 PR link ─► review
 ```
 
@@ -43,11 +43,11 @@ Do not ask when the request is clear. Ask one short question only when it is not
 
 | The user says…                                            | Stages                                                           |
 | --------------------------------------------------------- | ---------------------------------------------------------------- |
-| "implement / fix / build {ticket or text}" (small enough) | build → verify (if UI) → commit → ship                           |
+| "implement / fix / build {ticket or text}" (small enough) | build → verify (if needed, rule 6) → commit → ship               |
 | "build epic {key}" / a big story                          | plan → then, for each story the user picks: the row above        |
 | "plan / break down / estimate {epic or story}"            | plan only                                                        |
-| "fix the failed web tests in {report}"                    | build (bug, from the report) → verify (failed cases) → commit    |
-| "address / resolve the comments on PR {n}"                | resolve → verify (if UI) → push                                  |
+| "fix the failed web tests in {report}"                    | build (verify fix round) → verify (failed cases) → commit        |
+| "address / resolve the comments on PR {n}"                | resolve (it runs verify itself, before its push)                 |
 | "review PR {n}"                                           | review only                                                      |
 | "test {page} in the browser"                              | verify only                                                      |
 
@@ -75,21 +75,27 @@ Update it after each stage.
 Load and follow each stage's own skill. Track the stages in the todo list (TodoWrite) as well as in the run log. The pipeline only adds these rules:
 
 1. **No "go on to the next skill?" questions.** The request already says how far to go. When a stage ends, start the next one. Do not tell the user to run another slash command.
-2. **Hand over the facts.** Give each stage the run folder path and what the last one made: the ticket and the story doc to `build`; the plan file and the changed pages to `verify` (its test cases come from the plan's acceptance criteria); the plan file, the ticket, the test report and the `evidence/` folder to `ship`.
+2. **Hand over the facts.** Give each stage the run folder path and what the last one made: the ticket and the story doc to `build`; the plan file and the changed pages to `verify` (it takes over the plan's `DEFERRED` cases with the same IDs); the plan file, the ticket, the test report and the `evidence/` folder to `ship`.
 3. **Keep every gate of every stage.** The pipeline never skips an approval that a stage asks for. These are always required, also when the user says "auto" or "do not ask":
    - the plan approval in `build` (no code before it);
    - creating or changing tickets (`plan`, step 6);
-   - opening a browser (`verify`, step 1) and the test case approval (`verify`, step 4);
+   - opening a browser (`verify`, step 1), and the approval of every test case that is new or changed in `verify` (step 4). Cases taken over unchanged were approved with the plan in `build`;
    - the commit (Step 5 below), any `git push`, and creating the PR;
    - posting review comments or replies (`review`, `resolve`).
    When the user says "auto", only the content reviews inside `plan` steps 1–5 may be shown together in one message instead of one by one.
 4. **Did `plan` make several stories?** Show the story list with points and ask which story to build first (suggest the first one with no "blocked by" link). Build **one story per round** (build → verify → commit → ship). Then ask before the next story.
-5. **Does `verify` have FAIL cases?** The short chat message from `verify` already lists them, so do not paste the report again. Ask: _"Start a fix round for the FAIL cases?"_ On "yes", run `build` with the report as a `bug` request, then run `verify` again for the failed cases only. Use the loop guard of `build`: after 2 fix rounds that still fail, stop and ask the user.
-6. **Skip `verify`** when the change has no UI, when `Playwright Check` is `None` and the user did not ask for a browser test, or when the user says no to the browser. Write the reason in the run log.
+5. **Does `verify` have FAIL cases?** The short chat message from `verify` already lists them, so do not paste the report again. Ask: _"Start a fix round for the FAIL cases?"_ On "yes", run `build`'s [Verify fix round](../build/references/step-04-delegation-to-sub-agents.md#verify-fix-round) with the plan and the report (no new plan, no new approval, unless the spec must change), then run `verify` again for the failed cases only. After 2 fix rounds that still fail, stop and ask the user.
+6. **When to run `verify`:**
+   - The plan has `DEFERRED` cases → always run it. They were not tested in `build`.
+   - No `DEFERRED` cases, but the UI changed → run it, unless `Playwright Check` is `None` and the user did not ask for a browser test.
+   - No `DEFERRED` cases and no UI change → skip it.
+   - The user says no to the browser → skip it.
+
+   When you skip it, write the reason in the run log. If `DEFERRED` cases were not run, name them in the run log, in the final summary, and to `ship`. Never call them passed.
 
 ## Step 5 — Commit (between build and ship)
 
-`ship` needs committed changes. After the `build` review is `accepted`:
+`ship` needs committed changes. After the `build` review is `accepted`, and `verify` is done or skipped (rule 6):
 
 1. Show `git status` in short form and the files from the `build` summary. If there are changes that `build` did not make, list them and ask whether to leave them out.
 2. Suggest a branch (if the user is on the target branch): `<type>/<ticket-key>-<short-name>`, for example `feat/PROJ-123-export-report`. Follow `CODING_CONVENTIONS.md` if it has branch rules.
@@ -116,7 +122,7 @@ If the user says "go on with the export run" or "build the next story", find the
 
 ## Constraints
 
-- **The pipeline does not write code, create test files, run tests, or research the codebase itself.** Only the Sonnet developer and tester sub-agents of `build` write code and tests. Only the Haiku runner runs the CLI checks, and only the Opus browser runner runs the browser / simulator checks. Only Haiku researchers search the codebase.
+- **The pipeline does not write code, create test files, run tests, or research the codebase itself.** Only the Sonnet developer and tester sub-agents of `build` write code and tests. Only the Haiku runner of `build` runs the CLI checks, and only the Opus browser runner of `verify` runs the e2e / browser / simulator cases. Only Haiku researchers search the codebase.
 - **One story per round.** Never build many stories in one `build` round.
 - **No hidden failures.** A stage that ends `incomplete`, `blocked`, or with FAIL cases is shown to the user and written in the run log.
 - **No AI attribution** in commits, PR titles, descriptions, or comments (see the [Output Rules](../../shared/AGENT_RULES.md#output-rules)).

@@ -10,7 +10,7 @@ Only **after** the user approves, save the plan as `plan.md` in the **run folder
 - Example: `ccs-runs/2026-12-01-handle-send-registration-mail/plan.md`
 - One story from a plan's `overview.md`: `plan-s<n>.md` in that story's run folder. A later planning round: `plan-2.md`, `plan-3.md`, …
 
-If the `Test Cases` have `browser` or `simulator` cases, ask in the same message whether the Opus browser runner may open a browser or simulator (see [Browser Rules](../../../shared/BROWSER_RULES.md)). Save the answer in the plan. With a "no", those cases are `SKIPPED` in build and go to `ngmthaq-ccs:verify`.
+If the `Test Cases` have `e2e`, `browser` or `simulator` cases, say so in the same message: _"These cases run later, in `verify`: TC-05, TC-06."_ The user's approval covers these cases too, so `ngmthaq-ccs:verify` does not ask again for a case it runs unchanged. Do not ask for browser permission here. Verify asks for it before it opens anything.
 
 Then go to **Step 4**.
 

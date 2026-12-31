@@ -6,6 +6,18 @@ Before you write any test case, make the test goal clear with the user. Brainsto
 
 ---
 
+## From a build plan: take over, do not start again
+
+When the build plan has `DEFERRED` cases, use this short path instead of the dialogue below:
+
+1. Read the plan's `Test Cases` and `Deferred to verify` line. Take every `DEFERRED` case as it is, with its ID.
+2. Look for **gaps** only: an acceptance criterion with a visible result that no `TC-XX` (from build or here) covers, or a likely bug from the skim of the changed code (item 5 below). Do not add a browser case for something a passed `unit` or `integration` case already proves.
+3. Ask only what is still missing (for example the target URL or the test account). Nothing missing → no questions.
+
+Then go to **Step 3**.
+
+---
+
 ## Classify the Intent
 
 | Class     | Use it when the user wants to                       |

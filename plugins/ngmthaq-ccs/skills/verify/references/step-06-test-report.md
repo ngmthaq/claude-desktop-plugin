@@ -35,6 +35,7 @@ List every FAIL, BLOCKED and SKIPPED case, even when there are more than 5. Do n
 - Environment: local | dev | staging | production
 - Browser Tool: {tool used}
 - Plan File: {path to the plan file}
+- Build Plan: {path, or "none"}
 
 ---
 
@@ -84,5 +85,6 @@ List every FAIL, BLOCKED and SKIPPED case, even when there are more than 5. Do n
 - Remove secrets and personal data from evidence, as the [Output Rules](../../../shared/AGENT_RULES.md#output-rules) say.
 - **This skill only tests. It never fixes.** Coding is the job of `ngmthaq-ccs:build`.
 - If there are `FAIL` cases, ask the user to run `/ngmthaq-ccs:build` to fix them. Give the path to the report file, so build can use the failures as `bug` requests.
+- **From a build plan:** set the taken-over cases in the build plan's Task List from `DEFERRED` to `DONE` when all of them pass. Leave `DEFERRED` when any did not pass.
 - Do not start build yourself. Do not start developer or tester sub-agents. Do not edit any code. Then **end the session**.
-- **Inside `ngmthaq-ccs:pipeline`:** do not end the session. Give the report file back to the pipeline. The pipeline asks the user about a fix round.
+- **Inside `ngmthaq-ccs:pipeline`:** do not end the session. Give the report file back to the pipeline (or to `resolve`, when it started verify). The pipeline asks the user about a fix round.

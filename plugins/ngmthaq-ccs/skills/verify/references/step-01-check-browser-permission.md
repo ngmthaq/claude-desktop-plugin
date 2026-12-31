@@ -42,6 +42,12 @@ The "yes" is for this session only. Do not save it. Do not change `PROJECT_OVERV
 
 ## 2. Check that a browser tool is available
 
+Check only what the cases need:
+
+- **`browser` or `manual` cases** → a browser tool (below).
+- **`e2e` cases with a test file** → the E2E command from the build plan. The suite opens its own browser, so no browser tool is needed, but the user's "yes" above is.
+- **`simulator` cases** → a simulator tool or the project's simulator command (for example Detox, XCUITest, Maestro). If there is none, mark these cases `BLOCKED — no simulator` and tell the user.
+
 Look for a browser tool in the order of the table in [Browser Rules](../../../shared/BROWSER_RULES.md#which-browser-tool). Some tools are deferred: seeing the name is enough for this check.
 
 - **Found one** → use it for all next steps. Tell the user which one you will use.
@@ -58,7 +64,7 @@ Look for a browser tool in the order of the table in [Browser Rules](../../../sh
 
 Ask the user for anything below that is not clear yet:
 
-- **URL** — the page or app to test (for example `http://localhost:3000`).
+- **URL** — the page or app to test (for example `http://localhost:3000`), or the app and simulator for `simulator` cases. Take it from the build plan when it is there.
 - **Environment** — local, dev, staging, or production. If it is **production**, warn the user that tests can change real data. Ask them to confirm.
 - **Login** — does the test need a logged-in user? If yes, the user must log in in the browser themselves. Never ask for a password in chat.
 

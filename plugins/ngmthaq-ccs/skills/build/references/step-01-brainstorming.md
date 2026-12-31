@@ -4,6 +4,8 @@ When a user prompt comes in, the Root Agent **must first greet the user, classif
 
 > **The Root Agent never does deep research itself.** Every look at the codebase, the project docs, or web docs goes to one or more **read-only Haiku researcher sub-agents** (`party-mode-researcher`, Agent call with `model: haiku`). This keeps the Root Agent's context window free for a big task. The Root Agent talks with the user and reads only the researchers' short summaries. No developer, tester, or runner sub-agent starts at this stage. See [Context Budget](../SKILL.md#context-budget).
 
+> **FAIL cases from verify?** When the request is a verify report for a plan that build made, skip this step and go to the [Verify fix round](./step-04-delegation-to-sub-agents.md#verify-fix-round).
+
 ---
 
 ## Check Task Complexity

@@ -8,6 +8,7 @@ The report must have:
 - **Replied (no code change)** — questions or notes you answered with no code change.
 - **Skipped** — comments you did not act on, each with the reason (already resolved, outdated, praise, out of scope, unclear).
 - **Outstanding** — comments whose fix was `incomplete` / `blocked` in build, and threads left open. Say why. Show these clearly. Never hide them.
+- **Not verified** — browser / E2E / simulator cases that were planned but not run, with the reason. Leave it out if there are none.
 - **PR state** — the pushed branch, the PR/MR link, and counts (resolved / replied / skipped / outstanding).
 
 ## Suggested format

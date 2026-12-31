@@ -98,7 +98,7 @@ Ask the user:
 
 Ask the user:
 
-> "When the UI changes, should the review and tester agents run Playwright (browser) checks?"
+> "When the UI changes, should `verify` check it in a real browser?"
 >
 > - **Always** — Always run them when the UI changes
 > - **None** — Never run them

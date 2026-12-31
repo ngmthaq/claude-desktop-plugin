@@ -1,8 +1,20 @@
 # Step 4 — Approval Gate
 
-Show the full test plan from [Step 3 — Test Plan](./step-03-test-plan.md) to the user **as a chat message**. Then **STOP and wait** for a clear approval (for example "approved", "looks good", "go ahead"). At this point the plan is only in the chat. It is **not** in any file yet.
+## Do you need to ask?
 
-> **DO NOT** open the browser to run tests before the user approves. This gate is required for every planning round.
+| Test cases                                                   | What to do                                                                                          |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| All have `Source: build`, unchanged                          | Already approved in build. Show a short list (ID + title), save the plan, and go to **Step 5**. Do not ask again. |
+| Some are `verify` or `build, changed`                        | Show **only those** in full, list the rest by ID, and wait for approval.                              |
+| No build plan                                                | Show the full test plan and wait for approval.                                                       |
+
+A step marked `⚠️` still needs its own "yes" in Step 5, always.
+
+## Ask
+
+Show the test plan (or the part the table says) from [Step 3 — Test Plan](./step-03-test-plan.md) to the user **as a chat message**. Then **STOP and wait** for a clear approval (for example "approved", "looks good", "go ahead"). At this point the plan is only in the chat. It is **not** in any file yet.
+
+> **DO NOT** open the browser to run tests before the user approves. This gate is required for every new or changed case, in every planning round.
 
 ## Approved
 
