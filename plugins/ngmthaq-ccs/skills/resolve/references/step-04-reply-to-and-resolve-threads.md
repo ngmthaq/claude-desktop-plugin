@@ -1,6 +1,6 @@
 # Step 4 — Reply to and Resolve Threads
 
-When build's review **accepts** the changes for a comment, push the branch. Then reply to that comment's thread and resolve it.
+When build's review **accepts** the changes for a comment, and verify has run its `DEFERRED` cases (see [Step 3](./step-03-resolve-via-build.md#verify-the-deferred-cases-before-any-push)), push the branch. Then reply to that comment's thread and resolve it.
 
 ## Push the changes first
 
@@ -65,7 +65,7 @@ Do not click any other button. If you cannot find a thread, leave it open. Repor
 
 ## Do not resolve when
 
-- Build's review did not accept the change (`incomplete` / `blocked`).
+- Build's review did not accept the change (`incomplete` / `blocked`), or a verify case for it is `FAIL`.
 - The comment is a question the user has not answered yet.
 - You cannot link the change to that exact comment.
 

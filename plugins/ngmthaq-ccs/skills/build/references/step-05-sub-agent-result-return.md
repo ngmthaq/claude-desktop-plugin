@@ -7,7 +7,7 @@ Every sub-agent answers with **one** of the templates below. The templates are s
 | researcher                | haiku  | [Research Result Template](#research-result-template)       |
 | developer, tester         | sonnet | [Implementer Result Template](#implementer-result-template) |
 | runner                    | haiku  | [Run Result Template](#run-result-template)                 |
-| browser runner            | opus   | [Run Result Template](#run-result-template)                 |
+| browser runner (`ngmthaq-ccs:verify` only) | opus | [Run Result Template](#run-result-template) |
 
 If a sub-agent needs more information to go on, it does not guess. It sends back the result and fills in `Open Questions`. The Root Agent finds the answers in the approved spec. If the answer is not written down, it asks the user. Then it starts the sub-agent again with the answers.
 

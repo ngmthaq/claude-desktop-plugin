@@ -8,6 +8,7 @@ When brainstorming has answered every open question, write the test plan. Show i
 
 ## Planning Rules
 
+0. **From a build plan:** copy the `DEFERRED` cases word for word, with the same `TC-XX` IDs, and set `Source` to `build`. New cases get the next free number after the **highest** `TC-XX` in the build plan, never a used one, and `Source` = `verify`. If you must change a build case, set `Source` to `build, changed` and say what changed.
 1. **Plan only when the test goal is clear.** Do not start while any question from [Step 2 — Brainstorming](./step-02-brainstorming.md) is still open.
 2. **Link the plan to real pages and code.** Use real URLs, routes, and file paths. Do not make them up.
 3. **Each test case checks one thing.**
@@ -31,7 +32,8 @@ Fill in every section.
 - Description: {one sentence about what this test run checks}
 - Target URL: {url}
 - Environment: local | dev | staging | production
-- Browser Tool: Claude in Chrome | Playwright MCP
+- Build Plan: {path, or "none"}
+- Browser Tool: Claude in Chrome | Playwright MCP | E2E suite: {command} | {simulator tool}
 - Screen Sizes: {e.g. desktop 1440x900, mobile 390x844}
 
 ---
@@ -67,10 +69,10 @@ Fill in every section.
 
 ## Test Cases
 
-| ID    | Status | Title            | Priority            | Preconditions | Steps                   | Test Data   | Expected Result       |
-| ----- | ------ | ---------------- | ------------------- | ------------- | ----------------------- | ----------- | --------------------- |
-| TC-01 | TODO   | {what it checks} | high - medium - low | {or "none"}   | 1. {action} 2. {action} | {or "none"} | {what the page shows} |
-| …     | …      | …                | …                   | …             | …                       | …           | …                     |
+| ID    | Status | Source         | Type                       | Title            | Priority            | Preconditions | Steps                   | Test Data   | Expected Result       |
+| ----- | ------ | -------------- | -------------------------- | ---------------- | ------------------- | ------------- | ----------------------- | ----------- | --------------------- |
+| TC-01 | TODO   | build - verify | e2e - browser - simulator | {what it checks} | high - medium - low | {or "none"}   | 1. {action} 2. {action} | {or "none"} | {what the page shows} |
+| …     | …      | …              | …                          | …                | …                   | …             | …                       | …           | …                     |
 ```
 
 Status values in `Test Cases`:

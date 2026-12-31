@@ -1,12 +1,20 @@
 # Step 5 — Run Tests in the Browser
 
-The Root Agent hands the approved test cases to **one Opus browser runner** (`party-mode-browser-runner`, Agent call with `model: opus`; role file: [browser runner](../../build/agents/party-mode-browser-runner.md)). Browser checks need judgement, so they never run on Haiku. The browser runner opens the browser and runs each test case. It follows sections 1–4 below, saves the evidence, and returns the [Run Result Template](../../build/references/step-05-sub-agent-result-return.md#run-result-template). The Root Agent reads only that result, updates the plan's `Status` column, and goes to Step 6.
+The Root Agent hands the approved test cases to **one Opus browser runner** (`party-mode-browser-runner`, Agent call with `model: opus`; role file: [browser runner](../agents/party-mode-browser-runner.md)). Browser checks need judgement, so they never run on Haiku. The browser runner opens the browser and runs each test case. It follows sections 1–4 below, saves the evidence, and returns the [Run Result Template](../../build/references/step-05-sub-agent-result-return.md#run-result-template). The Root Agent reads only that result, updates the plan's `Status` column, and goes to Step 6.
 
-In the browser runner's prompt, give: the approved test case table, the target URL, the run folder and `evidence/` paths, and the full paths of `<plugin-dir>/shared/BROWSER_RULES.md`, `<plugin-dir>/shared/EVIDENCE.md`, and this file. Say that the user already allowed the browser (Step 1) and which steps are marked `⚠️`. The browser runner must stop and return before a `⚠️` step; the Root Agent asks the user and then starts it again for the rest.
+In the browser runner's prompt, give: the approved test case table, the target URL, the run folder and `evidence/` paths, the E2E command for cases that have a test file, and the full paths of `<plugin-dir>/shared/BROWSER_RULES.md`, `<plugin-dir>/shared/EVIDENCE.md`, and this file. Say that the user already allowed the browser (Step 1) and which steps are marked `⚠️`. The browser runner must stop and return before a `⚠️` step; the Root Agent asks the user and then starts it again for the rest.
 
 If the browser runner cannot reach the browser tools, the Root Agent drives the browser itself with the same rules and tells the user once.
 
 > Run only the test cases in the approved plan. Do not add, remove, or change test cases during the run. If a test case is wrong, mark it `BLOCKED` and explain why in the report.
+
+**How each type runs:**
+
+| Type                       | How                                                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `e2e`, or any case with a test file | Run the E2E command for those `TC-XX`. Save the output as terminal evidence (`test`). Open the screenshot or trace of each failure. Sections 1 and 2 (steps 1–3) do not apply. |
+| `browser` / `manual`       | By hand in the browser: sections 1 and 2.                                                                                              |
+| `simulator`                | By hand or with the project's simulator command. Section 2 applies, with the app screen instead of the page.                            |
 
 ---
 

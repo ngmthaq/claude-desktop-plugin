@@ -38,7 +38,7 @@ The `.md` files stay the source of truth. Skills keep reading and writing them. 
 Before any diagram, decide the state of the run. The page must answer these first: **where did the run stop, what is done, what is not done yet.**
 
 1. List the stages this run has: from `pipeline.md` when it exists, else from the files (overview → plan, `plan*.md` → build, `verify-*` → verify). Commit and ship come from `pipeline.md` only.
-2. Give each stage a status: ✅ → `done`, 🔄 → `now`, ⬜ → `todo`, ⛔ → `stop`, skipped → `skip`. A stage marked done but with a problem in its output (FAIL cases, review not accepted) is `fail`.
+2. Give each stage a status: ✅ → `done`, 🔄 → `now`, ⬜ → `todo`, ⛔ → `stop`, skipped → `skip`. A test case that is `DEFERRED` in the build plan or report is `todo` until a verify report has its result. Never show it as passed. A stage marked done but with a problem in its output (FAIL cases, review not accepted) is `fail`.
 3. **Where the run is** = the first stage that is `now`, `fail`, `blocked` or `stop`. If there is none, it is the first `todo` stage after the last `done` one (it waits for the user). If every stage is `done`, the run is finished.
 4. **Next step** = what the user must do or decide now, taken from the docs (for example "decide on a fix round for TC-03", "approve the plan of S2"). If the docs do not say, write what the next stage is.
 5. With several stories, find the status of each story at each stage (overview Status column, `plan-sN.md`, `verify-report-sN.md`, `pipeline.md`).

@@ -6,7 +6,7 @@ Fill every section of the template:
 - **Type of Change**: Check the boxes that fit.
 - **Changes Made**: List the real changes from the git diff or plan.
 - **How to Test**: Write clear steps for the reviewer.
-- **Checklist**: Check only what you know is done. Leave the rest for the developer.
+- **Checklist**: Check only what you know is done. Do not check "All tests pass" while a case is `DEFERRED` (planned, but verify did not run it), `FAIL` or `BLOCKED`. List those cases under **How to Test**. Leave the rest for the developer.
 - **Related Issues**: Add ticket or issue links (e.g. `Closes #123`).
 - **Evidence**: Fill it from `<run folder>/evidence/INDEX.md` (see [Evidence](../../../shared/EVIDENCE.md)):
   - **Test & check output** — one `<details>` block per terminal file. The summary line is `<kind> — <result>`. Paste the command, the summary and any failures, plus the exit code. Trim long output. Check again that it has no secrets.

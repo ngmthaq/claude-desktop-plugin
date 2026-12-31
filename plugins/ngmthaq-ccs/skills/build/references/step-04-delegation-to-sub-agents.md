@@ -4,12 +4,13 @@ The Root Agent reads the approved plan and runs this loop:
 
 ```
 4a Write  ── Sonnet developer + tester build the Code Spec and the TC-XX test files
-4b Run    ── Haiku runner runs the CLI TCs (unit, integration, check); Opus browser runner runs the e2e / browser / simulator TCs; both return PASS/FAIL per TC-XX
+4b Run    ── Haiku runner runs the CLI TCs (unit, integration, check), returns PASS/FAIL per TC-XX
+             e2e / browser / simulator TCs are DEFERRED: ngmthaq-ccs:verify runs them
 4c Fix    ── FAIL → Sonnet fixes (max 2 tries per TC-XX, re-run after each) → still FAIL → Opus revises the spec
-          ── all PASS → Step 6 (Review)
+          ── all CLI TCs PASS → Step 6 (Review)
 ```
 
-Start every sub-agent as told in [How to Start a Sub-Agent](../SKILL.md#how-to-start-a-sub-agent), **always with the `model` param**: `sonnet` for developer and tester, `haiku` for the runner (and for any researcher you need on the way), `opus` for the browser runner.
+Start every sub-agent as told in [How to Start a Sub-Agent](../SKILL.md#how-to-start-a-sub-agent), **always with the `model` param**: `sonnet` for developer and tester, `haiku` for the runner (and for any researcher you need on the way).
 
 > **ALWAYS** start a sub-agent. **DO NOT** write code, create test files, or run test suites yourself. (Only when the Agent tool is not available, play each role in turn as told in way 3.)
 
@@ -43,23 +44,19 @@ Handle `Open Questions`, `incomplete`, and `blocked — spec` results as told in
 
 ---
 
-## 4b — Run (Haiku CLI + Opus browser)
+## 4b — Run (Haiku, CLI only)
 
-When the Sonnet results are `complete`, split the `TC-XX` by type and start both runners in the **same tool turn**:
+When the Sonnet results are `complete`, start `party-mode-runner` with `model: haiku` for the `unit`, `integration` and `check` cases.
 
-| TC type                              | Runner                      | `model` | Prompt template |
-| ------------------------------------ | --------------------------- | ------- | --------------- |
-| `unit`, `integration`, `check`       | `party-mode-runner`         | `haiku` | [runner → Delegation Prompt Template](../agents/party-mode-runner.md#delegation-prompt-template) |
-| `e2e`, `browser`, `simulator`        | `party-mode-browser-runner` | `opus`  | [browser runner → Delegation Prompt Template](../agents/party-mode-browser-runner.md#delegation-prompt-template) |
+> Prompt template: [runner → Delegation Prompt Template](../agents/party-mode-runner.md#delegation-prompt-template)
 
-Haiku runs only simple CLI checks. Anything that drives a browser or a simulator — an E2E suite or manual steps — needs judgement and goes to the Opus browser runner.
+- Give it its `TC-XX` with the test command or test file + name, and the build / lint / typecheck / security commands.
+- CLI suites may be split across parallel runners.
+- **Mark every `e2e`, `browser` and `simulator` case `DEFERRED`.** Do not run it, do not open a browser or a simulator, and do not count it as passed. `ngmthaq-ccs:verify` runs it.
+- E2E test files still get a typecheck or lint here, as part of the `check` cases.
+- Read only the runner's result: the `TC-XX` table, failure excerpts, and evidence paths. Do not open full logs. If an excerpt is not enough to route a failure, start a Haiku researcher to read the evidence file and the related code, and answer one question.
 
-- Give the runner its CLI `TC-XX` with the test command or test file + name, and the build / lint / typecheck / security commands.
-- Give the browser runner its `TC-XX` with steps and expected results, the E2E command or `manual`, the target URL / app / simulator, and whether the user allowed a browser/simulator (Step 3).
-- Only one browser runner at a time (one browser session). CLI suites may be split across parallel Haiku runners.
-- Read only the runners' results: the `TC-XX` table, failure excerpts, and evidence paths. Do not open full logs. If an excerpt is not enough to route a failure, start a Haiku researcher to read the evidence file and the related code, and answer one question.
-
-All `TC-XX` `PASS` (or `SKIPPED` with a reason the user accepted) → go to **Step 6**.
+All CLI `TC-XX` `PASS` (or `SKIPPED` with a reason the user accepted) → go to **Step 6**.
 
 ---
 
@@ -67,16 +64,32 @@ All `TC-XX` `PASS` (or `SKIPPED` with a reason the user accepted) → go to **St
 
 For every `TC-XX` that is `FAIL`, keep a fix counter (start at 0). Write it in the plan's Task List.
 
-1. **Route the failure.** From the runner's excerpt or the browser runner's note, decide where the fault is:
+1. **Route the failure.** From the runner's excerpt (in a verify fix round: from the verify report), decide where the fault is:
    - production code does not do what the `CS-XX` says → `developer`;
    - the test file is broken (import, setup, selector, wait) but its expected result matches the spec → `tester`;
    - the spec or the `TC-XX` itself is wrong or cannot be met → skip the tries and go to step 4 below.
 2. **Sonnet fix try.** Raise the counter. Start the routed sub-agent (`model: sonnet`) with `Run: fix try {n}/2` and the `Failure Report` section filled: the failing `TC-XX`, the runner's excerpt, the evidence path, and your one-line note on the likely cause. Group failures that go to the same sub-agent into one prompt.
-3. **Re-run.** Start the same runner again for the failing `TC-XX` — the Haiku runner for CLI cases, the Opus browser runner for e2e / browser / simulator cases — plus the `check` cases on the Haiku runner, to catch new breakage. `PASS` → done for that TC. `FAIL` and counter < 2 → back to step 2. `FAIL` and counter = 2 → step 4.
+3. **Re-run.** Start the Haiku runner again for the failing `TC-XX`, plus the `check` cases, to catch new breakage. `PASS` → done for that TC. `FAIL` and counter < 2 → back to step 2. `FAIL` and counter = 2 → step 4.
 4. **Opus revises the spec.** You (the Root Agent) find out why two fixes did not work. Get any new fact from a Haiku researcher (next free `R-XX`), and cite it in the revised spec. Then change the `Code Spec` and/or `Test Cases` (new `TC-XX` IDs for changed cases; old ones marked `replaced by TC-YY`). Show the change at the approval gate ([Step 3 — Spec revision](./step-03-user-approval-gate.md#spec-revision-after-failures)). After approval, reset the counter and go back to **4a** with the new spec version — only for the changed `CS-XX` / `TC-XX`.
 5. **Loop guard.** After **2 spec revisions** for the same failing behaviour, stop. Show the user the `TC-XX`, both spec versions, and the last failure excerpts. Ask how to go on.
 
 A Sonnet result with `blocked — spec` goes straight to step 4. Never send a third Sonnet fix try.
+
+---
+
+## Verify fix round
+
+Use this short path when `ngmthaq-ccs:verify` returns `FAIL` cases for a plan that build made (the pipeline starts it, or the user runs build with the verify report). The spec is already approved, so do **not** repeat Steps 1–3.
+
+1. **Read** the plan and the `Failures` part of the verify report. The user's "yes" to the fix round is the go-ahead, as long as the spec does not change.
+2. **Route and fix** each `FAIL` as in 4c, steps 1–2. One fix round = one Sonnet fix try, on the same counter per `TC-XX`.
+3. **Re-run the CLI TCs** (4b, all `unit`, `integration` and `check` cases), to catch new breakage. A CLI case that fails now goes through 4c as usual.
+4. **Review** the fix diff ([Step 6](./step-06-review.md)) and **report** ([Step 7](./step-07-summary-report-to-user.md), as the next `report-2.md`).
+5. **Back to verify**, which runs the failed cases again. Build does not run them. Inside the pipeline or `resolve`, that skill starts verify. Outside them, tell the user to run `/ngmthaq-ccs:verify`.
+
+Leave this short path and go to 4c step 4 (revise the spec, new approval) when the spec or the TC is wrong, or when the counter of a `TC-XX` is already 2.
+
+Verify report with no build plan behind it (verify ran alone)? Then it is a normal `bug` request: start at [Step 1](./step-01-brainstorming.md).
 
 ---
 
