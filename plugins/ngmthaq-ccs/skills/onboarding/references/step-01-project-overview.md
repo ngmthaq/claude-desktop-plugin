@@ -82,7 +82,7 @@ Ask the user:
 
 > "Where should the agent keep its run folders (plans, story docs, test reports, run logs)? Default: `ccs-runs/` at the repo root."
 
-Note: each piece of work gets its own sub-folder `<Runs Folder>/<yyyy-mm-dd>-<slug>/` (see [Project Context](../../../shared/PROJECT_CONTEXT.md#where-to-save-files-the-run-folder)).
+Note: each piece of work gets its own sub-folder `<Runs Folder>/<yyyy-mm-dd>-<slug>/` (see [Project Context](../../../shared/PROJECT_CONTEXT.md#where-to-save-files-the-run-folder)). Tell the user in one line that each run is also saved to a private artifact in their claude.ai account, without the evidence files ([Run Storage](../../../shared/RUN_STORAGE.md)).
 
 ## 1.7 — Testing Workflow
 

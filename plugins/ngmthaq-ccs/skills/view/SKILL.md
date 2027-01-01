@@ -1,6 +1,6 @@
 ---
 name: view
-description: "Build a visual run view: one self-contained index.html in a ccs run folder (ccs-runs/<date>-<slug>/) that shows the whole run as diagrams — SVG flowcharts, sequence, state, ER and mind map diagrams drawn by Claude for the hard parts (pipeline, story dependencies, task graph, request flow, data changes, user journey), plus test coverage matrix, Pass/Fail/Blocked charts, failure cards with evidence — with the full text of every doc one click away. Claude writes the page itself from the run's files. It stays on the user's machine and is never published or committed. Use when the user wants to see, view, open or visualize a run, a plan, stories or a test report as a page or diagram, says 'run view', 'xem run', 'xem dạng sơ đồ', 'mở dạng html', types /ngmthaq-ccs:view, and at the end of ngmthaq-ccs:pipeline."
+description: "Build a visual run view: one self-contained index.html in a ccs run folder (ccs-runs/<date>-<slug>/) that shows the whole run as diagrams — SVG flowcharts, sequence, state, ER and mind map diagrams drawn by Claude for the hard parts (pipeline, story dependencies, task graph, request flow, data changes, user journey), plus test coverage matrix, Pass/Fail/Blocked charts, failure cards with evidence — with the full text of every doc one click away. Claude writes the page itself from the run's files. It is never committed, and is shared with nobody: it goes only to the run folder and the run's own private artifact. Use when the user wants to see, view, open or visualize a run, a plan, stories or a test report as a page or diagram, says 'run view', 'xem run', 'xem dạng sơ đồ', 'mở dạng html', types /ngmthaq-ccs:view, and at the end of ngmthaq-ccs:pipeline."
 ---
 
 # View — the run as a visual page
@@ -24,6 +24,7 @@ The `.md` files stay the source of truth. Skills keep reading and writing them. 
 
 ## Step 1 — Find the run folder
 
+- Load a run that is not in the local folder from its artifact ([Run Storage](../../shared/RUN_STORAGE.md)).
 - Use the folder you were given (by `ngmthaq-ccs:pipeline`, or a path the user gives).
 - Else look in the **Runs Folder** (see [Project Context](../../shared/PROJECT_CONTEXT.md#where-to-save-files-the-run-folder), default `ccs-runs/`). Pick the newest folder that matches the user's words. Ask if several match.
 
@@ -100,9 +101,9 @@ Put everything about one story in **one section**, in stage order, so the user n
 - Follow the page rules in the kit: one file, works offline, escaped text, relative image paths, no secrets.
 - For a big run, add the sections in several Edit calls, a few sections each.
 
-## Step 6 — Keep it local
+## Step 6 — Keep it private
 
-- **Never publish it.** Do not upload it as an artifact or send it anywhere. It is a local file only.
+- **Publish it only to the run's own artifact,** never anywhere else: add the `claude:search` meta tag after `<title>`, then sync as told in [Run Storage](../../shared/RUN_STORAGE.md). Images in `evidence/` stay local, so they do not show in the artifact: tell the user to open the local page for them.
 - **Keep it out of git.** If the run folder is inside a git repo, run `git check-ignore -q <run-folder>/index.html`. If git does not ignore it, add a line `index.html` to `<run-folder>/.gitignore` (create the file if needed).
 - Do not commit anything.
 

@@ -24,10 +24,11 @@ Each run gets one folder, so every file of a run sits together and later stages 
   results.json       ← execute  (one record per case)
   results.md         ← report   (+ results.xlsx when the suite is a spreadsheet)
   evidence/          ← execute  terminal/, browser/, desktop/, INDEX.md (see EVIDENCE.md) — never committed
-  index.html         ← view     (local visual page of the run, never committed)
+  index.html         ← view     (visual page of the run, never committed)
 ```
 
 - **Output folder** is the convention's value (Automation Profile). Default: `mqcs-runs/` in the working directory.
+- **Two copies.** Each run is saved in this folder and in a private claude.ai artifact. Read [Run Storage](./RUN_STORAGE.md) before you look for, read or write a run: look in this folder first, and sync the artifact after each stage.
 - **Which run folder.** Use the one you were given (by the pipeline, or a file the user points to: use the folder it is in). Standalone with none given → create a new one with today's date. Tell the user its path.
 - **Older runs** may have files named `d-m-y-h-i-s-<summary>.md`. Several candidates → ask which.
 - **Keep local-only files out of git**: `index.html` and `evidence/` go in the run folder's `.gitignore` (create it if needed).

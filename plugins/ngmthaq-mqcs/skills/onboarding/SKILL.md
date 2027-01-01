@@ -208,6 +208,8 @@ Record only what the user confirms — availability is not permission:
 - **Desktop control** — whether a computer-use MCP is set up, and whether Claude may drive apps at
   all, and which.
 - **Output folder** — where run folders go (default `mqcs-runs/` in the working directory).
+  Tell the user in one line that each run is also saved to a private artifact in their claude.ai
+  account, without the evidence files ([Run Storage](../../shared/RUN_STORAGE.md)).
 - **Postman MCP** — connected or not (`execute` uses it for API tests).
 - **Result write-back** — whether Claude may write execution results back into the suite (comment on
   tickets, fill Status columns), or should only produce a result file.

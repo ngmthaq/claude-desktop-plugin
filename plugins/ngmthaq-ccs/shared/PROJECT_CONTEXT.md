@@ -37,10 +37,11 @@ Every file a ccs skill makes (plans, test plans, reports, run logs, story docs) 
   verify-report.md     ← ngmthaq-ccs:verify (test report)
   review.md            ← ngmthaq-ccs:review (comment list with priorities, then the details)
   evidence/            ← build + verify: terminal output and screenshots for the PR (see EVIDENCE.md, never committed)
-  index.html           ← ngmthaq-ccs:view (local visual page of the run, never committed)
+  index.html           ← ngmthaq-ccs:view (visual page of the run, never committed)
 ```
 
 - **Runs Folder** is the value in `PROJECT_OVERVIEW.md` (default `ccs-runs/`, relative to the repo root). An older overview may have a `Doc Directory` line instead: do not use it, use `ccs-runs/`, and tell the user once to run `/ngmthaq-ccs:onboarding` or rename the line to `Runs Folder`.
+- **Two copies.** Each run is saved in this folder and in a private claude.ai artifact. Read [Run Storage](./RUN_STORAGE.md) before you look for, read or write a run: look in this folder first, and sync the artifact after each stage.
 - **Which run folder.** Use the one you were given (by `ngmthaq-ccs:pipeline`, or a story doc / plan file the user points to: use the folder it is in). Else create a new one with today's date. Tell the user its path.
 - **Several stories in one run folder.** When `build` or `verify` works on one story from the folder's `overview.md`, add the story ID: `plan-s1.md`, `verify-plan-s1.md`, `verify-report-s1.md`.
 - **Never overwrite** an approved file (`index.html` is the one exception: it is only a view, and `ngmthaq-ccs:view` rebuilds it). A new planning round (for example a fix round) adds `-2`, `-3`, …: `plan-2.md`, `verify-report-s1-2.md`.
