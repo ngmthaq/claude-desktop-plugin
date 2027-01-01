@@ -125,7 +125,7 @@ export const city: ShapeDef = {
     const at = useCueAt(v.badge?.cue, 0.65);
     if (!v.badge) return null;
     return (
-      <div style={{ position: "absolute", left: L.padX, top: L.vertical ? L.height * 0.2 : L.unit * 18, transform: `scale(${popIn(frame, at, 10)})`, transformOrigin: "0 50%", background: "rgba(255,255,255,0.1)", backdropFilter: "blur(14px)", border: `1px solid ${t.accent}`, color: "#fff", borderRadius: L.unit * 1.6, padding: `${L.unit * 1}px ${L.unit * 2.2}px`, fontFamily: t.font, boxShadow: `0 0 ${L.unit * 4}px ${t.accent}66` }}>
+      <div style={{ position: "absolute", left: L.padX, top: L.vertical ? L.padTop + L.unit * 22 : L.unit * 18, transform: `scale(${popIn(frame, at, 10)})`, transformOrigin: "0 50%", background: "rgba(255,255,255,0.1)", backdropFilter: "blur(14px)", border: `1px solid ${t.accent}`, color: "#fff", borderRadius: L.unit * 1.6, padding: `${L.unit * 1}px ${L.unit * 2.2}px`, fontFamily: t.font, boxShadow: `0 0 ${L.unit * 4}px ${t.accent}66` }}>
         <span style={{ fontWeight: 800, fontSize: L.unit * 6.5, color: t.accent2, textShadow: `0 0 ${L.unit * 2}px ${t.accent2}` }}>{v.badge.text}</span>
         {v.badge.sub ? <span style={{ fontWeight: 600, fontSize: L.unit * 2.8, marginLeft: L.unit, opacity: 0.85 }}>{v.badge.sub}</span> : null}
       </div>

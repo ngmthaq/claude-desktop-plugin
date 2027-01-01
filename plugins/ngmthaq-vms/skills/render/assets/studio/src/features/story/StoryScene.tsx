@@ -111,12 +111,29 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
   const time = visual.time ?? "day";
   const light = lightPosition(time, W, groundY, pan);
   const actors = visual.characters ?? [];
+  // 9:16: keep standing characters between the side margins through the whole camera move.
+  // (Characters that enter or exit still walk in from / out of the frame on purpose.)
+  const zoomEnd = camera === "zoom" || camera === "focus" ? (L.vertical ? 1.1 : 1.14) : 1.1;
+  const reach = camera === "low" ? 1.22 : camera === "dutch" ? 1.1 * 1.08 : camera === "shake" ? 1.08 : camera === "static" || camera === "pan" ? 1 : zoomEnd;
+  const keepIn = (x: number, size: number, real: boolean) => {
+    if (!L.vertical) return x;
+    const half = real ? size * CREATURE_ASPECT * 0.5 : size * (200 / 260) * 0.4;
+    const swing = camera === "pan" ? L.unit * 8 : camera === "dutch" ? size * 0.09 : 0;
+    // "focus" zooms around the speaker, who may stand left or right of the middle
+    const off = camera === "focus" ? W * 0.2 : 0;
+    const lo = (W / 2 + off - (W / 2 + off - L.padX) / reach + half + swing) / W;
+    return lo >= 0.5 ? 0.5 : Math.min(1 - lo, Math.max(lo, x));
+  };
 
   // resolve each actor's position this frame
   const placed = actors.map((a, i) => {
     const look = { ...(cast[a.id] ?? {}), ...a } as StoryActor & CastMember;
     const kind = (CHARACTER_KINDS.includes(look.kind as CharacterKind) ? look.kind : "rabbit") as CharacterKind;
-    const baseX = a.x ?? (actors.length === 1 ? 0.5 : 0.2 + (0.6 * i) / Math.max(1, actors.length - 1));
+    const real = (look.look ?? (cine ? "real" : "toon")) === "real" && hasCreature(kind);
+    const size = real
+      ? charH * (a.scale ?? 1) * (kind === "tortoise" ? 0.72 : 0.86) * (L.vertical ? 0.9 : 1) // profiles are wide: a little smaller on 9:16
+      : charH * (a.scale ?? 1) * (kind === "mouse" || kind === "frog" || kind === "bird" ? 0.8 : kind === "bear" || kind === "lion" ? 1.12 : 1);
+    const baseX = keepIn(a.x ?? (actors.length === 1 ? 0.5 : 0.2 + (0.6 * i) / Math.max(1, actors.length - 1)), size, real);
     const action = a.action ?? "idle";
     const seed = hash(a.id);
     let x = baseX;
@@ -127,7 +144,9 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
     let squash = 1 + Math.sin((frame + seed) / 14) * 0.012; // breathing
     const off = a.facing === "left" ? 1.25 : -0.25; // which side it enters from / leaves to
     if (action === "walk") {
-      x = interpolate(progress, [0, 0.85], [a.from ?? baseX - 0.25, a.to ?? baseX], clamp);
+      // a walk that starts or ends outside 0…1 is an entrance / exit; everything else stays inside
+      const stop = (v: number) => (v < 0 || v > 1 ? v : keepIn(v, size, real));
+      x = interpolate(progress, [0, 0.85], [stop(a.from ?? baseX - 0.25), stop(a.to ?? baseX)], clamp);
       walk = progress < 0.85 ? frame * 0.35 : 0;
       y = -Math.abs(Math.sin(walk)) * charH * 0.03;
     } else if (action === "enter") {
@@ -163,10 +182,6 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
     const blinkCycle = (frame + seed) % (80 + (seed % 40));
     const blink = action === "sleep" ? 1 : blinkCycle < 5 ? 1 - Math.abs(blinkCycle - 2.5) / 2.5 : 0;
     const mood: Mood = action === "sleep" ? "sleepy" : a.mood ?? "neutral";
-    const real = (look.look ?? (cine ? "real" : "toon")) === "real" && hasCreature(kind);
-    const size = real
-      ? charH * (a.scale ?? 1) * (kind === "tortoise" ? 0.72 : 0.86) * (L.vertical ? 0.9 : 1) // profiles are wide: a little smaller on 9:16
-      : charH * (a.scale ?? 1) * (kind === "mouse" || kind === "frog" || kind === "bird" ? 0.8 : kind === "bear" || kind === "lion" ? 1.12 : 1);
     // natural animals are drawn in profile: "front" means "turn towards the middle of the frame"
     const facing = real && (a.facing ?? "front") === "front" ? (x > 0.5 ? "left" : "right") : a.facing;
     return { a, look, kind, x, y, rot, walk, wave, squash, isSpeaker, blink, mood, size, real, facing };
@@ -176,7 +191,7 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
   const focusX = placed.find((p) => p.isSpeaker)?.x ?? 0.5;
   const zoom =
     camera === "zoom" || camera === "focus"
-      ? interpolate(progress, [0, 1], [1, 1.14])
+      ? interpolate(progress, [0, 1], [1, zoomEnd])
       : camera === "push" || camera === "dutch"
         ? interpolate(progress, [0, 1], [1.02, 1.1])
         : camera === "low"
@@ -191,6 +206,17 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
   const shakeY = camera === "shake" ? Math.cos(frame * 2.3) * L.unit * 0.6 * (1 - progress * 0.6) : 0;
   const enterTitle = useEnter(4);
   const speakerPos = placed.find((p) => p.isSpeaker);
+  // where a point of the scenery ends up on screen after the camera move
+  const onScreen = (px: number, py: number) => {
+    const ox = (originX / 100) * W;
+    const oy = (originY / 100) * H;
+    const s = zoom * (tilt ? 1.08 : 1);
+    const a = (tilt * Math.PI) / 180;
+    const dx = (px - ox) * s;
+    const dy = (py - oy) * s;
+    return { x: ox + dx * Math.cos(a) - dy * Math.sin(a) + shakeX, y: oy + dx * Math.sin(a) + dy * Math.cos(a) + shakeY };
+  };
+  const bubbleAt = speakerPos ? { x: speakerPos.x * W + pan, y: groundY - speakerPos.size * 1.02 + speakerPos.y } : null;
 
   return (
     <AbsoluteFill style={{ opacity: exit }}>
@@ -313,24 +339,21 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
             </div>
           );
         })}
-        {visual.bubble && speakerPos ? (
-          <Bubble
-            text={visual.bubble}
-            x={speakerPos.x * W + pan}
-            bottom={groundY - speakerPos.size * 1.02 + speakerPos.y}
-            unit={L.unit}
-            font={t.font}
-            width={W}
-          />
+        {visual.bubble && bubbleAt && !L.vertical ? (
+          <Bubble text={visual.bubble} x={bubbleAt.x} bottom={bubbleAt.y} unit={L.unit} font={t.font} width={W} />
         ) : null}
       </AbsoluteFill>
+      {/* 9:16: the bubble follows the speaker but sits outside the camera, so zoom and tilt never push it off */}
+      {visual.bubble && bubbleAt && L.vertical ? (
+        <Bubble text={visual.bubble} x={onScreen(bubbleAt.x, bubbleAt.y).x} bottom={onScreen(bubbleAt.x, bubbleAt.y).y} unit={L.unit} font={t.font} width={W} margin={L.padX} />
+      ) : null}
       {shadow ? <ShadowFront W={W} H={H} unit={L.unit} /> : null}
       {rubber ? <Iris frame={frame} dur={durationInFrames} /> : null}
       {cine ? (
         <CinemaOverlay width={W} height={H} light={light} time={time} groundY={groundY} vertical={L.vertical} grade={visual.grade} />
       ) : null}
       {visual.title && cine ? (
-        <AbsoluteFill style={{ justifyContent: L.vertical ? "flex-start" : "center", alignItems: "center", paddingTop: L.vertical ? H * 0.16 : 0, paddingLeft: L.padX, paddingRight: L.padX }}>
+        <AbsoluteFill style={{ justifyContent: L.vertical ? "flex-start" : "center", alignItems: "center", paddingTop: L.vertical ? L.padTop + L.unit * 3 : 0, paddingLeft: L.padX, paddingRight: L.padX }}>
           <CinemaTitle title={visual.title} subtitle={visual.subtitle} unit={L.unit} vertical={L.vertical} display={t.display} body={t.font} />
         </AbsoluteFill>
       ) : visual.title ? (
@@ -338,7 +361,7 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
           style={{
             justifyContent: "flex-start",
             alignItems: "center",
-            paddingTop: L.vertical ? H * 0.14 : H * 0.1,
+            paddingTop: L.vertical ? L.padTop + L.unit : H * 0.1,
             paddingLeft: L.padX,
             paddingRight: L.padX,
             textAlign: "center",
@@ -381,12 +404,17 @@ const StoryBody: React.FC<{ visual: StoryVisual; level: number }> = ({ visual, l
   );
 };
 
-const Bubble: React.FC<{ text: string; x: number; bottom: number; unit: number; font: string; width: number }> = ({
-  text, x, bottom, unit, font, width,
+const Bubble: React.FC<{ text: string; x: number; bottom: number; unit: number; font: string; width: number; /** 9:16: side margin to stay inside */ margin?: number }> = ({
+  text, x, bottom, unit, font, width, margin,
 }) => {
-  const enter = useEnter(6, 12);
-  const maxW = Math.min(width * 0.8, unit * 70);
-  const left = Math.max(unit * 3, Math.min(width - maxW - unit * 3, x - maxW / 2));
+  const spring = useEnter(6, 12);
+  const enter = margin ? Math.min(1, spring) : spring; // 9:16: no overshoot past the margins
+  const fs = fitSize(text, unit * 5, 24);
+  // with a margin the box hugs its text (estimated, generous), so it can stay close to the speaker
+  const maxW = margin ? Math.min(width - margin * 2, text.length * fs * 0.62 + unit * 7) : Math.min(width * 0.8, unit * 70);
+  const edge = margin ?? unit * 3;
+  const left = Math.max(edge, Math.min(width - maxW - edge, x - maxW / 2));
+  const tail = margin ? Math.max(-maxW * 0.28, Math.min(maxW * 0.28, x - left - maxW / 2)) : 0;
   return (
     <div
       style={{
@@ -407,7 +435,7 @@ const Bubble: React.FC<{ text: string; x: number; bottom: number; unit: number; 
           color: "#2b2230",
           fontFamily: font,
           fontWeight: 800,
-          fontSize: fitSize(text, unit * 5, 24),
+          fontSize: fs,
           lineHeight: 1.2,
           padding: `${unit * 1.6}px ${unit * 2.6}px`,
           borderRadius: unit * 3,
@@ -421,7 +449,7 @@ const Bubble: React.FC<{ text: string; x: number; bottom: number; unit: number; 
           style={{
             position: "absolute",
             left: "50%",
-            marginLeft: -unit * 1.6,
+            marginLeft: tail - unit * 1.6,
             bottom: -unit * 2.6,
             width: 0,
             height: 0,

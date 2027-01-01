@@ -37,12 +37,18 @@ export const EvidenceScene: React.FC<{ visual: EvidenceVisual }> = ({ visual }) 
   const items = (visual.items ?? []).slice(0, 7);
   const at = useAppear(items, 0.65, 10);
   const stampAt = useCueAt(visual.stampCue, 0.8);
-  const top = (L.vertical ? L.height * 0.07 : L.unit * 4) + (visual.title ? L.unit * 12 : 0);
-  const bh = (L.vertical ? L.height * 0.66 : L.height * 0.86) - top;
-  const bw = L.width * 0.9;
-  const bx = L.width * 0.05;
-  const pos = items.map((it, i) => [bx + (it.x ?? AUTO[i % AUTO.length][0]) * bw, top + (it.y ?? AUTO[i % AUTO.length][1]) * bh] as [number, number]);
+  const top = (L.vertical ? L.padTop : L.unit * 4) + (visual.title ? L.unit * 12 : 0);
+  const bh = (L.vertical ? L.height * 0.67 : L.height * 0.86) - top;
+  const bw = L.vertical ? L.contentW : L.width * 0.9;
+  const bx = L.vertical ? L.padX : L.width * 0.05;
   const size = L.unit * (L.vertical ? 26 : 20);
+  const slam = L.vertical ? 1.08 : 1.4;
+  // 9:16: a pinned item (tilt and landing bounce included) never crosses the side margins
+  const inside = (it: EvidenceItem, x: number) => {
+    const half = (size * (it.type === "photo" ? 0.5 : it.type === "note" ? 0.43 : 0.55) + size * 0.07) * slam;
+    return L.vertical ? Math.min(bx + bw - half, Math.max(bx + half, x)) : x;
+  };
+  const pos = items.map((it, i) => [inside(it, bx + (it.x ?? AUTO[i % AUTO.length][0]) * bw), top + (it.y ?? AUTO[i % AUTO.length][1]) * bh] as [number, number]);
   const pin = (color: string) => (
     <div style={{ position: "absolute", left: "50%", top: -L.unit * 1.2, width: L.unit * 2.4, height: L.unit * 2.4, marginLeft: -L.unit * 1.2, borderRadius: "50%", background: `radial-gradient(circle at 35% 35%, #fff 0%, ${color} 40%, #600 100%)`, boxShadow: "1px 2px 3px rgba(0,0,0,0.5)", zIndex: 2 }} />
   );
@@ -50,7 +56,7 @@ export const EvidenceScene: React.FC<{ visual: EvidenceVisual }> = ({ visual }) 
   return (
     <AbsoluteFill style={{ opacity: exit, color: "#111" }}>
       {visual.title ? (
-        <div style={{ position: "absolute", top: L.vertical ? L.height * 0.06 : L.unit * 3, left: "50%", transform: `translateX(-50%) rotate(-1deg) scale(${popIn(frame, 0, 10)})`, background: "#fdfbf3", backgroundImage: "repeating-linear-gradient(180deg, transparent 0 22px, rgba(80,120,200,0.25) 22px 23px)", padding: `${L.unit * 1.4}px ${L.unit * 4}px`, fontFamily: t.mono, fontWeight: 700, fontSize: fitSize(visual.title, L.unit * 3.6, 30), textTransform: "uppercase", boxShadow: "3px 5px 10px rgba(0,0,0,0.35)", maxWidth: L.width * 0.86, textAlign: "center" }}>
+        <div style={{ position: "absolute", top: L.vertical ? L.padTop + L.unit * 1.5 : L.unit * 3, left: "50%", transform: `translateX(-50%) rotate(-1deg) scale(${popIn(frame, 0, 10)})`, background: "#fdfbf3", backgroundImage: "repeating-linear-gradient(180deg, transparent 0 22px, rgba(80,120,200,0.25) 22px 23px)", padding: `${L.unit * 1.4}px ${L.unit * 4}px`, fontFamily: t.mono, fontWeight: 700, fontSize: fitSize(visual.title, L.unit * 3.6, 30), textTransform: "uppercase", boxShadow: "3px 5px 10px rgba(0,0,0,0.35)", maxWidth: L.vertical ? L.contentW * 0.92 : L.width * 0.86, width: L.vertical ? "max-content" : undefined, textAlign: "center" }}>
           {pin("#c62828")}
           {visual.title}
         </div>
@@ -68,7 +74,7 @@ export const EvidenceScene: React.FC<{ visual: EvidenceVisual }> = ({ visual }) 
       </svg>
       {items.map((it, i) => {
         if (frame < at[i]) return null;
-        const s = interpolate(frame, [at[i], at[i] + 5, at[i] + 9], [1.4, 0.96, 1], clamp);
+        const s = interpolate(frame, [at[i], at[i] + 5, at[i] + 9], [slam, 0.96, 1], clamp);
         const rot = (rng(i + 2) - 0.5) * 12;
         const [x, y] = pos[i];
         const base: React.CSSProperties = { position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) rotate(${rot}deg) scale(${s})`, boxShadow: "3px 6px 12px rgba(0,0,0,0.45)" };
@@ -99,7 +105,7 @@ export const EvidenceScene: React.FC<{ visual: EvidenceVisual }> = ({ visual }) 
         );
       })}
       {visual.stamp && frame >= stampAt ? (
-        <div style={{ position: "absolute", left: "50%", top: top + bh * 0.47, zIndex: 4, transform: `translate(-50%,-50%) rotate(-10deg) scale(${interpolate(frame, [stampAt, stampAt + 5, stampAt + 9], [2.2, 0.94, 1], clamp)})`, border: `${L.unit * 0.9}px solid #d01818`, color: "#d01818", background: "rgba(255,255,255,0.88)", fontFamily: t.impact, fontSize: L.unit * (L.vertical ? 10 : 8), padding: `0 ${L.unit * 2.5}px`, letterSpacing: 1, whiteSpace: "nowrap" }}>
+        <div style={{ position: "absolute", left: "50%", top: top + bh * 0.47, zIndex: 4, transform: `translate(-50%,-50%) rotate(-10deg) scale(${interpolate(frame, [stampAt, stampAt + 5, stampAt + 9], [L.vertical ? 1.2 : 2.2, 0.94, 1], clamp)})`, border: `${L.unit * 0.9}px solid #d01818`, color: "#d01818", background: "rgba(255,255,255,0.88)", fontFamily: t.impact, fontSize: L.vertical ? fitSize(visual.stamp, L.unit * 10, 12) : L.unit * 8, padding: `0 ${L.unit * 2.5}px`, letterSpacing: 1, whiteSpace: "nowrap" }}>
           {visual.stamp}
         </div>
       ) : null}

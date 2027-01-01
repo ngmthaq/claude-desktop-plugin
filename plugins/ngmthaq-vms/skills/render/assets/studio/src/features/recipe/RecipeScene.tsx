@@ -34,9 +34,10 @@ export const RecipeScene: React.FC<{ visual: RecipeVisual }> = ({ visual }) => {
   const add = visual.add ?? [];
   const addAt = useAppear(add, 0.6, 10);
   const dish = visual.dish ?? "pan";
-  const D = L.unit * (L.vertical ? 56 : 46);
+  const chips = Boolean(visual.ingredients?.length);
+  const D = L.unit * (L.vertical ? (chips ? 44 : 50) : 46);
   const cx = L.width / 2;
-  const cy = L.vertical ? L.height * 0.37 : L.height * 0.5;
+  const cy = L.vertical ? L.height * (chips ? 0.43 : 0.38) : L.height * 0.5;
   const cook = interpolate(frame, [0, durationInFrames], [0.75, 1], clamp);
   const fill = visual.fill ?? "#ffd34d";
   const used = new Set((visual.used ?? []).map((s) => s.toLowerCase()));
@@ -48,12 +49,12 @@ export const RecipeScene: React.FC<{ visual: RecipeVisual }> = ({ visual }) => {
   return (
     <AbsoluteFill style={{ opacity: exit, fontFamily: t.font, color: "#fff" }}>
       {visual.title ? (
-        <div style={{ position: "absolute", top: L.vertical ? L.height * 0.07 : L.unit * 4, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+        <div style={{ position: "absolute", top: L.vertical ? L.padTop : L.unit * 4, left: L.vertical ? L.padX : 0, right: L.vertical ? L.padX : 0, display: "flex", justifyContent: "center" }}>
           <div style={{ background: "#111", padding: `${L.unit}px ${L.unit * 3}px`, borderRadius: L.unit * 3, fontWeight: 800, fontSize: L.unit * 4.4, textTransform: "uppercase", letterSpacing: 1 }}>{visual.title}</div>
         </div>
       ) : null}
       {visual.ingredients?.length ? (
-        <div style={{ position: "absolute", top: L.vertical ? L.height * 0.12 : L.unit * 12, left: L.padX * 0.5, right: L.padX * 0.5, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: L.unit * 1.2 }}>
+        <div style={{ position: "absolute", top: L.vertical ? L.padTop + (visual.title ? L.unit * 9.5 : 0) : L.unit * 12, left: L.padX * (L.vertical ? 1 : 0.5), right: L.padX * (L.vertical ? 1 : 0.5), display: "flex", flexWrap: "wrap", justifyContent: "center", gap: L.unit * 1.2 }}>
           {visual.ingredients.map((g, i) => {
             const on = used.has(g.toLowerCase());
             return (
@@ -74,7 +75,7 @@ export const RecipeScene: React.FC<{ visual: RecipeVisual }> = ({ visual }) => {
         </defs>
         <ellipse cx={cx + D * 0.04} cy={cy + D * 0.05} rx={D * 0.52} ry={D * 0.52} fill="rgba(0,0,0,0.35)" />
         {dish === "pan" || dish === "pot" ? (
-          <rect x={cx + D * 0.42} y={cy - D * 0.06} width={D * 0.55} height={D * 0.12} rx={D * 0.05} fill="#1c1c1e" transform={`rotate(${dish === "pot" ? 0 : 35} ${cx} ${cy})`} />
+          <rect x={cx + D * 0.42} y={cy - D * 0.06} width={D * (L.vertical ? 0.36 : 0.55)} height={D * 0.12} rx={D * 0.05} fill="#1c1c1e" transform={`rotate(${dish === "pot" ? 0 : 35} ${cx} ${cy})`} />
         ) : null}
         {dish === "board" ? (
           <rect x={cx - D * 0.55} y={cy - D * 0.38} width={D * 1.1} height={D * 0.76} rx={D * 0.08} fill={rimColor} />
@@ -107,7 +108,7 @@ export const RecipeScene: React.FC<{ visual: RecipeVisual }> = ({ visual }) => {
         );
       })}
       {visual.step ? (
-        <div style={{ position: "absolute", left: L.padX * 0.6, right: L.padX * 0.6, top: L.vertical ? cy + D * 0.6 : undefined, bottom: L.vertical ? undefined : L.unit * 18, display: "flex", alignItems: "center", gap: L.unit * 2, background: "rgba(10,10,10,0.82)", borderRadius: L.unit * 2.4, padding: `${L.unit * 2}px ${L.unit * 3}px`, opacity: ramp(frame, 6, 10), maxWidth: L.vertical ? undefined : L.width * 0.5 }}>
+        <div style={{ position: "absolute", left: L.padX * (L.vertical ? 1 : 0.6), right: L.padX * (L.vertical ? 1 : 0.6), top: L.vertical ? cy + D * 0.58 : undefined, bottom: L.vertical ? undefined : L.unit * 18, display: "flex", alignItems: "center", gap: L.unit * 2, background: "rgba(10,10,10,0.82)", borderRadius: L.unit * 2.4, padding: `${L.unit * 2}px ${L.unit * 3}px`, opacity: ramp(frame, 6, 10), maxWidth: L.vertical ? undefined : L.width * 0.5 }}>
           <div style={{ flex: 1 }}>
             <div style={{ color: t.accent, fontWeight: 800, fontSize: L.unit * 3.2, letterSpacing: 1 }}>
               {visual.stepLabel ?? "BƯỚC"} {visual.step.n}

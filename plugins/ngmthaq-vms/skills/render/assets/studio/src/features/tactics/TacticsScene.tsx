@@ -1,6 +1,6 @@
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { useSceneConfig } from "../../shared/lib/anim";
-import { useExit } from "../../shared/lib/anim";
+import { fitSize, useExit } from "../../shared/lib/anim";
 import { clamp, popIn, ramp, useAppear, useCueAt } from "../../shared/lib/kit";
 import { useLayout, useTheme } from "../../shared/theme";
 
@@ -37,9 +37,9 @@ export const TacticsScene: React.FC<{ visual: TacticsVisual }> = ({ visual }) =>
   const runs = players.map((p) => (p.run ? { cue: p.cue } : { cue: undefined }));
   const runAt = useAppear(runs, 0.6, 14);
   const bannerAt = useCueAt(visual.bannerCue, 0.82);
-  const top = (L.vertical ? L.height * 0.06 : L.unit * 4) + (visual.title ? L.unit * (L.vertical ? 16 : 10) : 0);
-  const ph = (L.vertical ? L.height * 0.6 : L.height * 0.8) - (visual.title ? L.unit * 6 : 0);
-  const pw = Math.min(L.width * 0.9, ph * 0.68);
+  const top = (L.vertical ? L.padTop + L.unit * 1.5 : L.unit * 4) + (visual.title ? L.unit * (L.vertical ? 16 : 10) : 0);
+  const ph = L.vertical ? L.height - L.padBottom - top : L.height * 0.8 - (visual.title ? L.unit * 6 : 0);
+  const pw = Math.min(L.vertical ? L.contentW : L.width * 0.9, ph * 0.68);
   const px = (L.width - pw) / 2;
   const P = (x: number, y: number): [number, number] => [px + x * pw, top + y * ph];
   const r = L.unit * (L.vertical ? 2.6 : 2.2);
@@ -57,7 +57,7 @@ export const TacticsScene: React.FC<{ visual: TacticsVisual }> = ({ visual }) =>
   return (
     <AbsoluteFill style={{ opacity: exit, fontFamily: t.font, color: "#fff" }}>
       {visual.title ? (
-        <div style={{ position: "absolute", top: L.vertical ? L.height * 0.06 : L.unit * 3, left: L.padX, right: L.padX, textAlign: "center", fontFamily: t.impact, fontSize: L.unit * (L.vertical ? 8 : 6), lineHeight: 1.05, textTransform: "uppercase" }}>
+        <div style={{ position: "absolute", top: L.vertical ? L.padTop + L.unit * 1.5 : L.unit * 3, left: L.padX, right: L.padX, textAlign: "center", fontFamily: t.impact, fontSize: L.unit * (L.vertical ? 8 : 6), lineHeight: 1.05, textTransform: "uppercase" }}>
           {visual.title.split(" ").map((w, i, a) => (
             <span key={i} style={{ color: i >= a.length - 2 ? t.accent : "#fff" }}>{w} </span>
           ))}
@@ -116,7 +116,7 @@ export const TacticsScene: React.FC<{ visual: TacticsVisual }> = ({ visual }) =>
       </svg>
       {visual.banner && frame >= bannerAt ? (
         <div style={{ position: "absolute", left: 0, right: 0, top: top + ph * 0.38, textAlign: "center", transform: `scale(${popIn(frame, bannerAt, 12)}) rotate(-4deg)` }}>
-          <span style={{ fontFamily: t.impact, fontSize: L.unit * (L.vertical ? 20 : 15), color: "#fff", WebkitTextStroke: `${L.unit * 0.8}px #111`, paintOrder: "stroke fill", textShadow: `0 ${L.unit}px 0 #111` }}>{visual.banner}</span>
+          <span style={{ fontFamily: t.impact, fontSize: L.vertical ? fitSize(visual.banner, L.unit * 20, 7.4) : L.unit * 15, color: "#fff", WebkitTextStroke: `${L.unit * 0.8}px #111`, paintOrder: "stroke fill", textShadow: `0 ${L.unit}px 0 #111` }}>{visual.banner}</span>
         </div>
       ) : null}
     </AbsoluteFill>

@@ -3,7 +3,7 @@ import { useLayout, useTheme } from "../../shared/theme";
 
 /**
  * Hook-first opener (the first ~7 s of a video). Visible and moving from frame 0: no fade-in,
- * hard cut out, everything readable inside the frame at frame 0.
+ * hard cut out, everything readable inside the safe area at frame 0 (punch-in, tilt and shake included).
  * mode "shot": a real screenshot fills the frame (blurred, darkened, centred on `mark`) behind a crisp
  *   spotlight card with the key result (`spot`, typeset so it stays sharp) and a red stamp headline.
  * mode "gauge": fast count from `from` to `to` (red → green) with a green stamp headline.
@@ -33,7 +33,8 @@ const GOOD = "#6fd39a";
 const Stamp: React.FC<{ text: string; bg: string; fg: string; top: number }> = ({ text, bg, fg, top }) => {
   const L = useLayout();
   const frame = useCurrentFrame();
-  const s = interpolate(frame, [0, 6], [1.1, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const punch = 1.1;
+  const s = interpolate(frame, [0, 6], [punch, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const shake = frame >= 2 && frame < 14 ? Math.sin(frame * 2.6) * L.unit * 0.6 * (1 - (frame - 2) / 12) : 0;
   const fs = L.unit * (L.vertical ? 7 : 6.4);
   return (
@@ -41,7 +42,8 @@ const Stamp: React.FC<{ text: string; bg: string; fg: string; top: number }> = (
       <div
         style={{
           transform: `translateX(${shake}px) rotate(-4deg) scale(${s})`,
-          maxWidth: L.width * 0.88,
+          maxWidth: L.vertical ? L.contentW / punch - L.unit * 2.2 : L.width * 0.88, // 9:16: room for punch-in + tilt
+          textWrap: L.vertical ? "balance" : undefined,
           boxSizing: "border-box",
           padding: `${L.unit * 1.6}px ${L.unit * 3.2}px`,
           borderRadius: L.unit * 2,
@@ -87,8 +89,8 @@ export const HookScene: React.FC<Props> = ({ visual }) => {
     const cut = spot.indexOf(":");
     const label = cut >= 0 ? spot.slice(0, cut + 1) : "";
     const value = cut >= 0 ? spot.slice(cut + 1).trim() : spot;
-    // The card grows with its text up to 88% of the width; longer results get smaller type so it never overflows.
-    const maxW = L.width * 0.88;
+    // The card grows with its text up to 88% of the width (9:16: the side margins); longer results get smaller type so it never overflows.
+    const maxW = L.vertical ? L.contentW : L.width * 0.88;
     const cardFs = Math.min(cardW * 0.15, (maxW * 0.9) / (label.length * 0.48 + value.length * 0.72 + 1.3));
     return (
       <AbsoluteFill style={{ fontFamily: t.font, background: "#0b0b0c", overflow: "hidden" }}>
@@ -122,7 +124,7 @@ export const HookScene: React.FC<Props> = ({ visual }) => {
             <span style={{ fontSize: cardFs * 1.15, fontWeight: 800, color: "#ff6b6f", fontVariantNumeric: "tabular-nums" }}>{value}</span>
           </div>
         ) : null}
-        <Stamp text={visual.text} bg={BAD} fg="#fff" top={L.vertical ? L.height * 0.14 : L.height * 0.1} />
+        <Stamp text={visual.text} bg={BAD} fg="#fff" top={L.vertical ? L.padTop + L.unit * 4 : L.height * 0.1} />
       </AbsoluteFill>
     );
   }
@@ -144,14 +146,14 @@ export const HookScene: React.FC<Props> = ({ visual }) => {
   const score = from + (to - from) * p;
   const col = interpolateColors(p, [0, 1], [BAD, GOOD]);
   const glow = interpolate(frame, [26, 36, 70], [0, 1, 0.5], clamp);
-  const D = L.vertical ? L.width * 0.66 : L.unit * 56;
+  const D = L.vertical ? L.width * 0.6 : L.unit * 56;
   const sw = D * 0.085;
   const r = D / 2 - sw;
   const C = 2 * Math.PI * r;
   const arc = 0.75;
   return (
     <AbsoluteFill style={{ fontFamily: t.font }}>
-      <div style={{ position: "absolute", left: (L.width - D) / 2, top: L.height * 0.3, width: D, height: D, filter: `drop-shadow(0 0 ${glow * L.unit * 4}px ${GOOD})` }}>
+      <div style={{ position: "absolute", left: (L.width - D) / 2, top: L.height * (L.vertical ? 0.34 : 0.3), width: D, height: D, filter: `drop-shadow(0 0 ${glow * L.unit * 4}px ${GOOD})` }}>
         <svg width={D} height={D} style={{ transform: "rotate(135deg)" }}>
           <circle cx={D / 2} cy={D / 2} r={r} fill="none" stroke={`${t.fg}1f`} strokeWidth={sw} strokeLinecap="round" strokeDasharray={`${C * arc} ${C}`} />
           <circle cx={D / 2} cy={D / 2} r={r} fill="none" stroke={col} strokeWidth={sw} strokeLinecap="round" strokeDasharray={`${C * (score / max) * arc} ${C}`} />
@@ -161,7 +163,7 @@ export const HookScene: React.FC<Props> = ({ visual }) => {
           <div style={{ fontSize: D * 0.09, fontWeight: 700, color: t.muted }}>/ {max} {unit}</div>
         </div>
       </div>
-      <Stamp text={visual.text} bg={GOOD} fg="#0b1020" top={L.vertical ? L.height * 0.14 : L.height * 0.06} />
+      <Stamp text={visual.text} bg={GOOD} fg="#0b1020" top={L.vertical ? L.padTop + L.unit * 4 : L.height * 0.06} />
     </AbsoluteFill>
   );
 };

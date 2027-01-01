@@ -1,7 +1,7 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Grain, rng } from "../lib/kit";
 import type { FxKind } from "../styles/presets";
-import { useLayout, useTheme } from "../theme";
+import { TopInsetContext, useLayout, useTheme } from "../theme";
 
 /**
  * A film effect over the whole video (the video style's `fx`): glitch | vhs | doc | film1930 | grain.
@@ -72,20 +72,24 @@ export const Fx: React.FC<{ kind?: FxKind | string | null; children: React.React
       position: "absolute", fontFamily: t.pixel, color: "#fff", fontSize: L.unit * 6, lineHeight: 1,
       textShadow: "2px 2px 0 rgba(0,0,0,0.6), -1px 0 0 rgba(255,0,80,0.6), 1px 0 0 rgba(0,200,255,0.6)",
     };
-    const top = L.vertical ? L.height * 0.06 : L.unit * 5;
+    // 9:16: the camcorder text follows the safe area; the scenes start one row lower (TopInsetContext)
+    const side = L.vertical ? L.padX : L.unit * 6;
+    const top = L.vertical ? L.padTop : L.unit * 5;
     return (
       <AbsoluteFill>
-        <AbsoluteFill style={{ filter: "saturate(1.25) contrast(1.05) blur(0.6px)" }}>{children}</AbsoluteFill>
+        <AbsoluteFill style={{ filter: "saturate(1.25) contrast(1.05) blur(0.6px)" }}>
+          <TopInsetContext.Provider value={L.vertical ? L.unit * 8 : 0}>{children}</TopInsetContext.Provider>
+        </AbsoluteFill>
         <div style={{ position: "absolute", left: 0, right: 0, top: band, height: L.unit * 3, background: "linear-gradient(180deg, transparent, rgba(255,255,255,0.18), transparent)", filter: "blur(2px)" }} />
         <AbsoluteFill style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px)" }} />
-        <div style={{ ...txt, left: L.unit * 6, top }}>PLAY ▶</div>
-        <div style={{ ...txt, right: L.unit * 6, top, display: "flex", alignItems: "center", gap: L.unit * 1.5 }}>
+        <div style={{ ...txt, left: side, top }}>PLAY ▶</div>
+        <div style={{ ...txt, right: side, top, display: "flex", alignItems: "center", gap: L.unit * 1.5 }}>
           <span style={{ color: "#ff3b30", opacity: frame % 30 < 18 ? 1 : 0 }}>●</span>REC
         </div>
-        <div style={{ position: "absolute", right: L.unit * 6, top: top + L.unit * 7.5, width: L.unit * 8, height: L.unit * 3.6, border: `${L.unit * 0.5}px solid #fff`, padding: L.unit * 0.4, display: "flex", gap: L.unit * 0.4 }}>
+        <div style={{ position: "absolute", ...(L.vertical ? { right: side + L.unit * 21, top: top + L.unit * 1.2 } : { right: L.unit * 6, top: top + L.unit * 7.5 }), width: L.unit * 8, height: L.unit * 3.6, border: `${L.unit * 0.5}px solid #fff`, padding: L.unit * 0.4, display: "flex", gap: L.unit * 0.4 }}>
           {[0, 1, 2].map((i) => <div key={i} style={{ flex: 1, background: "#fff", opacity: i === 2 && frame % 40 < 20 ? 0.2 : 1 }} />)}
         </div>
-        <div style={{ ...txt, left: L.unit * 6, bottom: L.vertical ? L.height * 0.31 : L.unit * 16, fontSize: L.unit * 5 }}>
+        <div style={{ ...txt, left: side, bottom: L.vertical ? L.height * 0.31 : L.unit * 16, fontSize: L.unit * 5 }}>
           {date ?? "JUN 14 1997"}
           <br />
           {clock}

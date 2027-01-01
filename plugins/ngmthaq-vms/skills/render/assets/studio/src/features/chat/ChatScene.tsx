@@ -25,8 +25,8 @@ export const ChatScene: React.FC<{ visual: ChatVisual }> = ({ visual }) => {
   const msgs = visual.messages ?? [];
   const kept = visual.keep ?? [];
   const at = useAppear(msgs, 0.8, 14);
-  const pw = L.vertical ? L.width * 0.88 : L.height * 0.6;
-  const ph = L.vertical ? L.height * 0.66 : L.height * 0.9;
+  const pw = L.vertical ? L.contentW : L.height * 0.6;
+  const ph = L.vertical ? L.height - L.padTop - L.padBottom : L.height * 0.9;
   const f = pw * 0.05;
   const pad = f * 0.7;
   const header = f * 3.6;
@@ -46,7 +46,7 @@ export const ChatScene: React.FC<{ visual: ChatVisual }> = ({ visual }) => {
   const initial = visual.avatar ?? visual.contact.slice(0, 1).toUpperCase();
 
   return (
-    <AbsoluteFill style={{ justifyContent: L.vertical ? "flex-start" : "center", alignItems: "center", paddingTop: L.vertical ? L.height * 0.07 : 0, opacity: exit, fontFamily: t.font }}>
+    <AbsoluteFill style={{ justifyContent: L.vertical ? "flex-start" : "center", alignItems: "center", paddingTop: L.vertical ? L.padTop : 0, opacity: exit, fontFamily: t.font }}>
       <div style={{ width: pw, height: ph, background: "#fff", borderRadius: f * 1.6, overflow: "hidden", boxShadow: "0 20px 60px rgba(0,0,0,0.18)", display: "flex", flexDirection: "column" }}>
         <div style={{ height: header, flex: "none", display: "flex", alignItems: "center", gap: f * 0.7, padding: `0 ${f}px`, borderBottom: "1px solid #e8eaee", background: "#fafbfc" }}>
           <div style={{ color: "#0f766e", fontSize: f * 1.4, fontWeight: 800 }}>‹</div>

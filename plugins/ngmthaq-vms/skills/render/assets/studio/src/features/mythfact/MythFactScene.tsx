@@ -27,12 +27,13 @@ export const MythFactScene: React.FC<{ visual: MythFactVisual }> = ({ visual }) 
   const myth = visual.verdict === "myth";
   const color = myth ? t.accent : t.accent2;
   const card = ramp(frame, 0, 12);
-  const slam = interpolate(frame, [at, at + 5, at + 9], [2.4, 0.92, 1], clamp);
+  const slam = interpolate(frame, [at, at + 5, at + 9], [L.vertical ? 1.6 : 2.4, 0.92, 1], clamp);
   const shake = frame >= at && frame < at + 8 ? Math.sin(frame * 3) * L.unit * 0.6 : 0;
-  const w = L.vertical ? L.width * 0.82 : L.width * 0.5;
+  const w = L.vertical ? L.contentW - L.unit * 3 : L.width * 0.5;
+  const label = visual.stamp ?? (myth ? "MYTH" : "FACT");
   return (
-    <AbsoluteFill style={{ opacity: exit, fontFamily: t.font, color: "#1d1b22", alignItems: "center", paddingTop: L.vertical ? L.height * 0.1 : L.unit * 6 }}>
-      <div style={{ fontWeight: 800, fontSize: L.unit * (L.vertical ? 7.5 : 6), letterSpacing: 1, marginBottom: L.unit * 4 }}>{visual.kicker ?? "MYTH OR FACT?"}</div>
+    <AbsoluteFill style={{ opacity: exit, fontFamily: t.font, color: "#1d1b22", alignItems: "center", paddingTop: L.vertical ? L.padTop : L.unit * 6 }}>
+      <div style={{ fontWeight: 800, fontSize: L.unit * (L.vertical ? 7.5 : 6), letterSpacing: 1, marginBottom: L.unit * 4, ...(L.vertical ? { maxWidth: L.contentW, textAlign: "center", lineHeight: 1.1 } : {}) }}>{visual.kicker ?? "MYTH OR FACT?"}</div>
       <div style={{ position: "relative", width: w, transform: `translate(${shake}px, ${(1 - card) * L.unit * 10}px) rotate(-1.5deg)`, opacity: card }}>
         <div style={{ background: "#fff", borderRadius: L.unit * 1.5, padding: `${L.unit * 6}px ${L.unit * 5}px`, boxShadow: "0 18px 40px rgba(0,0,0,0.18)" }}>
           <div style={{ fontFamily: t.classic, fontSize: L.unit * 12, lineHeight: 0.6, color: "#c7c7c7" }}>“</div>
@@ -42,21 +43,23 @@ export const MythFactScene: React.FC<{ visual: MythFactVisual }> = ({ visual }) 
           <div
             style={{
               position: "absolute",
-              right: -L.unit * 2,
+              // 9:16: the stamp stays inside the card and slams from its inner corner
+              right: L.vertical ? L.unit * 3 : -L.unit * 2,
               bottom: -L.unit * 5,
+              transformOrigin: L.vertical ? "100% 100%" : undefined,
               transform: `rotate(-12deg) scale(${slam})`,
               border: `${L.unit * 1}px solid ${color}`,
               color,
               padding: `${L.unit * 0.6}px ${L.unit * 3}px`,
               fontFamily: t.impact,
-              fontSize: L.unit * (L.vertical ? 12 : 9),
+              fontSize: L.vertical ? fitSize(label, L.unit * 12, 8) : L.unit * 9,
               letterSpacing: 2,
               background: "rgba(255,255,255,0.85)",
               borderRadius: L.unit,
               mixBlendMode: "multiply",
             }}
           >
-            {visual.stamp ?? (myth ? "MYTH" : "FACT")}
+            {label}
           </div>
         ) : null}
       </div>

@@ -107,22 +107,23 @@ export const PopInfoScene: React.FC<{ visual: PopInfoVisual }> = ({ visual }) =>
   const charH = L.vertical ? H * 0.3 : H * 0.5;
   const talk = Math.abs(Math.sin(frame * 0.5)) * 0.5;
   const blink = frame % 80 < 4 ? 1 : 0;
-  const bub = popIn(frame, at, 12);
-  const bw = L.vertical ? W * 0.62 : W * 0.34;
+  const pop = popIn(frame, at, 12);
+  const bub = L.vertical ? Math.min(1, pop) : pop;
+  const bw = L.vertical ? W * 0.64 : W * 0.34;
   return (
     <AbsoluteFill style={{ opacity: exit, fontFamily: t.font }}>
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         <Place kind={visual.place ?? "store"} W={W} H={H} floor={floor} />
       </svg>
-      <div style={{ position: "absolute", left: L.vertical ? W * 0.06 : W * 0.12, top: floor - charH * 0.72, width: charH * 0.77, height: charH, transform: `translateY(${(1 - ramp(frame, 0, 12)) * charH * 0.3}px)` }}>
+      <div style={{ position: "absolute", left: L.vertical ? L.padX : W * 0.12, top: floor - charH * 0.72, width: charH * 0.77, height: charH, transform: `translateY(${(1 - ramp(frame, 0, 12)) * charH * 0.3}px)` }}>
         <svg viewBox="0 0 200 260" width="100%" height="100%" style={{ overflow: "visible" }}>
           <Character kind="human" color={p.color} color2={p.color2 ?? "#2b2b2b"} outfit={p.outfit ?? "#ffb347"} hair={p.hair ?? "short"} mood={p.mood ?? "happy"} accessory={p.accessory} talk={talk} blink={blink} wave={frame > at ? 60 + Math.sin(frame * 0.3) * 20 : 0} />
         </svg>
       </div>
       {visual.heading ? (
-        <div style={{ position: "absolute", top: L.vertical ? H * 0.04 : L.unit * 3, left: 0, right: 0, textAlign: "center", fontWeight: 800, fontSize: L.unit * 6, color: "#1d1b22", textShadow: "0 0 12px #fff" }}>{visual.heading}</div>
+        <div style={{ position: "absolute", top: L.vertical ? L.padTop : L.unit * 3, left: L.vertical ? L.padX : 0, right: L.vertical ? L.padX : 0, textAlign: "center", fontWeight: 800, fontSize: L.unit * 6, color: "#1d1b22", textShadow: "0 0 12px #fff" }}>{visual.heading}</div>
       ) : null}
-      <div style={{ position: "absolute", right: L.vertical ? W * 0.06 : W * 0.14, top: L.vertical ? H * 0.12 : H * 0.14, width: bw, transform: `scale(${bub})`, transformOrigin: "10% 100%" }}>
+      <div style={{ position: "absolute", right: L.vertical ? L.padX : W * 0.14, top: L.vertical ? L.padTop + (visual.heading ? L.unit * 11 : 0) : H * 0.14, width: bw, transform: `scale(${bub})`, transformOrigin: "10% 100%" }}>
         <div style={{ position: "relative", display: "flex", alignItems: "center", gap: L.unit * 2, background: "#1d4e89", color: "#fff", borderRadius: L.unit * 8, padding: `${L.unit * 2.4}px ${L.unit * 3.4}px`, boxShadow: "0 10px 0 rgba(0,0,0,0.12)" }}>
           {visual.stat.icon ? <div style={{ fontSize: L.unit * 12, lineHeight: 1 }}>{visual.stat.icon}</div> : null}
           <div>

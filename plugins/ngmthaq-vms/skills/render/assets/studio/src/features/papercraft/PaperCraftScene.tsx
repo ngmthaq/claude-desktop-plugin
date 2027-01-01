@@ -132,8 +132,13 @@ export const PaperCraftScene: React.FC<{ visual: PaperCraftVisual }> = ({ visual
       <PaperTexture opacity={0.22} seed={29} scale={0.04} />
       {items.map((it, i) => {
         const s = L.unit * (it.size ?? (it.shape === "cloud" ? 22 : it.shape === "sun" ? 18 : 14));
-        const x = (it.x ?? 0.15 + ((i * 0.7) / Math.max(1, items.length)) % 0.75) * W;
-        const y = (it.y ?? (it.shape === "cloud" || it.shape === "sun" ? 0.25 : 0.7)) * H;
+        const sky = it.shape === "cloud" || it.shape === "sun";
+        const rawX = (it.x ?? 0.15 + ((i * 0.7) / Math.max(1, items.length)) % 0.75) * W;
+        const rawY = (it.y ?? (sky ? (L.vertical ? 0.36 : 0.25) : 0.7)) * H;
+        // 9:16: pieces (and the drifting clouds) stay between the margins, under the step card
+        const edge = L.padX + s / 2 + (it.shape === "cloud" ? L.unit * 2 : 0);
+        const x = L.vertical ? Math.min(W - edge, Math.max(edge, rawX)) : rawX;
+        const y = L.vertical ? Math.max(L.padTop + (visual.step ? L.unit * (visual.step.length > 24 ? 21 : 13) : 0) + s, rawY) : rawY;
         const p = popIn(frame, at[i], 12);
         return (
           <div key={i} style={{ position: "absolute", left: x - s / 2, top: y - s, transform: `scaleY(${p}) translateX(${it.shape === "cloud" ? Math.sin(frame / 40 + i) * L.unit * 2 : 0}px)`, transformOrigin: "50% 100%" }}>
@@ -142,8 +147,8 @@ export const PaperCraftScene: React.FC<{ visual: PaperCraftVisual }> = ({ visual
         );
       })}
       {visual.step ? (
-        <div style={{ position: "absolute", top: L.vertical ? L.height * 0.08 : L.unit * 5, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-          <div style={{ background: "#fffdf6", padding: `${L.unit * 1.6}px ${L.unit * 3.6}px`, fontFamily: t.font, fontWeight: 800, color: "#2b2b2b", fontSize: fitSize(visual.step, L.unit * 5.2, 26), boxShadow: "0 8px 8px rgba(0,0,0,0.2)", transform: `rotate(-1.5deg) translateY(${(1 - ramp(frame, 4, 12)) * -L.unit * 20}px)`, maxWidth: L.width * 0.84 }}>
+        <div style={{ position: "absolute", top: L.vertical ? L.padTop + L.unit * 1.5 : L.unit * 5, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+          <div style={{ background: "#fffdf6", padding: `${L.unit * 1.6}px ${L.unit * 3.6}px`, fontFamily: t.font, fontWeight: 800, color: "#2b2b2b", fontSize: fitSize(visual.step, L.unit * 5.2, 26), boxShadow: "0 8px 8px rgba(0,0,0,0.2)", transform: `rotate(-1.5deg) translateY(${(1 - ramp(frame, 4, 12)) * L.unit * (L.vertical ? 3 : -20)}px)`, opacity: L.vertical ? ramp(frame, 4, 8) : undefined, maxWidth: L.vertical ? L.contentW - L.unit * 2 : L.width * 0.84 }}>
             {visual.step}
           </div>
         </div>

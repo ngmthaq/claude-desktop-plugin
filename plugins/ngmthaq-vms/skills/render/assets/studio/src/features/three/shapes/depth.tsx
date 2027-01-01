@@ -127,7 +127,7 @@ export const depth: ShapeDef = {
     const L = useLayout();
     const d = probe(s);
     return (
-      <div style={{ position: "absolute", left: L.padX * 0.6, ...(L.vertical ? { top: L.height * 0.175 } : { bottom: L.unit * 22 }), fontFamily: t.font, fontWeight: 800 }}>
+      <div style={{ position: "absolute", left: L.padX * (L.vertical ? 1 : 0.6), ...(L.vertical ? { top: L.padTop + L.unit * 21 } : { bottom: L.unit * 22 }), fontFamily: t.font, fontWeight: 800 }}>
         <div style={{ display: "inline-block", background: "rgba(20,24,40,0.82)", backdropFilter: "blur(10px)", borderRadius: L.unit * 1.6, padding: `${L.unit * 0.6}px ${L.unit * 2}px`, color: t.accent, fontSize: L.unit * (L.vertical ? 7 : 8), fontVariantNumeric: "tabular-nums", boxShadow: "0 10px 30px rgba(0,0,0,0.25)" }}>
           −{Math.round(d).toLocaleString("vi-VN")} m
         </div>

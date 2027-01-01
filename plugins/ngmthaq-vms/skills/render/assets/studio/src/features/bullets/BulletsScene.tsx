@@ -19,8 +19,8 @@ export const BulletsScene: React.FC<{ visual: BulletsVisual }> = ({ visual }) =>
       if (!el) return;
       tl.fromTo(
         el,
-        { opacity: 0, x: -unit * 6 },
-        { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.6)" },
+        vertical ? { opacity: 0, y: unit * 5 } : { opacity: 0, x: -unit * 6 },
+        { opacity: 1, x: 0, y: 0, duration: 0.45, ease: "back.out(1.6)" },
         at(i) / fps,
       );
     });

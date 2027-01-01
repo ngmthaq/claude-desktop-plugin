@@ -111,20 +111,23 @@ export const FootageScene: React.FC<{ visual: FootageVisual }> = ({ visual }) =>
 
   // ---- podcast: two stacked panels ----
   if (kit.has("podcast")) {
-    const pw = L.vertical ? W * 0.84 : W * 0.4;
-    const ph = L.vertical ? H * 0.3 : H * 0.62;
     const gap = L.unit * 3;
+    const oy = L.vertical ? L.padTop + L.unit * 7 : (H - H * 0.62) / 2 - L.unit * 4;
+    const pw = L.vertical ? L.contentW : W * 0.4;
+    // 9:16: show name, two panels and the waveform fill the space above the captions
+    const ph = L.vertical ? (H - L.padBottom - oy - gap - L.unit * 11) / 2 : H * 0.62;
     const who = visual.talking ?? "host";
     const panels = [
       { key: "host", p: visual.host ?? {}, label: `HOST · ${visual.host?.name ?? "HOST"}` },
       { key: "guest", p: visual.guest ?? { hair: "long" as const, outfit: "#c0392b" }, label: `GUEST · ${visual.guest?.name ?? "GUEST"}` },
     ];
+    const waveW = L.vertical ? L.contentW : W * 0.8;
+    const waveX = (W - waveW) / 2;
     const ox = L.vertical ? (W - pw) / 2 : (W - pw * 2 - gap) / 2;
-    const oy = L.vertical ? H * 0.1 : (H - ph) / 2 - L.unit * 4;
     return (
       <AbsoluteFill style={{ opacity: exit, fontFamily: t.font, background: "#0a0a0a" }}>
         {visual.show ? (
-          <div style={{ position: "absolute", top: L.vertical ? H * 0.045 : L.unit * 3, left: 0, right: 0, display: "flex", justifyContent: "center", gap: L.unit, alignItems: "center", color: "#fff", fontWeight: 800, fontSize: L.unit * 3.4 }}>
+          <div style={{ position: "absolute", top: L.vertical ? L.padTop : L.unit * 3, left: L.vertical ? L.padX : 0, right: L.vertical ? L.padX : 0, display: "flex", justifyContent: "center", gap: L.unit, alignItems: "center", color: "#fff", fontWeight: 800, fontSize: L.unit * 3.4 }}>
             {visual.episode ? <span style={{ background: t.accent, color: "#000", padding: `0 ${L.unit}px`, borderRadius: L.unit * 0.6 }}>{visual.episode}</span> : null}
             {visual.show}
           </div>
@@ -140,11 +143,11 @@ export const FootageScene: React.FC<{ visual: FootageVisual }> = ({ visual }) =>
             </div>
           );
         })}
-        <svg width={W} height={L.unit * 10} style={{ position: "absolute", left: 0, top: L.vertical ? oy + ph * 2 + gap + L.unit * 2 : oy + ph + L.unit * 3 }}>
+        <svg width={W} height={L.unit * 10} style={{ position: "absolute", left: 0, top: L.vertical ? oy + ph * 2 + gap + L.unit : oy + ph + L.unit * 3 }}>
           {Array.from({ length: 48 }).map((_, i) => {
             const amp = talk > 0 ? 0.2 + Math.abs(Math.sin(frame * 0.4 + i * 0.7)) * rng(i + frame) : 0.1;
             const bh = L.unit * 8 * amp;
-            return <rect key={i} x={W * 0.1 + (i * W * 0.8) / 48} y={L.unit * 5 - bh / 2} width={(W * 0.8) / 48 - 3} height={bh} rx={2} fill={t.accent} />;
+            return <rect key={i} x={waveX + (i * waveW) / 48} y={L.unit * 5 - bh / 2} width={waveW / 48 - 3} height={bh} rx={2} fill={t.accent} />;
           })}
         </svg>
       </AbsoluteFill>
@@ -160,7 +163,7 @@ export const FootageScene: React.FC<{ visual: FootageVisual }> = ({ visual }) =>
           <Base v={visual} w={W} h={th} talk={talk} />
           {visual.topText ? (
             <div style={{ position: "absolute", left: 0, right: 0, bottom: L.unit * 4, display: "flex", justifyContent: "center" }}>
-              <div style={{ background: "#fff", color: "#111", fontWeight: 800, fontSize: L.unit * 3.6, padding: `${L.unit * 0.6}px ${L.unit * 2}px`, borderRadius: L.unit }}>“{visual.topText}”</div>
+              <div style={{ background: "#fff", color: "#111", fontWeight: 800, fontSize: L.unit * 3.6, padding: `${L.unit * 0.6}px ${L.unit * 2}px`, borderRadius: L.unit, maxWidth: L.vertical ? L.contentW : undefined }}>“{visual.topText}”</div>
             </div>
           ) : null}
         </div>
@@ -172,8 +175,8 @@ export const FootageScene: React.FC<{ visual: FootageVisual }> = ({ visual }) =>
   // ---- headline backdrop: article card behind a cut-out presenter ----
   if (kit.has("headline")) {
     const a = visual.article ?? { headline: visual.headline ?? "" };
-    const cw = L.vertical ? W * 0.84 : W * 0.5;
-    const pw = L.vertical ? W * 0.6 : W * 0.3;
+    const cw = L.vertical ? L.contentW - L.unit * 3 : W * 0.5;
+    const pw = L.vertical ? W * 0.5 : W * 0.3;
     // the presenter cut-out stands clear of the captions: raised above them on 9:16, off to the right on 16:9
     const px = L.vertical ? (W - pw) / 2 : W * 0.66;
     const pb = L.vertical ? L.padBottom : 0;
@@ -181,7 +184,7 @@ export const FootageScene: React.FC<{ visual: FootageVisual }> = ({ visual }) =>
     const parts = mark && a.headline.includes(mark) ? a.headline.split(mark) : [a.headline];
     return (
       <AbsoluteFill style={{ opacity: exit, fontFamily: t.font }}>
-        <div style={{ position: "absolute", left: (W - cw) / 2, top: L.vertical ? H * 0.08 : L.unit * 6, width: cw, background: "#fff", borderRadius: L.unit * 1.6, padding: L.unit * 3.4, boxShadow: "0 16px 40px rgba(0,0,0,0.2)", transform: `rotate(-2deg) translateY(${(1 - ramp(frame, 0, 12)) * -L.unit * 20}px)` }}>
+        <div style={{ position: "absolute", left: (W - cw) / 2, top: L.vertical ? L.padTop + L.unit * 1.6 : L.unit * 6, width: cw, background: "#fff", borderRadius: L.unit * 1.6, padding: L.unit * 3.4, boxShadow: "0 16px 40px rgba(0,0,0,0.2)", transform: `rotate(-2deg) translateY(${(1 - ramp(frame, 0, 12)) * L.unit * (L.vertical ? 4 : -20)}px)` }}>
           <div style={{ fontFamily: t.classic, fontWeight: 900, fontSize: L.unit * 3, marginBottom: L.unit }}>{a.outlet ?? "The Daily"}</div>
           <div style={{ fontWeight: 800, fontSize: fitSize(a.headline, L.unit * 7, 34), lineHeight: 1.12, color: "#111" }}>
             {parts[0]}
@@ -214,6 +217,12 @@ export const FootageScene: React.FC<{ visual: FootageVisual }> = ({ visual }) =>
             const w = (c.w ?? 0.3) * W;
             const h = (c.h ?? 0.12) * H;
             const red = t.accent;
+            // 9:16: marks may point anywhere on the picture, their text labels stay in the safe area
+            const labelW = L.vertical ? Math.min(L.contentW, L.unit * 50, (c.label ?? "").length * L.unit * 3.6 * 0.66 + L.unit * 4) : L.unit * 50;
+            const rawX = c.type === "arrow" ? x - w - L.unit * 20 : x - w / 2;
+            const rawY = c.type === "arrow" ? y + h : y - h / 2 - L.unit * 8;
+            const labelX = L.vertical ? Math.max(L.padX, Math.min(W - L.padX - labelW, rawX)) : rawX;
+            const labelY = L.vertical ? Math.max(L.padTop, rawY) : rawY;
             return (
               <svg key={i} width={W} height={H} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
                 {c.type === "arrow" ? (
@@ -224,7 +233,7 @@ export const FootageScene: React.FC<{ visual: FootageVisual }> = ({ visual }) =>
                   <ellipse cx={x} cy={y} rx={w / 2} ry={h / 2} stroke={red} strokeWidth={L.unit * 0.8} fill="none" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} transform={`rotate(-4 ${x} ${y})`} />
                 )}
                 {c.label ? (
-                  <foreignObject x={c.type === "arrow" ? x - w - L.unit * 20 : x - w / 2} y={c.type === "arrow" ? y + h : y - h / 2 - L.unit * 8} width={L.unit * 50} height={L.unit * 8} opacity={ramp(frame, callAt[i] + 8, 8)}>
+                  <foreignObject x={labelX} y={labelY} width={labelW} height={L.unit * 8} opacity={ramp(frame, callAt[i] + 8, 8)}>
                     <div style={{ display: "inline-block", background: t.accent2, color: "#111", fontWeight: 800, fontSize: L.unit * 3.6, padding: `${L.unit * 0.4}px ${L.unit * 1.6}px`, borderRadius: L.unit, fontFamily: t.font }}>{c.label}</div>
                   </foreignObject>
                 ) : null}
@@ -236,8 +245,12 @@ export const FootageScene: React.FC<{ visual: FootageVisual }> = ({ visual }) =>
         ? stickers.map((s, i) => {
             if (frame < stickAt[i]) return null;
             const p = popIn(frame, stickAt[i], 10);
+            // 9:16: half the sticker's size (pop and tilt included) keeps it inside the safe area
+            const halfW = (s.text ? Math.min(L.contentW, s.text.length * L.unit * 4.4 * 0.72 + L.unit * 6) / 2 : L.unit * 6.5) * 1.08;
+            const sx = L.vertical ? Math.max(L.padX + halfW, Math.min(W - L.padX - halfW, s.x * W)) : s.x * W;
+            const sy = L.vertical ? Math.max(L.padTop + L.unit * 7, s.y * H) : s.y * H;
             return (
-              <div key={i} style={{ position: "absolute", left: s.x * W, top: s.y * H, transform: `translate(-50%,-50%) rotate(${s.rotate ?? (rng(i) - 0.5) * 16}deg) scale(${p})`, filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.35))" }}>
+              <div key={i} style={{ position: "absolute", left: sx, top: sy, width: L.vertical ? "max-content" : undefined, maxWidth: L.vertical ? L.contentW : undefined, transform: `translate(-50%,-50%) rotate(${s.rotate ?? (rng(i) - 0.5) * 16}deg) scale(${p})`, filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.35))" }}>
                 {s.text ? (
                   <div style={{ background: i % 2 ? "#fff" : t.accent, color: i % 2 ? "#111" : "#fff", fontWeight: 800, fontSize: L.unit * 4.4, padding: `${L.unit * 0.8}px ${L.unit * 2.2}px`, borderRadius: L.unit * 3, border: `${L.unit * 0.8}px solid #fff`, textTransform: "uppercase" }}>{s.text}</div>
                 ) : (
@@ -267,11 +280,11 @@ const Breaking: React.FC<{ v: FootageVisual }> = ({ v }) => {
   const tape = (v.ticker ?? ["TECH", "AI", "STOCKS ▲1.2%", "SPACE", "SCIENCE"]).join("  •  ");
   return (
     <>
-      <div style={{ position: "absolute", top: L.vertical ? L.height * 0.05 : L.unit * 4, left: L.unit * 5, display: "flex", gap: L.unit, alignItems: "center", fontWeight: 800, fontSize: L.unit * 3.4 }}>
+      <div style={{ position: "absolute", top: L.vertical ? L.padTop : L.unit * 4, left: L.vertical ? L.padX : L.unit * 5, display: "flex", gap: L.unit, alignItems: "center", fontWeight: 800, fontSize: L.unit * 3.4 }}>
         <span style={{ background: red, color: "#fff", padding: `${L.unit * 0.3}px ${L.unit * 1.2}px`, borderRadius: L.unit * 0.5 }}>● LIVE</span>
         <span style={{ color: "#fff", textShadow: "0 2px 4px #000" }}>{v.channel ?? "NOW 24"}</span>
       </div>
-      <div style={{ position: "absolute", left: L.unit * 4, right: L.unit * 4, bottom, transform: `translateX(${(1 - slide) * -L.width}px)` }}>
+      <div style={{ position: "absolute", bottom, ...(L.vertical ? { left: L.padX, right: L.padX, clipPath: `inset(0 ${(1 - slide) * 100}% 0 0)` } : { left: L.unit * 4, right: L.unit * 4, transform: `translateX(${(1 - slide) * -L.width}px)` }) }}>
         <div style={{ display: "inline-block", background: red, color: "#fff", fontWeight: 800, fontSize: L.unit * 3.6, padding: `${L.unit * 0.4}px ${L.unit * 1.8}px`, letterSpacing: 1 }}>{v.tag ?? "BREAKING"}</div>
         <div style={{ background: "#fff", color: "#0b1530", fontWeight: 800, fontSize: fitSize(v.headline ?? "", L.unit * 5.6, 30), lineHeight: 1.15, padding: `${L.unit}px ${L.unit * 1.8}px`, textTransform: "uppercase" }}>{v.headline}</div>
         <div style={{ background: "#0b1530", color: "#fff", fontWeight: 600, fontSize: L.unit * 2.8, overflow: "hidden", whiteSpace: "nowrap", padding: `${L.unit * 0.5}px 0` }}>
@@ -291,9 +304,9 @@ const LowerThird: React.FC<{ v: FootageVisual }> = ({ v }) => {
   const bottom = L.vertical ? L.height * 0.34 : L.unit * 18;
   return (
     <>
-      {v.handle ? <div style={{ position: "absolute", top: L.vertical ? L.height * 0.05 : L.unit * 4, right: L.unit * 5, background: "rgba(0,0,0,0.55)", color: "#fff", fontWeight: 600, fontSize: L.unit * 2.8, padding: `${L.unit * 0.5}px ${L.unit * 1.6}px`, borderRadius: L.unit * 2 }}>{v.handle}</div> : null}
+      {v.handle ? <div style={{ position: "absolute", top: L.vertical ? L.padTop : L.unit * 4, right: L.vertical ? L.padX : L.unit * 5, background: "rgba(0,0,0,0.55)", color: "#fff", fontWeight: 600, fontSize: L.unit * 2.8, padding: `${L.unit * 0.5}px ${L.unit * 1.6}px`, borderRadius: L.unit * 2 }}>{v.handle}</div> : null}
       {v.name ? (
-        <div style={{ position: "absolute", left: L.unit * 6, bottom, display: "flex", alignItems: "stretch", background: "rgba(15,15,18,0.78)", backdropFilter: "blur(6px)", borderRadius: L.unit, overflow: "hidden", clipPath: `inset(0 ${100 - bar * 100}% 0 0)` }}>
+        <div style={{ position: "absolute", left: L.vertical ? L.padX : L.unit * 6, maxWidth: L.vertical ? L.contentW : undefined, bottom, display: "flex", alignItems: "stretch", background: "rgba(15,15,18,0.78)", backdropFilter: "blur(6px)", borderRadius: L.unit, overflow: "hidden", clipPath: `inset(0 ${100 - bar * 100}% 0 0)` }}>
           <div style={{ width: L.unit * 1.2, background: t.accent }} />
           <div style={{ padding: `${L.unit * 1.4}px ${L.unit * 3}px`, opacity: txt }}>
             <div style={{ fontFamily: t.classic, fontWeight: 900, color: "#fff", fontSize: L.unit * 5, letterSpacing: 1, textTransform: "uppercase" }}>{v.name}</div>

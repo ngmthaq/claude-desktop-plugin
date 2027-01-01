@@ -119,13 +119,18 @@ out/<slug>/                   ← renders, stills, covers
    open `-mid` frames one by one to check that what's on screen matches what the voice is saying
    at that moment (see narration in timeline.json). Stills are half resolution, so judge small text
    generously. If you render both formats, check Horizontal stills too (≈1 min).
+   **Phone check (9:16):** each Vertical still also comes as `…-phone.png`, the middle 886×1920 that a
+   tall phone really shows, and `…-safe.png`, with the safe area drawn in (green; red = phone crop,
+   yellow = TikTok's buttons). Open the `-phone` image of every scene: no text, box or character may be cut or
+   touch its sides. When in doubt, open `-safe`: only backgrounds, full-bleed pictures and characters
+   walking in or out may cross the green side lines. The lines exist only in these images, never in the video.
    Check: text overflowing or wrapping badly, elements overlapping the caption bar, empty-looking
    scenes, unreadably small text, Vietnamese diacritics clipped. Fix by shortening text in
    script.json (then re-run build-timeline) or adjusting the custom scene. Repeat until clean.
    **The hook (h01/h02) gets extra care:** most viewers decide in the first 2 seconds. Render
    frames 0, 15 and 60 of h01 and the middle of h02, in 9:16 and 16:9, and check that at frame 0
    everything is already on screen and readable: no fade-in from black, no headline larger than the
-   frame, nothing cropped (e.g. "Điểm" cut to "iểm"), the key result sharp (typeset in `spot`, not
+   frame, nothing cropped, also in the 886 px wide phone crop (e.g. "Điểm" cut to "iểm"), the key result sharp (typeset in `spot`, not
    an upscaled screenshot crop).
 4. **Render.** `bash scripts/render.sh <slug> both` → `out/<slug>/<slug>-9x16.mp4` and
    `<slug>-16x9.mp4` (`vertical` / `horizontal` for one). `--preview` renders half resolution to
@@ -176,6 +181,8 @@ a message box. The user watches you work and can type requests right there.
      Studio use `window.remotion_setFrame(<frame>, "Vertical", 0)` (Remotion's internal hook). Clicking a
      scene block on the timeline only selects it.
    - Take a screenshot (zoom on the video canvas) and check it the same way as stills (step 3).
+     The Studio canvas shows the full 9:16 frame, wider than a phone shows: for the 9:16 version also run
+     `bash scripts/stills.sh <slug>` once the scenes look right and open the `-phone.png` images.
    - Click into the Studio side and press Space to play when the user wants to hear the voice or see the motion.
    - Walk through the scenes in order, say briefly what you see, and fix obvious layout problems
      without waiting to be asked.

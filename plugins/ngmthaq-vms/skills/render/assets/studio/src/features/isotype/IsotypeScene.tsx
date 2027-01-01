@@ -37,13 +37,15 @@ export const IsotypeScene: React.FC<{ visual: IsotypeVisual }> = ({ visual }) =>
   const exit = useExit();
   const total = Math.max(1, Math.min(60, visual.total));
   const hi = Math.max(0, Math.min(total, visual.highlight));
-  const cols = visual.cols ?? (L.vertical ? 6 : 10);
+  const cols = visual.cols ?? (L.vertical && total <= 30 ? 6 : 10);
   const rows = Math.ceil(total / cols);
   const hiAt = useCueAt(visual.highlightCue, 0.55);
   const fillEnd = Math.min(hiAt - 6, durationInFrames * 0.45);
   const gridW = L.vertical ? L.width * 0.72 : L.width * 0.5;
-  const cell = gridW / cols;
-  const top = L.vertical ? L.height * 0.08 : L.unit * 5;
+  const top = L.vertical ? L.padTop + L.unit * 2 : L.unit * 5;
+  // 9:16: the grid also has to end above the captions
+  const gridH = L.height - top - L.padBottom - L.unit * ((visual.big ? 18 : 0) + (visual.text ? 13 : 0) + (visual.legend ? 6 : 0) + 4);
+  const cell = L.vertical ? Math.min(gridW / cols, gridH / (rows * 1.15)) : gridW / cols;
   const [line1, line2] = (visual.text ?? "").split("\n");
   // which icons are red: spread through the grid like the classic charts (every k-th)
   const step = total / Math.max(1, hi);
@@ -52,7 +54,7 @@ export const IsotypeScene: React.FC<{ visual: IsotypeVisual }> = ({ visual }) =>
     <AbsoluteFill style={{ opacity: exit, fontFamily: t.font, color: t.fg, alignItems: "center", paddingTop: top }}>
       {visual.big ? <div style={{ fontWeight: 800, fontSize: L.unit * (L.vertical ? 18 : 13), lineHeight: 1, letterSpacing: -2 }}>{visual.big}</div> : null}
       {visual.text ? (
-        <div style={{ textAlign: "center", fontWeight: 800, fontSize: fitSize(visual.text, L.unit * (L.vertical ? 4.6 : 3.6), 40), lineHeight: 1.2, textTransform: "uppercase", marginTop: L.unit, maxWidth: gridW * 1.1 }}>
+        <div style={{ textAlign: "center", fontWeight: 800, fontSize: fitSize(visual.text, L.unit * (L.vertical ? 4.6 : 3.6), 40), lineHeight: 1.2, textTransform: "uppercase", marginTop: L.unit, maxWidth: L.vertical ? L.contentW : gridW * 1.1 }}>
           {line1}
           {line2 ? <div style={{ color: t.accent }}>{line2}</div> : null}
         </div>

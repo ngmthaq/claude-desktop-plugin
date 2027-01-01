@@ -15,7 +15,7 @@ const icons = (s: ShapeProps): Icon[] => (s.v.icons ?? [{ symbol: "✦", label: 
 const posOf = (i: number, n: number, frame: number, vertical: boolean): V3 => {
   if (i === 0) return [0, 0.5 + Math.sin(frame / 25) * 0.08, 0];
   const a = ((i - 1) / Math.max(1, n - 1)) * Math.PI * 2 + 0.6;
-  const r = vertical ? 1.95 : 2.7;
+  const r = vertical ? 1.6 : 2.7;
   return [Math.cos(a) * r, 0.4 + Math.sin(a) * r * 0.75 + Math.sin(frame / 22 + i) * 0.1, -1.1];
 };
 
@@ -72,7 +72,7 @@ export const glass: ShapeDef = {
           );
         })}
         {list[0]?.label ? (
-          <div style={{ position: "absolute", left: "50%", top: project([0, -1.1, 0]).y, transform: `translateX(-50%) translateY(${(1 - ramp(frame, at[0] + 10, 12)) * L.unit * 3}px)`, opacity: ramp(frame, at[0] + 10, 12), background: "rgba(255,255,255,0.55)", backdropFilter: "blur(16px)", border: "1px solid rgba(255,255,255,0.8)", borderRadius: L.unit * 2.4, padding: `${L.unit * 1.3}px ${L.unit * 3.2}px`, fontFamily: t.font, textAlign: "center", boxShadow: "0 12px 36px rgba(120,80,200,0.18)" }}>
+          <div style={{ position: "absolute", left: "50%", top: L.vertical ? Math.min(project([0, -1.1, 0]).y, L.height - L.padBottom - L.unit * (v.value != null ? 32 : 14)) : project([0, -1.1, 0]).y, maxWidth: L.vertical ? L.contentW : undefined, transform: `translateX(-50%) translateY(${(1 - ramp(frame, at[0] + 10, 12)) * L.unit * 3}px)`, opacity: ramp(frame, at[0] + 10, 12), background: "rgba(255,255,255,0.55)", backdropFilter: "blur(16px)", border: "1px solid rgba(255,255,255,0.8)", borderRadius: L.unit * 2.4, padding: `${L.unit * 1.3}px ${L.unit * 3.2}px`, fontFamily: t.font, textAlign: "center", boxShadow: "0 12px 36px rgba(120,80,200,0.18)" }}>
             <div style={{ fontWeight: 800, fontSize: L.unit * 4.6, color: "#1d1b22" }}>{list[0].label}</div>
             {list[0].sub ? <div style={{ fontWeight: 600, fontSize: L.unit * 3, color: "#5b5566" }}>{list[0].sub}</div> : null}
           </div>

@@ -7,6 +7,7 @@ import { useLayout, useTheme } from "../theme";
  * Phrase-level captions. The active chunk is shown; the word currently being
  * spoken (estimated by character position inside the chunk) is highlighted.
  * `look` comes from the video's style (box by default).
+ * On 9:16 every look stays in the caption lane from useLayout() (side margin → TikTok's buttons).
  */
 export const Captions: React.FC<{
   captions: CaptionChunk[];
@@ -21,7 +22,9 @@ export const Captions: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = useTheme();
-  const { vertical, unit, height } = useLayout();
+  const { vertical, unit, width, height, captionLeft, captionRight } = useLayout();
+  const lane = width - captionLeft - captionRight;
+  const laneCss: React.CSSProperties = vertical ? { paddingLeft: captionLeft, paddingRight: captionRight } : {};
   const ms = (frame / fps) * 1000;
   const chunk = captions.find((c) => ms >= c.startMs && ms < c.endMs);
   const mode: CaptionLook = look ?? (paper ? "paper" : cinematic ? "cinematic" : "box");
@@ -61,10 +64,13 @@ export const Captions: React.FC<{
     const groupStartMs = chunk.startMs + (starts[grp[0] ?? 0] ?? 0) * (chunk.endMs - chunk.startMs);
     const since = ((ms - groupStartMs) / 1000) * fps;
     const pop = interpolate(since, [0, 3, 6], [0.7, 1.12, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-    const size = (vertical ? unit * 13 : unit * 9) * Math.min(1, 12 / Math.max(6, grp.reduce((a, i) => a + words[i].length + 1, 0)));
+    const fit = (vertical ? unit * 13 : unit * 9) * Math.min(1, 12 / Math.max(6, grp.reduce((a, i) => a + words[i].length + 1, 0)));
+    // 9:16: words wrap inside the lane first; only a single word wider than the lane shrinks
+    const popMax = 1.12;
+    const size = vertical ? Math.min(fit, lane / popMax / (Math.max(1, ...grp.map((i) => words[i].length)) * 0.6)) : fit;
     return (
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", paddingTop: vertical ? height * 0.28 : height * 0.3, pointerEvents: "none" }}>
-        <div style={{ transform: `scale(${pop})`, textAlign: "center", maxWidth: "88%", lineHeight: 1.02 }}>
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", paddingTop: vertical ? height * 0.28 : height * 0.3, ...laneCss, pointerEvents: "none" }}>
+        <div style={{ transform: `scale(${pop})`, textAlign: "center", maxWidth: vertical ? lane / popMax : "88%", lineHeight: 1.02 }}>
           {grp.map((i) => (
             <span
               key={i}
@@ -90,8 +96,8 @@ export const Captions: React.FC<{
     // visual-novel dialogue box: name tag + typed text + ▼
     const shown = chunk.text.slice(0, Math.ceil(chunk.text.length * Math.min(1, progress * 1.6)));
     return (
-      <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: vertical ? height * 0.19 : unit * 4, pointerEvents: "none" }}>
-        <div style={{ position: "relative", width: vertical ? "90%" : "80%" }}>
+      <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: vertical ? height * 0.19 : unit * 4, ...laneCss, pointerEvents: "none" }}>
+        <div style={{ position: "relative", width: vertical ? "100%" : "80%" }}>
           {speaker ? (
             <div
               style={{
@@ -138,12 +144,13 @@ export const Captions: React.FC<{
         justifyContent: "flex-end",
         alignItems: "center",
         paddingBottom: mode === "cinematic" ? (vertical ? height * 0.2 : unit * 3) : bottom,
+        ...laneCss,
         pointerEvents: "none",
       }}
     >
       <div
         style={{
-          maxWidth: vertical ? "86%" : "75%",
+          maxWidth: vertical ? "100%" : "75%",
           textAlign: "center",
           fontFamily: st.font ?? t.font,
           fontWeight: st.font ? 400 : 800,

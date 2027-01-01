@@ -11,12 +11,18 @@ import { useLayout, useTheme } from "../../shared/theme";
 export type V3 = [number, number, number];
 export type Shot = { pos: V3; look: V3; fov?: number };
 
+/** 9:16: the title starts lower (safe area), so the whole 3D picture sits a little lower too. */
+const frameShift = (w: number, h: number): [number, number] => (h > w ? [0, -h * 0.045] : [0, 0]);
+
 /** Places the canvas camera from the frame (no useFrame — renders stay deterministic). */
 export const Rig: React.FC<{ shot: Shot }> = ({ shot }) => {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const size = useThree((s) => s.size);
   camera.position.set(...shot.pos);
   if (shot.fov) camera.fov = shot.fov;
   camera.lookAt(...shot.look);
+  const [dx, dy] = frameShift(size.width, size.height);
+  if (dy) camera.setViewOffset(size.width, size.height, dx, dy, size.width, size.height);
   camera.updateProjectionMatrix();
   return null;
 };
@@ -27,6 +33,8 @@ export const makeProjector = (shot: Shot, W: number, H: number) => {
   cam.position.set(...shot.pos);
   cam.lookAt(...shot.look);
   cam.updateMatrixWorld(true);
+  const [dx, dy] = frameShift(W, H);
+  if (dy) cam.setViewOffset(W, H, dx, dy, W, H);
   cam.updateProjectionMatrix();
   return (p: V3) => {
     const v = new THREE.Vector3(...p).project(cam);
@@ -37,11 +45,16 @@ export const makeProjector = (shot: Shot, W: number, H: number) => {
 export type Label3D = { text: string; at: V3; cue?: string; sub?: string };
 
 /** Chips pinned on 3D points (projected), popping in at their cue. `side` draws a leader line to a side column. */
-export const Labels: React.FC<{ labels: Label3D[]; project: ReturnType<typeof makeProjector>; dark?: boolean; side?: boolean; start?: number }> = ({ labels, project, dark, side, start = 12 }) => {
+export const Labels: React.FC<{ labels: Label3D[]; project: ReturnType<typeof makeProjector>; dark?: boolean; side?: boolean; start?: number; /** 9:16: room kept under the top margin (in units) for the title or a badge; chips stay below it */ headroom?: number; /** the scene has a big number: side chips end above it on 9:16 */ valued?: boolean }> = ({ labels, project, dark, side, start = 12, headroom = 0, valued }) => {
   const t = useTheme();
   const L = useLayout();
   const frame = useCurrentFrame();
   const at = useAppear(labels, 0.6, start);
+  // 9:16: chips and side columns stay between the margins
+  const colW = L.width * (L.vertical ? 0.26 : 0.28);
+  const minY = L.padTop + L.unit * (headroom + 9); // a chip is ≈8 units tall and hangs above its point
+  const lowest = Math.max(0, ...labels.map((lb) => project(lb.at)).filter((p) => p.visible).map((p) => p.y));
+  const lift = L.vertical && side && valued ? Math.max(0, lowest + L.unit * 5 - (L.height - L.padBottom - L.unit * 17)) : 0;
   return (
     <>
       {labels.map((lb, i) => {
@@ -52,22 +65,35 @@ export const Labels: React.FC<{ labels: Label3D[]; project: ReturnType<typeof ma
         const fg = dark ? "#fff" : "#1d1b22";
         if (side) {
           const right = p.x < L.width * 0.62;
-          const lx = right ? L.width * 0.66 : L.width * 0.06;
+          const lx = L.vertical ? (right ? L.width - L.padX - colW : L.padX) : right ? L.width * 0.66 : L.width * 0.06;
           return (
             <div key={i} style={{ opacity: o }}>
               <svg width={L.width} height={L.height} style={{ position: "absolute", inset: 0 }}>
-                <line x1={p.x} y1={p.y} x2={right ? lx : lx + L.width * 0.28} y2={p.y} stroke={dark ? "#fff" : "#1d1b22"} strokeWidth={2} strokeDasharray={`${L.unit} ${L.unit * 0.6}`} />
+                <line x1={p.x} y1={p.y} x2={right ? lx : lx + colW} y2={p.y - lift} stroke={dark ? "#fff" : "#1d1b22"} strokeWidth={2} strokeDasharray={`${L.unit} ${L.unit * 0.6}`} />
                 <circle cx={p.x} cy={p.y} r={L.unit * 0.8} fill={t.accent} />
               </svg>
-              <div style={{ position: "absolute", left: lx, top: p.y - L.unit * 2.4, width: L.width * 0.28, boxSizing: "border-box", padding: `${L.unit * 0.4}px ${L.unit}px`, borderRadius: L.unit * 0.8, background: bg, fontFamily: t.font, fontWeight: 800, fontSize: L.unit * 3, color: fg, textTransform: "uppercase", letterSpacing: 1 }}>
+              <div style={{ position: "absolute", left: lx, top: p.y - lift - L.unit * 2.4, width: colW, boxSizing: "border-box", padding: `${L.unit * 0.4}px ${L.unit}px`, borderRadius: L.unit * 0.8, background: bg, fontFamily: t.font, fontWeight: 800, fontSize: L.unit * 3, color: fg, textTransform: "uppercase", letterSpacing: 1 }}>
                 {lb.text}
                 {lb.sub ? <div style={{ fontWeight: 600, fontSize: L.unit * 2.4, opacity: 0.75, textTransform: "none" }}>{lb.sub}</div> : null}
               </div>
             </div>
           );
         }
+        // 9:16: chips of objects at or past the edge wait at the margin; where two would pile up, only the nearest one shows
+        const edge = L.padX + L.unit * 6;
+        const past = (x: number) => (x < edge ? x - edge : x > L.width - edge ? x - L.width + edge : 0);
+        const out = past(p.x);
+        const piled = L.vertical && out !== 0 && labels.some((o2, k) => {
+          if (k === i) return false;
+          const q = project(o2.at);
+          const qo = past(q.x);
+          return q.visible && qo * out > 0 && Math.abs(qo) < Math.abs(out) && Math.abs(q.y - p.y) < L.unit * 9;
+        });
+        if (piled) return null;
+        const half = (Math.max(lb.text.length * L.unit * 3 * 0.66, (lb.sub ?? "").length * L.unit * 2.3 * 0.62) + L.unit * 2.8) / 2;
+        const cx = L.vertical ? Math.min(L.width - L.padX - half, Math.max(L.padX + half, p.x)) : Math.min(L.width * 0.86, Math.max(L.width * 0.14, p.x));
         return (
-          <div key={i} style={{ position: "absolute", left: Math.min(L.width * 0.86, Math.max(L.width * 0.14, p.x)), top: Math.max(L.unit * 6, p.y), transform: `translate(-50%, -100%) translateY(${-L.unit}px) scale(${o})`, transformOrigin: "50% 100%", background: bg, color: fg, fontFamily: t.font, fontWeight: 800, fontSize: L.unit * 3, padding: `${L.unit * 0.5}px ${L.unit * 1.4}px`, borderRadius: L.unit, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
+          <div key={i} style={{ position: "absolute", left: cx, top: L.vertical ? Math.max(minY, p.y) : Math.max(L.unit * 6, p.y), transform: `translate(-50%, -100%) translateY(${-L.unit}px) scale(${o})`, transformOrigin: "50% 100%", background: bg, color: fg, fontFamily: t.font, fontWeight: 800, fontSize: L.unit * 3, padding: `${L.unit * 0.5}px ${L.unit * 1.4}px`, borderRadius: L.unit, whiteSpace: "nowrap", boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
             {lb.text}
             {lb.sub ? <div style={{ fontWeight: 600, fontSize: L.unit * 2.3, opacity: 0.7 }}>{lb.sub}</div> : null}
           </div>
@@ -86,7 +112,7 @@ export const Heading3D: React.FC<{ heading?: string; tag?: string; dark?: boolea
   const [a, b] = heading.includes("\n") ? heading.split("\n") : [heading.split(" ").slice(0, -2).join(" "), heading.split(" ").slice(-2).join(" ")];
   const size = fitSize(heading, L.unit * (L.vertical ? 8.5 : 6.5), L.vertical ? 22 : 40);
   return (
-    <div style={{ position: "absolute", top: L.vertical ? L.height * 0.06 : L.unit * 4, left: L.padX * 0.7, right: L.padX * 0.7, fontFamily: t.font, fontWeight: 800, fontSize: size, lineHeight: 1.05, textTransform: "uppercase", color: dark ? "#fff" : "#1d1b22", opacity: ramp(frame, 0, 10), textShadow: dark ? "0 2px 12px rgba(0,0,0,0.5)" : "0 0 18px rgba(255,255,255,0.8)" }}>
+    <div style={{ position: "absolute", top: L.vertical ? L.padTop : L.unit * 4, left: L.padX * (L.vertical ? 1 : 0.7), right: L.padX * (L.vertical ? 1 : 0.7), fontFamily: t.font, fontWeight: 800, fontSize: size, lineHeight: 1.05, textTransform: "uppercase", color: dark ? "#fff" : "#1d1b22", opacity: ramp(frame, 0, 10), textShadow: dark ? "0 2px 12px rgba(0,0,0,0.5)" : "0 0 18px rgba(255,255,255,0.8)" }}>
       {a ? <div>{a}</div> : null}
       <div style={{ color: t.accent }}>{b}</div>
       {tag ? <div style={{ display: "inline-block", marginTop: L.unit * 1.4, background: dark ? "#fff" : "#1d1b22", color: dark ? "#1d1b22" : "#fff", fontSize: L.unit * 2.6, padding: `${L.unit * 0.4}px ${L.unit * 1.4}px`, borderRadius: L.unit * 2, textTransform: "none", fontWeight: 600 }}>{tag}</div> : null}
@@ -102,7 +128,7 @@ export const BigValue: React.FC<{ value?: string; label?: string; dark?: boolean
   if (!value) return null;
   const k = interpolate(frame, [at, at + 30], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: L.vertical ? L.height * 0.3 : L.unit * 16, textAlign: "center", fontFamily: t.font, color: dark ? "#fff" : "#1d1b22", opacity: ramp(frame, at, 8) }}>
+    <div style={{ position: "absolute", left: L.vertical ? L.padX : 0, right: L.vertical ? L.padX : 0, bottom: L.vertical ? L.padBottom : L.unit * 16, textAlign: "center", fontFamily: t.font, color: dark ? "#fff" : "#1d1b22", opacity: ramp(frame, at, 8) }}>
       <div style={{ fontWeight: 800, fontSize: L.unit * (L.vertical ? 13 : 10), lineHeight: 1, textShadow: dark ? `0 0 ${L.unit * 3}px ${t.accent}` : undefined }}>{countUp(value, k)}</div>
       {label ? <div style={{ fontWeight: 800, fontSize: L.unit * 3, letterSpacing: 2, textTransform: "uppercase", opacity: 0.85 }}>{label}</div> : null}
     </div>

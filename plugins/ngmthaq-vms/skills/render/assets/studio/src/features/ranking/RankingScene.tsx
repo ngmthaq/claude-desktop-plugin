@@ -51,7 +51,7 @@ export const RankingScene: React.FC<{ visual: RankingVisual }> = ({ visual }) =>
         {items.map((it, i) => {
           const r = interpolate(frame, [appearAt(i), appearAt(i) + 12], [0, 1], clamp);
           const first = i === 0;
-          const pop = first ? interpolate(frame, [appearAt(0), appearAt(0) + 6, appearAt(0) + 14], [0.6, 1.08, 1], clamp) : 1;
+          const pop = first ? interpolate(frame, [appearAt(0), appearAt(0) + 6, appearAt(0) + 14], L.vertical ? [0.85, 1, 1] : [0.6, 1.08, 1], clamp) : 1; // 9:16: cards fill the width, never grow past it
           const barW = !Number.isNaN(nums[i]) && max > 0 ? (nums[i] / max) * 100 : 0;
           return (
             <div
@@ -66,7 +66,7 @@ export const RankingScene: React.FC<{ visual: RankingVisual }> = ({ visual }) =>
                 background: first ? `linear-gradient(90deg, ${t.accent2}33, ${t.card})` : t.card,
                 border: first ? `2px solid ${t.accent2}` : "1px solid rgba(255,255,255,0.1)",
                 opacity: r,
-                transform: `translateX(${(1 - r) * L.unit * (countdown ? 8 : -8)}px) scale(${pop})`,
+                transform: `${L.vertical ? `translateY(${(1 - r) * L.unit * 5}px)` : `translateX(${(1 - r) * L.unit * (countdown ? 8 : -8)}px)`} scale(${pop})`,
                 overflow: "hidden",
               }}
             >

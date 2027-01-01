@@ -1,5 +1,5 @@
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
-import { useExit } from "../../shared/lib/anim";
+import { fitSize, useExit } from "../../shared/lib/anim";
 import { clamp, ramp, useCueAt } from "../../shared/lib/kit";
 import { useLayout, useTheme } from "../../shared/theme";
 
@@ -69,12 +69,15 @@ export const MathScene: React.FC<{ visual: MathVisual }> = ({ visual }) => {
   });
   const yMax = visual.yMax ?? Math.max(1, ...series.flat().map((p) => p[1])) * 1.1;
   const yMin = Math.min(0, ...series.flat().map((p) => p[1]));
-  const fs = L.unit * (L.vertical ? 9 : 7);
-  const top = L.vertical ? L.height * 0.08 : L.unit * 5;
-  const gw = L.vertical ? L.width * 0.82 : L.width * 0.62;
-  const gh = L.vertical ? L.height * 0.32 : L.height * 0.42;
-  const gx = (L.width - gw) / 2;
-  const gy = top + (visual.formula ? fs * 2.2 : 0) + (visual.note ? L.unit * 7 : 0) + L.unit * 4;
+  const fs = L.vertical ? fitSize((visual.formula ?? "").replace(/[\^_()]/g, ""), L.unit * 9, 18) : L.unit * 7;
+  const top = L.vertical ? L.padTop + L.unit * 2 : L.unit * 5;
+  // 9:16: tick labels count as part of the plot, so they stop at the margins too
+  const widest = (ticks?: string[]) => Math.max(0, ...(ticks ?? []).map((s) => s.length)) * L.unit * 2.6 * 0.6;
+  const gx = L.vertical ? L.padX + widest(visual.yTicks) + L.unit * 1.2 : (L.width - L.width * 0.62) / 2;
+  const gw = L.vertical ? L.width - L.padX - gx - widest(visual.xTicks?.slice(-1)) / 2 : L.width * 0.62;
+  const gh = L.vertical ? L.height * 0.31 : L.height * 0.42;
+  const noteLines = L.vertical ? Math.max(1, Math.ceil((visual.note ?? "").length / 38)) : 1;
+  const gy = top + (visual.formula ? fs * 2.2 : 0) + (visual.note ? L.unit * (7 + (noteLines - 1) * 5.6) : 0) + L.unit * (L.vertical ? 2.5 : 4);
   const X = (x: number) => gx + (x / xMax) * gw;
   const Y = (y: number) => gy + gh - ((y - yMin) / (yMax - yMin)) * gh;
   const curveAt = curves.map((c, i) => 16 + i * 14);
@@ -86,12 +89,12 @@ export const MathScene: React.FC<{ visual: MathVisual }> = ({ visual }) => {
   return (
     <AbsoluteFill style={{ opacity: exit, color: "#eef6f4", fontFamily: t.classic }}>
       {visual.formula ? (
-        <div style={{ position: "absolute", top, left: 0, right: 0, textAlign: "center", fontStyle: "italic", fontSize: fs, clipPath: `inset(0 ${100 - ramp(frame, 0, 16) * 100}% 0 0)` }}>
+        <div style={{ position: "absolute", top, left: L.vertical ? L.padX : 0, right: L.vertical ? L.padX : 0, textAlign: "center", fontStyle: "italic", fontSize: fs, clipPath: `inset(0 ${100 - ramp(frame, 0, 16) * 100}% 0 0)` }}>
           {renderFormula(visual.formula, fs)}
         </div>
       ) : null}
       {note ? (
-        <div style={{ position: "absolute", top: top + fs * 1.9, left: 0, right: 0, textAlign: "center", fontFamily: t.hand, fontSize: L.unit * 4.4, color: gold, opacity: ramp(frame, 10, 10) }}>
+        <div style={{ position: "absolute", top: top + fs * 1.9, left: L.vertical ? L.padX : 0, right: L.vertical ? L.padX : 0, textAlign: "center", fontFamily: t.hand, fontSize: L.unit * 4.4, color: gold, opacity: ramp(frame, 10, 10) }}>
           {note.split(/(\[\[[^\]]+\]\])/).map((p, i) =>
             p.startsWith("[[") ? (
               <span key={i} style={{ border: `2px solid ${gold}`, padding: `0 ${L.unit * 0.8}px`, borderRadius: L.unit * 0.6 }}>{p.slice(2, -2)}</span>

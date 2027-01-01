@@ -104,13 +104,13 @@ export const synth: ShapeDef = {
     return (
       <>
         {v.title ? (
-          <div style={{ position: "absolute", top: L.vertical ? L.height * 0.07 : L.unit * 4, left: 0, right: 0, textAlign: "center", fontFamily: t.impact, fontStyle: "italic", fontSize: L.unit * (L.vertical ? 12 : 9), lineHeight: 0.95, textTransform: "uppercase", background: "linear-gradient(180deg, #ffffff 0%, #9fe8ff 45%, #ff3fd8 52%, #ffb347 100%)", WebkitBackgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${L.unit}px #ff3fd8)`, transform: `scale(${0.9 + ramp(frame, 0, 14) * 0.1})` }}>
+          <div style={{ position: "absolute", top: L.vertical ? L.padTop + L.unit * 4 : L.unit * 4, left: L.vertical ? L.padX : 0, right: L.vertical ? L.padX : 0, textAlign: "center", fontFamily: t.impact, fontStyle: "italic", fontSize: L.unit * (L.vertical ? 12 : 9), lineHeight: L.vertical ? 1.08 : 0.95, textTransform: "uppercase", background: "linear-gradient(180deg, #ffffff 0%, #9fe8ff 45%, #ff3fd8 52%, #ffb347 100%)", WebkitBackgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 ${L.unit}px #ff3fd8)`, transform: `scale(${0.9 + ramp(frame, 0, 14) * 0.1})` }}>
             {v.title}
           </div>
         ) : null}
-        <div style={{ position: "absolute", left: L.vertical ? L.padX : L.width * 0.3, right: L.vertical ? L.padX : L.width * 0.3, top: L.vertical ? L.height * 0.42 : L.height * 0.45, display: "flex", flexDirection: "column", gap: L.unit * 1.6 }}>
+        <div style={{ position: "absolute", left: L.vertical ? L.padX : L.width * 0.3, right: L.vertical ? L.padX : L.width * 0.3, top: L.vertical ? L.height * 0.44 : L.height * 0.45, display: "flex", flexDirection: "column", gap: L.unit * 1.6 }}>
           {items.map((it, i) => (
-            <div key={i} style={{ opacity: ramp(frame, at[i], 8), transform: `translateX(${(1 - ramp(frame, at[i], 8)) * -L.unit * 10}px)`, display: "flex", alignItems: "center", gap: L.unit * 2, border: `2px solid ${t.accent2}`, background: "rgba(20,2,31,0.7)", borderRadius: L.unit, padding: `${L.unit}px ${L.unit * 2}px`, color: "#fff", fontFamily: t.font, fontWeight: 800, fontSize: L.unit * (L.vertical ? 4.4 : 3.4), boxShadow: `0 0 ${L.unit * 2}px ${t.accent2}88` }}>
+            <div key={i} style={{ opacity: ramp(frame, at[i], 8), transform: `translate${L.vertical ? "Y" : "X"}(${(1 - ramp(frame, at[i], 8)) * L.unit * (L.vertical ? 4 : -10)}px)`, display: "flex", alignItems: "center", gap: L.unit * 2, border: `2px solid ${t.accent2}`, background: "rgba(20,2,31,0.7)", borderRadius: L.unit, padding: `${L.unit}px ${L.unit * 2}px`, color: "#fff", fontFamily: t.font, fontWeight: 800, fontSize: L.unit * (L.vertical ? 4.4 : 3.4), boxShadow: `0 0 ${L.unit * 2}px ${t.accent2}88` }}>
               <span style={{ color: t.accent, fontFamily: t.mono }}>{String(i + 1).padStart(2, "0")}</span>
               {it.text}
             </div>

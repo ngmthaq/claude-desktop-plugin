@@ -11,10 +11,11 @@ export const StatScene: React.FC<{ visual: StatVisual }> = ({ visual }) => {
   const t = useTheme();
   const frame = useCurrentFrame();
   const { durationInFrames } = useSceneConfig();
-  const { unit, vertical } = useLayout();
+  const { unit, vertical, contentW } = useLayout();
   const enter = useEnter(0);
   const m = visual.value.match(/^([^\d]*)([\d.,]+)(.*)$/);
   let text = visual.value;
+  let final = visual.value; // the longest text the counter reaches
   if (m) {
     const target = parseFloat(m[2].replace(/,/g, ""));
     const decimals = (m[2].split(".")[1] ?? "").length;
@@ -22,14 +23,19 @@ export const StatScene: React.FC<{ visual: StatVisual }> = ({ visual }) => {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
-    text = `${m[1]}${v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${m[3]}`;
+    const fmt = (x: number) => `${m[1]}${x.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${m[3]}`;
+    text = fmt(v);
+    final = fmt(target);
   }
+  // 9:16: wrap between words first, then shrink until the widest word fits between the margins
+  const wordW = Math.max(1, ...final.split(/\s+/).map((w) => [...w].reduce((a, ch) => a + (/[.,:'’]/.test(ch) ? 0.34 : 0.7), 0)));
+  const size = vertical ? Math.min(unit * 24, contentW / wordW) : unit * 22;
   return (
     <SceneShell heading={visual.heading} center>
       <div style={{ textAlign: "center", opacity: enter }}>
         <div
           style={{
-            fontSize: vertical ? unit * 24 : unit * 22,
+            fontSize: size,
             fontWeight: 800,
             color: t.accent2,
             lineHeight: 1,

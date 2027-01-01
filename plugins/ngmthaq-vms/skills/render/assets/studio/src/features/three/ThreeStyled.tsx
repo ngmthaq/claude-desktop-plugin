@@ -52,7 +52,7 @@ export const ThreeStyled: React.FC<{ visual: ThreeStyledVisual }> = ({ visual })
         <World {...s} />
       </ThreeCanvas>
       <Heading3D heading={visual.heading} tag={visual.tag} dark={def.dark} />
-      <Labels labels={labels} project={project} dark={def.dark} side={def.sideLabels} />
+      <Labels labels={labels} project={project} dark={def.dark} side={def.sideLabels} headroom={visual.badge ? 34 : visual.heading ? 26 : 0} valued={visual.value != null} />
       <BigValue value={visual.value} label={visual.valueLabel} dark={def.dark} />
       {Overlay ? <Overlay {...s} project={project} /> : null}
     </AbsoluteFill>

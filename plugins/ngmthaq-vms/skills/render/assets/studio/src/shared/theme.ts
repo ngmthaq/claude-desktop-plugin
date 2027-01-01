@@ -17,6 +17,7 @@ import "@fontsource/patrick-hand/400.css";
 import "@fontsource/playfair-display/700.css";
 import "@fontsource/playfair-display/900.css";
 import "@fontsource/playfair-display/400-italic.css";
+import { createContext, useContext } from "react";
 import { continueRender, delayRender, useVideoConfig } from "remotion";
 import type { Theme } from "./types";
 
@@ -74,21 +75,41 @@ export const setTheme = (t?: Partial<Theme>) => {
 };
 export const useTheme = () => current;
 
+/**
+ * 9:16 safe area in px on 1080x1920. THE one place these numbers live: scenes and captions read
+ * them through useLayout(), scripts/stills.sh reads this line to draw its guide images.
+ * A 19.5:9 phone scales the video to its full height and cuts up to `phoneCut` px off each side
+ * (only the middle 886x1920 is visible), so text, boxes and characters stay 120 px from both sides
+ * and start 260 px down, INCLUDING zooms, shakes, tilts and slide-ins (side and top carry a little
+ * slack for rounding and spring overshoot). Only backgrounds and full-bleed pictures touch the edges.
+ */
+export const SAFE_9X16 = { side: 121, top: 269, bottom: 614, captionRight: 232, phoneCut: 97 };
+
+/** Extra px kept free under the top margin (the VHS effect prints its PLAY / REC row there on 9:16). */
+export const TopInsetContext = createContext(0);
+
 // Layout helper: everything is sized relative to the short side so the same
 // scene works for 9:16 (1080x1920) and 16:9 (1920x1080).
 export const useLayout = () => {
   const { width, height } = useVideoConfig();
+  const topInset = useContext(TopInsetContext);
   const vertical = height > width;
   const unit = Math.min(width, height) / 100; // 1 unit = 1% of short side
+  const px = width / 1080; // 9:16 only
+  const padX = vertical ? SAFE_9X16.side * px : unit * 10;
   return {
     vertical,
     width,
     height,
     unit,
-    // safe area: TikTok UI covers bottom ~20% and right edge on vertical;
-    // captions sit just above that, so content stops at padBottom.
-    padX: vertical ? unit * 8 : unit * 10,
-    padTop: vertical ? height * 0.12 : unit * 8,
-    padBottom: vertical ? height * 0.32 : unit * 20,
+    padX,
+    padTop: (vertical ? SAFE_9X16.top * px : unit * 8) + topInset,
+    // the app's own text covers the bottom ~20%; captions sit just above it, content stops here
+    padBottom: vertical ? SAFE_9X16.bottom * px : unit * 20,
+    /** width between the two side margins */
+    contentW: width - padX * 2,
+    /** caption lane on 9:16: left margin → left of TikTok's button column (the column moves in with the phone crop) */
+    captionLeft: vertical ? padX : 0,
+    captionRight: vertical ? SAFE_9X16.captionRight * px : 0,
   };
 };

@@ -244,7 +244,7 @@ to listen to. Wait for "ok" or fixes (a word read wrong, pace, a different voice
 
 ## 3. Live preview & edit — ngmthaq-vms:render, "Live preview & editing in Remotion Studio"
 Have Sonnet developers write the custom scenes (they run `npx tsc --noEmit` and check stills), look at
-their stills yourself, then **open the live page automatically**. Don't render
+their stills yourself (for 9:16 the `-phone.png` crops too), then **open the live page automatically**. Don't render
 first and ask the user to review the MP4:
 `bash scripts/studio.sh <slug>`, then open the printed `VMS_LIVE_URL` in a browser the user can see:
 Studio on the left, this Claude session live on the right, with a message box. Start
@@ -256,6 +256,9 @@ the user it's ready for their comments, in the terminal or in the panel.
 panel. You make each change — script.json and re-voicing yourself, code changes through a Sonnet
 developer — and show it in the open page (hot reload, or re-voice one
 scene and restart `studio.sh`), re-arming `wait` after each panel message. Repeat until they say to render.
+When you ask for this approval, remind the user to **look at one frame on their own phone before rendering** (9:16):
+send them one `out/<slug>/stills/Vertical-<id>-end.png` (from `scripts/stills.sh <slug>`; pick the scene with the
+widest text) to open full screen on the phone, zoomed until it fills the height, and check that nothing is cut at the sides or hidden at the top.
 With no browser, or in fully automatic runs, use `scripts/stills.sh <slug>` and look at the stills instead.
 
 ## 3b. Render — follow the ngmthaq-vms:render skill

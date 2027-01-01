@@ -36,9 +36,11 @@ export const TimelineScene: React.FC<{ visual: TimelineVisual }> = ({ visual }) 
   const dot = L.unit * (L.vertical ? 4 : 3);
 
   if (L.vertical) {
+    // more events → tighter rows, so the list still ends above the captions
+    const k = n > 4 ? (n > 5 ? 0.74 : 0.84) : 1;
     return (
       <SceneShell heading={visual.heading}>
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: L.unit * 6, paddingLeft: L.unit * 4 }}>
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: L.unit * (n < 4 ? 6 : n === 4 ? 4 : 2.6), paddingLeft: L.unit * 4 }}>
           <div
             style={{
               position: "absolute",
@@ -54,7 +56,7 @@ export const TimelineScene: React.FC<{ visual: TimelineVisual }> = ({ visual }) 
             const r = reveal(i);
             const active = i === lastShown;
             return (
-              <div key={i} style={{ display: "flex", gap: L.unit * 3.5, alignItems: "flex-start", opacity: r, transform: `translateX(${(1 - r) * L.unit * 6}px)` }}>
+              <div key={i} style={{ display: "flex", gap: L.unit * 3.5, alignItems: "flex-start", opacity: r, transform: `translateY(${(1 - r) * L.unit * 4}px)` }}>
                 <div
                   style={{
                     flex: "none",
@@ -68,8 +70,8 @@ export const TimelineScene: React.FC<{ visual: TimelineVisual }> = ({ visual }) 
                   }}
                 />
                 <div>
-                  <div style={{ fontSize: L.unit * 7.5, fontWeight: 800, lineHeight: 1.1, color: active ? t.accent2 : t.accent }}>{e.label}</div>
-                  <div style={{ fontSize: fitSize(e.text, L.unit * 5.6, 28), lineHeight: 1.25, color: active ? t.fg : t.muted }}>{e.text}</div>
+                  <div style={{ fontSize: L.unit * 7.5 * k, fontWeight: 800, lineHeight: 1.1, color: active ? t.accent2 : t.accent }}>{e.label}</div>
+                  <div style={{ fontSize: fitSize(e.text, L.unit * 5.6 * k, 28), lineHeight: 1.25, color: active ? t.fg : t.muted }}>{e.text}</div>
                 </div>
               </div>
             );

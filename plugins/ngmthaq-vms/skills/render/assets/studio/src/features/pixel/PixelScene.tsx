@@ -89,6 +89,7 @@ export const PixelScene: React.FC<{ visual: PixelVisual }> = ({ visual }) => {
   const current = facts.map((_, i) => i).filter((i) => frame >= at[i]).at(-1);
   const cols = Math.ceil(L.width / tile) + 2;
   const font = t.pixel;
+  const side = L.vertical ? L.padX : L.unit * 5;
 
   return (
     <AbsoluteFill style={{ opacity: exit, background: W.sky, fontFamily: font, color: "#fff" }}>
@@ -133,18 +134,18 @@ export const PixelScene: React.FC<{ visual: PixelVisual }> = ({ visual }) => {
         <Sprite map={jumpH > 0 ? HERO : Math.floor(frame / 5) % 2 ? HERO_RUN : HERO} px={px} colors={heroColors} x={heroX} y={heroY} />
       </svg>
       {/* HUD */}
-      <div style={{ position: "absolute", top: L.vertical ? L.height * 0.05 : L.unit * 3, left: L.unit * 5, right: L.unit * 5, display: "flex", justifyContent: "space-between", fontSize: L.unit * 5, textShadow: "3px 3px 0 #000" }}>
+      <div style={{ position: "absolute", top: L.vertical ? L.padTop : L.unit * 3, left: side, right: side, display: "flex", justifyContent: "space-between", fontSize: L.unit * 5, textShadow: "3px 3px 0 #000" }}>
         <span>{"♥".repeat(visual.lives ?? 3)}</span>
         <span>✦ ×{String(coins).padStart(2, "0")}</span>
         <span>SCORE {score}</span>
       </div>
       {visual.title ? (
-        <div style={{ position: "absolute", top: L.vertical ? L.height * 0.11 : L.unit * 11, left: 0, right: 0, textAlign: "center", fontSize: L.unit * (L.vertical ? 10 : 8), lineHeight: 1, textShadow: "5px 5px 0 #000", color: t.accent }}>
+        <div style={{ position: "absolute", top: L.vertical ? L.padTop + L.unit * 7 : L.unit * 11, left: L.vertical ? side : 0, right: L.vertical ? side : 0, textAlign: "center", fontSize: L.unit * (L.vertical ? 10 : 8), lineHeight: 1, textShadow: "5px 5px 0 #000", color: t.accent }}>
           {visual.title}
         </div>
       ) : null}
       {current != null ? (
-        <div style={{ position: "absolute", left: L.unit * 5, right: L.unit * 5, top: L.vertical ? L.height * 0.2 : L.unit * 22, background: "#000", border: `${px}px solid #fff`, boxShadow: `0 0 0 ${px}px #000`, padding: `${L.unit * 2}px ${L.unit * 3}px`, fontSize: L.unit * (L.vertical ? 6 : 4.6), lineHeight: 1.05 }}>
+        <div style={{ position: "absolute", left: L.vertical ? side + px : side, right: L.vertical ? side + px : side, top: L.vertical ? L.padTop + L.unit * 20 : L.unit * 22, background: "#000", border: `${px}px solid #fff`, boxShadow: `0 0 0 ${px}px #000`, padding: `${L.unit * 2}px ${L.unit * 3}px`, fontSize: L.unit * (L.vertical ? 6 : 4.6), lineHeight: 1.05 }}>
           {facts[current].text.slice(0, Math.floor(((frame - at[current]) / fps) * 40))}
           <span style={{ opacity: interpolate(frame % 20, [0, 10, 20], [1, 0, 1], clamp) }}> ▼</span>
         </div>

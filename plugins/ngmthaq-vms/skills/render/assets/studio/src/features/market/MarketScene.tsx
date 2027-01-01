@@ -45,18 +45,19 @@ export const MarketScene: React.FC<{ visual: MarketVisual }> = ({ visual }) => {
   const good = t.accent;
   const bad = t.accent2;
   const badgeAt = useCueAt(visual.badgeCue, 0.78);
-  const top = L.vertical ? L.height * 0.08 : L.unit * 5;
+  const top = L.vertical ? L.padTop + L.unit * 2.2 : L.unit * 5;
   const titleLines = (visual.title ?? "").split("\n");
   const gy = top + (visual.title ? L.unit * (L.vertical ? 10 : 8) * titleLines.length + L.unit * 3 : 0);
-  const gh = L.vertical ? L.height * 0.34 : L.height * 0.5;
+  const gh = L.vertical ? L.height * 0.3 : L.height * 0.5;
   // the live price tag hangs off the right edge of the chart (11.5 units): centre chart + tag together
-  const gw = L.vertical ? L.width - L.unit * 20 : L.width * 0.7;
+  const gw = L.vertical ? L.contentW - L.unit * 11.5 : L.width * 0.7;
   const gx = (L.width - gw - L.unit * 11.5) / 2;
   const lo = Math.min(...closes) * 0.92;
   const hi = Math.max(...closes) * 1.06;
   const Y = (v: number) => gy + gh - ((v - lo) / (hi - lo)) * gh;
   const cw = gw / n;
   const shown = interpolate(frame, [6, durationInFrames * 0.75], [0, n], clamp);
+  const tapeW = L.vertical ? L.contentW : L.width;
   const tape = (visual.ticker ?? []).join("   •   ");
 
   return (
@@ -102,13 +103,13 @@ export const MarketScene: React.FC<{ visual: MarketVisual }> = ({ visual }) => {
         })() : null}
       </svg>
       {visual.badge && frame >= badgeAt ? (
-        <div style={{ position: "absolute", left: gx + gw * 0.62, top: gy + gh * 0.72, transform: `scale(${popIn(frame, badgeAt, 10)})`, background: up ? good : bad, color: "#fff", fontWeight: 800, fontSize: L.unit * (L.vertical ? 7 : 5.5), padding: `${L.unit * 0.8}px ${L.unit * 2.4}px`, borderRadius: L.unit * 1.4, boxShadow: `0 0 ${L.unit * 4}px ${up ? good : bad}` }}>
+        <div style={{ position: "absolute", left: gx + gw * (L.vertical ? 0.5 : 0.62), top: gy + gh * 0.72, transform: `scale(${popIn(frame, badgeAt, 10)})`, background: up ? good : bad, color: "#fff", fontWeight: 800, fontSize: L.unit * (L.vertical ? 7 : 5.5), padding: `${L.unit * 0.8}px ${L.unit * 2.4}px`, borderRadius: L.unit * 1.4, boxShadow: `0 0 ${L.unit * 4}px ${up ? good : bad}` }}>
           {visual.badge}
         </div>
       ) : null}
       {tape ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: gy + gh + L.unit * 4, height: L.unit * 5.5, background: "#111", borderTop: "1px solid #333", borderBottom: "1px solid #333", overflow: "hidden", display: "flex", alignItems: "center" }}>
-          <div style={{ whiteSpace: "nowrap", fontWeight: 800, fontSize: L.unit * 3, transform: `translateX(${L.width - frame * L.unit * 0.6}px)` }}>
+        <div style={{ position: "absolute", left: (L.width - tapeW) / 2, width: tapeW, top: gy + gh + L.unit * 4, height: L.unit * 5.5, background: "#111", borderTop: "1px solid #333", borderBottom: "1px solid #333", overflow: "hidden", display: "flex", alignItems: "center" }}>
+          <div style={{ whiteSpace: "nowrap", fontWeight: 800, fontSize: L.unit * 3, transform: `translateX(${tapeW - frame * L.unit * 0.6}px)` }}>
             {(tape + "   •   " + tape).split("   •   ").map((s, i) => (
               <span key={i} style={{ color: /[-−]/.test(s) ? bad : good, marginRight: L.unit * 4 }}>{s}</span>
             ))}

@@ -16,7 +16,7 @@ export const CodeScene: React.FC<{ visual: CodeVisual }> = ({ visual }) => {
   const t = useTheme();
   const frame = useCurrentFrame();
   const { durationInFrames } = useSceneConfig();
-  const { unit, vertical } = useLayout();
+  const { unit, vertical, contentW } = useLayout();
   const code = visual.code.replace(/\t/g, "  ");
   const typed = Math.round(
     interpolate(frame, [6, durationInFrames * 0.6], [0, code.length], {
@@ -29,7 +29,10 @@ export const CodeScene: React.FC<{ visual: CodeVisual }> = ({ visual }) => {
   const lines = shown.split("\n");
   const longest = Math.max(...code.split("\n").map((l) => l.length), 20);
   // shrink font so the longest line fits
-  const fontSize = Math.min(vertical ? unit * 4.2 : unit * 3.6, ((vertical ? 84 : 80) * unit) / (longest * 0.62));
+  // (9:16 also counts the 2-character line-number column and the paddings, so nothing is cut off)
+  const fontSize = vertical
+    ? Math.min(unit * 4.2, (contentW - unit * 8.8) / ((longest + 2) * 0.602))
+    : Math.min(unit * 3.6, (80 * unit) / (longest * 0.62));
   const blink = Math.floor(frame / 15) % 2 === 0;
 
   return (

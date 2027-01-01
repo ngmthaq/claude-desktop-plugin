@@ -195,7 +195,7 @@ export const exploded: ShapeDef = {
     const at = useCueAt(v.answer?.cue, 0.7);
     if (!v.answer) return null;
     return (
-      <div style={{ position: "absolute", left: L.padX, right: L.vertical ? L.padX : "auto", maxWidth: L.vertical ? undefined : L.width * 0.4, bottom: L.vertical ? L.height * 0.3 : L.unit * 16, opacity: ramp(frame, at, 10), transform: `translateY(${(1 - ramp(frame, at, 10)) * L.unit * 3}px)`, background: "rgba(255,255,255,0.82)", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.9)", borderRadius: L.unit * 2, padding: `${L.unit * 1.6}px ${L.unit * 2.6}px`, boxShadow: "0 12px 40px rgba(20,30,60,0.18)", fontFamily: t.font }}>
+      <div style={{ position: "absolute", left: L.padX, right: L.vertical ? L.padX : "auto", maxWidth: L.vertical ? undefined : L.width * 0.4, bottom: L.vertical ? L.padBottom : L.unit * 16, opacity: ramp(frame, at, 10), transform: `translateY(${(1 - ramp(frame, at, 10)) * L.unit * 3}px)`, background: "rgba(255,255,255,0.82)", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.9)", borderRadius: L.unit * 2, padding: `${L.unit * 1.6}px ${L.unit * 2.6}px`, boxShadow: "0 12px 40px rgba(20,30,60,0.18)", fontFamily: t.font }}>
         <div style={{ fontSize: L.unit * 2.4, fontWeight: 800, color: t.accent, letterSpacing: 2, textTransform: "uppercase" }}>{v.answer.kicker ?? "Bộ phận quan trọng"}</div>
         <div style={{ fontSize: L.unit * 4.8, fontWeight: 800, color: "#1d1b22" }}>{v.answer.text}</div>
       </div>

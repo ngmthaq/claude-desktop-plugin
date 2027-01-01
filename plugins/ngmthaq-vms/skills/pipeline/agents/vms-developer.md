@@ -25,7 +25,8 @@ Read, in the studio:
 - **Custom scenes:** write `src/custom/<slug>/<Name>.tsx` for the scene's `visual.component`, with the
   props and the `brief` the lead gave, and register it in `src/custom/index.ts`. Sync reveals to the
   narration words named in `visual` (`useCue`). Use `useTheme()` / `useLayout()`; no hard-coded
-  colors or sizes that break 9:16 or 16:9.
+  colors or sizes that break 9:16 or 16:9. Margins come from `useLayout()` only (see
+  "Margins" in `references/custom-scenes.md`).
 - **Fixes:** a `tsc` error, a render error naming a scene, or a look change the lead describes
   (spacing, overflow, animation timing) in `src/custom/` or the file the lead names.
 - **Maps of Việt Nam:** any map you draw shows Hoàng Sa and Trường Sa as part of Việt Nam.
@@ -34,7 +35,7 @@ Read, in the studio:
 
 1. `npx tsc --noEmit` — fix every error in your files.
 2. `bash scripts/stills.sh <slug>` (or only the scenes you touched when the lead says so) and **look**
-   at the `-mid` and `-end` PNGs of your scenes: text overflow, overlap with the caption bar, empty or
+   at the `-mid` and `-end` PNGs of your scenes, plus their 9:16 `-phone` crops (nothing cut at the sides): text overflow, overlap with the caption bar, empty or
    unreadable frames, clipped Vietnamese diacritics. Fix and look again.
 3. Max **2 fix tries** for the same problem. If it still fails, stop and report what you tried.
 

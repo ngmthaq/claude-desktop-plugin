@@ -148,7 +148,7 @@ const Clipping: React.FC<{
 }> = ({ clip, i, width, marks, frame, unit, vertical, pinned }) => {
   const t = useTheme();
   const style = clip.style ?? "paper";
-  const u = unit * (vertical ? 1.22 : 0.95);
+  const u = unit * (vertical ? 1.05 : 0.95);
   const headSize = fitSize(clip.headline, u * (style === "tabloid" ? 8.4 : 7), style === "tabloid" ? 26 : 40, 0.6);
   const web = style === "web";
   const paper = !web;
@@ -327,10 +327,11 @@ export const NewsScene: React.FC<{ visual: NewsVisual }> = ({ visual }) => {
     return list;
   };
 
-  const clipW = L.vertical ? W - L.padX * 1.4 : Math.min(W * 0.58, H * 1.2);
+  // 9:16: narrower than the safe width, so tilt and the slow push-in stay inside the margins
+  const clipW = L.vertical ? L.contentW / 1.05 - L.unit * 5 : Math.min(W * 0.58, H * 1.2);
   // clippings sit centred in the area above the captions
-  const areaTop = L.vertical ? H * 0.09 : H * 0.07;
-  const areaBottom = L.vertical ? H * 0.74 : H * 0.84;
+  const areaTop = L.vertical ? L.padTop + L.unit * 3 + Math.min(3, n - 1) * H * 0.025 : H * 0.07;
+  const areaBottom = L.vertical ? H - L.padBottom : H * 0.84;
   const current = arrive.filter((a) => frame >= a).length - 1;
   const push = interpolate(frame, [0, durationInFrames], [1, 1.05]);
   const stamp = visual.stamp;
@@ -348,12 +349,12 @@ export const NewsScene: React.FC<{ visual: NewsVisual }> = ({ visual }) => {
           const tilt = c.tilt ?? (i % 2 ? 2.5 : -2) + (random(`tilt${i}`) - 0.5) * 2;
           const baseX = L.vertical ? 0 : (i % 2 ? 1 : -1) * W * 0.06 * Math.min(1, i);
           const baseY = 0;
-          const ageX = L.vertical ? (i % 2 ? 1 : -1) * W * 0.04 * age : -W * 0.16 * age;
-          const ageY = L.vertical ? -H * 0.07 * age : -H * 0.03 * age;
-          const dropY = interpolate(s, [0, 1], [-H * 0.75, 0]);
+          const ageX = L.vertical ? (i % 2 ? 1 : -1) * W * 0.012 * age : -W * 0.16 * age;
+          const ageY = L.vertical ? -H * 0.03 * age : -H * 0.03 * age;
+          const dropY = interpolate(s, [0, 1], [L.vertical ? -L.unit * 4 : -H * 0.75, 0]);
           const x = baseX + ageX;
           const y = baseY + ageY + dropY;
-          const scale = interpolate(s, [0, 1], [1.15, 1]) * (1 - 0.06 * age);
+          const scale = interpolate(s, [0, 1], [L.vertical ? 1.05 : 1.15, 1]) * (1 - 0.06 * age);
           return (
             <div
               key={i}
@@ -372,8 +373,9 @@ export const NewsScene: React.FC<{ visual: NewsVisual }> = ({ visual }) => {
             <div
               style={{
                 width: clipW,
-                transform: `translate(${x}px, ${y}px) rotate(${tilt + (1 - s) * 8}deg) scale(${scale})`,
+                transform: `translate(${x}px, ${y}px) rotate(${tilt + (1 - s) * (L.vertical ? 2 : 8)}deg) scale(${scale})`,
                 transformOrigin: "50% 30%",
+                opacity: L.vertical ? interpolate(s, [0, 0.4], [0, 1], clamp) : undefined,
                 filter: age ? `brightness(${1 - 0.18 * Math.min(age, 3)})` : undefined,
               }}
             >
@@ -386,10 +388,11 @@ export const NewsScene: React.FC<{ visual: NewsVisual }> = ({ visual }) => {
           <div
             style={{
               position: "absolute",
-              right: L.vertical ? W * 0.06 : W * 0.16,
+              right: L.vertical ? L.padX + L.unit * 5 : W * 0.16,
               top: L.vertical ? H * 0.5 : H * 0.62,
               zIndex: 10,
-              transform: `rotate(-12deg) scale(${interpolate(stampS, [0, 1], [2.2, 1])})`,
+              transform: `rotate(-12deg) scale(${interpolate(stampS, [0, 1], [L.vertical ? 1.5 : 2.2, 1])})`,
+              transformOrigin: L.vertical ? "100% 50%" : undefined,
               opacity: interpolate(stampS, [0, 0.3], [0, 0.9], clamp),
               color: stamp.color ?? "#c8102e",
               border: `${L.unit * 0.8}px double ${stamp.color ?? "#c8102e"}`,
@@ -397,7 +400,7 @@ export const NewsScene: React.FC<{ visual: NewsVisual }> = ({ visual }) => {
               padding: `${L.unit * 0.8}px ${L.unit * 2.4}px`,
               fontFamily: t.display,
               fontWeight: 700,
-              fontSize: L.vertical ? L.unit * 7 : L.unit * 5.4,
+              fontSize: L.vertical ? fitSize(stamp.text, L.unit * 7, 15) : L.unit * 5.4,
               letterSpacing: L.unit * 0.3,
               textTransform: "uppercase",
               mixBlendMode: "multiply",

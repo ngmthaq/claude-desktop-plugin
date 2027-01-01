@@ -35,7 +35,7 @@ export const QuizScene: React.FC<{ visual: QuizVisual }> = ({ visual }) => {
   const revealed = frame >= revealAt;
   const ring = interpolate(frame, [countFrom, revealAt], [1, 0], clamp);
   const secondsLeft = Math.max(0, Math.ceil((revealAt - frame) / fps));
-  const pop = interpolate(frame, [revealAt, revealAt + 5, revealAt + 12], [1, 1.07, 1], clamp);
+  const pop = interpolate(frame, [revealAt, revealAt + 5, revealAt + 12], L.vertical ? [1, 1, 1] : [1, 1.07, 1], clamp);
   const size = L.unit * (L.vertical ? 16 : 12);
   const C = 2 * Math.PI * 44;
 

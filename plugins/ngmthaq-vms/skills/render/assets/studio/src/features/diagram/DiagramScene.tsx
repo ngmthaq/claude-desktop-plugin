@@ -30,7 +30,19 @@ export const DiagramScene: React.FC<{ visual: DiagramVisual }> = ({ visual }) =>
   const boxH = unit * (vertical ? 13 : 15);
 
   const pos: Record<string, { x: number; y: number }> = {};
-  if (visual.layout === "hub") {
+  // 9:16 hub: the centre box in the middle row, the others in rows above and below it
+  const vhub = vertical && visual.layout === "hub" && nodes.length > 1;
+  const above = Math.ceil((nodes.length - 1) / 2);
+  const cellW = Math.min((W - unit * 3 * (Math.max(above, 2) - 1)) / Math.max(above, 2), unit * 40);
+  if (vhub) {
+    pos[nodes[0].id] = { x: W / 2, y: H / 2 };
+    nodes.slice(1).forEach((n, i, arr) => {
+      const up = i < above;
+      const count = up ? above : arr.length - above;
+      const k = up ? i : i - above;
+      pos[n.id] = { x: W / 2 + (k - (count - 1) / 2) * (cellW + unit * 3), y: up ? boxH : H - boxH };
+    });
+  } else if (visual.layout === "hub") {
     const r = Math.min(W, H) * 0.38;
     pos[nodes[0].id] = { x: W / 2, y: H / 2 };
     nodes.slice(1).forEach((n, i, arr) => {
@@ -52,6 +64,7 @@ export const DiagramScene: React.FC<{ visual: DiagramVisual }> = ({ visual }) =>
   const nodeAt = (i: number) => at(i * 2);
   const edgeAt = (i: number) => at(i * 2 + 1);
   const hw = (vertical || visual.layout === "hub" ? Math.min(boxW, unit * 48) : boxW) / 2;
+  const hwOf = (id: string) => (vhub && id !== nodes[0].id ? cellW / 2 : hw);
 
   return (
     <SceneShell heading={visual.heading}>
@@ -72,13 +85,14 @@ export const DiagramScene: React.FC<{ visual: DiagramVisual }> = ({ visual }) =>
             const len = Math.hypot(dx, dy) || 1;
             const ux = dx / len;
             const uy = dy / len;
-            const tx = Math.abs(ux) > 1e-3 ? hw / Math.abs(ux) : Infinity;
-            const ty = Math.abs(uy) > 1e-3 ? boxH / 2 / Math.abs(uy) : Infinity;
-            const pad = Math.min(tx, ty) + unit;
-            const x1 = a.x + ux * pad;
-            const y1 = a.y + uy * pad;
-            const x2 = b.x - ux * pad;
-            const y2 = b.y - uy * pad;
+            const padOf = (id: string) =>
+              Math.min(Math.abs(ux) > 1e-3 ? hwOf(id) / Math.abs(ux) : Infinity, Math.abs(uy) > 1e-3 ? boxH / 2 / Math.abs(uy) : Infinity) + unit;
+            const pa = padOf(e.from);
+            const pb = padOf(e.to);
+            const x1 = a.x + ux * pa;
+            const y1 = a.y + uy * pa;
+            const x2 = b.x - ux * pb;
+            const y2 = b.y - uy * pb;
             const segLen = Math.hypot(x2 - x1, y2 - y1);
             const p = interpolate(frame, [edgeAt(i), edgeAt(i) + 12], [0, 1], {
               extrapolateLeft: "clamp",
@@ -126,9 +140,9 @@ export const DiagramScene: React.FC<{ visual: DiagramVisual }> = ({ visual }) =>
               key={n.id}
               style={{
                 position: "absolute",
-                left: p.x - hw,
+                left: p.x - hwOf(n.id),
                 top: p.y - boxH / 2,
-                width: hw * 2,
+                width: hwOf(n.id) * 2,
                 height: boxH,
                 borderRadius: unit * 2.5,
                 background: isHub ? t.accent : t.bg2,
@@ -143,7 +157,7 @@ export const DiagramScene: React.FC<{ visual: DiagramVisual }> = ({ visual }) =>
                 transform: `scale(${interpolate(s, [0, 1], [0.6, 1])})`,
               }}
             >
-              <div style={{ fontWeight: 800, fontSize: unit * 4.4, lineHeight: 1.15 }}>{n.label}</div>
+              <div style={{ fontWeight: 800, fontSize: vhub && !isHub && above > 2 ? unit * 3.6 : unit * 4.4, lineHeight: 1.15 }}>{n.label}</div>
               {n.note ? <div style={{ fontSize: unit * 2.8, color: isHub ? "#fff" : t.muted, marginTop: unit * 0.6 }}>{n.note}</div> : null}
             </div>
           );

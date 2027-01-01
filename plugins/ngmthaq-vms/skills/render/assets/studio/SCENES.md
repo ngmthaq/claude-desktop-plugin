@@ -30,15 +30,15 @@ Timing is automatic: a scene lasts as long as its narration audio (+0.35s). Anim
 scene spread themselves across that duration, so longer narration = slower reveals.
 
 Keep on-screen text short — the narration carries the detail, the screen shows keywords.
-Limits that look good on a phone (9:16 is the tight one):
+Limits that look good on a phone (9:16 is the tight one: 838 px between its side margins):
 
 | element | one line on 9:16 | hard max (auto-shrinks) |
 |---|---|---|
-| scene `heading` | ≤ 18 chars | 35 |
-| title `heading` | ≤ 20 chars per line, 2 lines | 40 |
-| bullet / compare point | ≤ 30 chars | 45 |
+| scene `heading` | ≤ 16 chars | 35 |
+| title `heading` | ≤ 18 chars per line, 2 lines | 40 |
+| bullet / compare point | ≤ 24 chars | 45 |
 | quote `text` | — | 80 |
-| code line | ≤ 40 chars | 50, ≤ 10 lines |
+| code line | ≤ 32 chars | 42, ≤ 10 lines |
 
 ≤ 4 bullets, ≤ 4 nodes in a flow diagram. Text longer than the one-line size is shrunk
 automatically, but shorter text always reads better. Avoid hyphenated words in headings
@@ -59,7 +59,8 @@ fade-in), readable inside the frame at frame 0, hard cut out.
   "src": "videos/<slug>/shots/03-score.jpg", "size": [1568, 703], "mark": [414, 140, 92, 28] }
 { "mode": "gauge", "text": "5 phút sau: 7,5", "from": 3, "to": 7.5, "max": 10 }
 ```
-Check stills at frames 0, 15 and 60 of h01 and mid h02 in both 9:16 and 16:9. Not every video has a
+Check stills at frames 0, 15 and 60 of h01 and mid h02 in both 9:16 and 16:9 (in 9:16 the stamp and
+card stay inside the side margins even at the punch-in of frame 0). Not every video has a
 score: for other results write a custom hook in the same spirit (result first, stamp headline,
 readable at frame 0) so videos don't look templated.
 
@@ -298,6 +299,8 @@ always have something on screen in the first second).
   same layout for 9:16 and 16:9; x, y, w, h of items are fractions of it.
 - Camera `zoom`: ≤ 1 shows the whole canvas; 1.3–2 frames one group of items. 16:9 sees wider
   around the same point. Keep the subject above y ≈ 0.75 of the view (captions sit below).
+  In 9:16 the camera is the only thing that frames a collage: at every stop keep the photo, tags and text
+  that matter within the middle 3/4 of the view and below its top 1/7, or phones cut them off.
 - `photo`: `cutout: true` for a PNG with a transparent background (make one with
   `node scripts/assets.mjs cutout <slug> <name>`), otherwise it's a torn print. Black-and-white by
   default (`color: true` keeps colour), `outline` colour, `label` / `sub` tags.

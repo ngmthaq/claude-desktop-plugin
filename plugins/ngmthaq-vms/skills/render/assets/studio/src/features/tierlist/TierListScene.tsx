@@ -1,5 +1,5 @@
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
-import { useExit } from "../../shared/lib/anim";
+import { fitSize, useExit } from "../../shared/lib/anim";
 import { clamp, ramp, useAppear, Visual } from "../../shared/lib/kit";
 import { useLayout, useTheme } from "../../shared/theme";
 
@@ -27,12 +27,14 @@ export const TierListScene: React.FC<{ visual: TierListVisual }> = ({ visual }) 
   const items = visual.items ?? [];
   const placed = visual.placed ?? [];
   const at = useAppear(items, 0.8, 10);
-  const W = L.vertical ? L.width * 0.86 : L.width * 0.62;
+  const W = L.vertical ? L.contentW : L.width * 0.62;
   const rowH = L.vertical ? L.unit * 13 : L.unit * 12;
   const labelW = rowH;
-  const cell = rowH * 0.78;
+  // 9:16: a crowded row gets smaller cells instead of running out of the table
+  const fullest = Math.max(1, ...tiers.map((tr) => [...placed, ...items].filter((x) => x.tier === tr).length));
+  const cell = L.vertical ? Math.min(rowH * 0.78, (W - labelW - L.unit * 1.6) / fullest - L.unit * 1.2) : rowH * 0.78;
   const words = (visual.heading ?? "").split(" ");
-  const top = L.vertical ? L.height * 0.1 : L.unit * 6;
+  const top = L.vertical ? L.padTop + L.unit * 1.6 : L.unit * 6;
   const headH = visual.heading ? L.unit * (L.vertical ? 20 : 14) : 0;
   const rowsTop = top + headH;
 
@@ -43,7 +45,7 @@ export const TierListScene: React.FC<{ visual: TierListVisual }> = ({ visual }) 
   return (
     <AbsoluteFill style={{ opacity: exit, fontFamily: t.font, color: t.fg }}>
       {visual.heading ? (
-        <div style={{ position: "absolute", top, left: 0, right: 0, textAlign: "center", fontFamily: t.impact, fontSize: L.unit * (L.vertical ? 9 : 7), lineHeight: 1.05, textTransform: "uppercase" }}>
+        <div style={{ position: "absolute", top, left: L.vertical ? L.padX : 0, right: L.vertical ? L.padX : 0, textAlign: "center", fontFamily: t.impact, fontSize: L.vertical ? fitSize(visual.heading, L.unit * 9, 36) : L.unit * 7, lineHeight: 1.05, textTransform: "uppercase" }}>
           {words.slice(0, -1).join(" ")} <span style={{ color: t.accent }}>{words.at(-1)}</span>
         </div>
       ) : null}
@@ -64,10 +66,10 @@ export const TierListScene: React.FC<{ visual: TierListVisual }> = ({ visual }) 
         const slot = slotOf(all, i);
         const tx = (L.width - W) / 2 + labelW + L.unit * 1.2 + slot * (cell + L.unit * 1.2);
         const ty = rowsTop + r * (rowH + L.unit * 0.4) + (rowH - cell) / 2 + L.unit * 0.4;
-        // pop up in the middle of the free space, then fly into the slot
+        // pop up in the middle (over the table on 9:16, clear of the captions), then fly into the slot
         const big = L.unit * (L.vertical ? 30 : 22);
         const cx = (L.width - big) / 2;
-        const cy = L.vertical ? L.height * 0.68 - big / 2 : rowsTop + tiers.length * rowH * 0.5 - big / 2;
+        const cy = rowsTop + tiers.length * rowH * 0.5 - big / 2;
         const showAt = it.at;
         const fly = it.at < 0 ? 1 : interpolate(frame, [showAt + 14, showAt + 24], [0, 1], clamp);
         const appear = it.at < 0 ? 1 : ramp(frame, showAt, 8);

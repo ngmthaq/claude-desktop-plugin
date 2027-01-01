@@ -115,7 +115,8 @@ export const NovelScene: React.FC<{ visual: NovelVisual }> = ({ visual }) => {
   const bh = L.vertical ? H * 0.62 : H * 0.95;
   const bw = bh * (400 / 520);
   const pos = visual.position ?? (visual.other ? "left" : "center");
-  const cx = pos === "left" ? W * (L.vertical ? 0.4 : 0.3) : pos === "right" ? W * (L.vertical ? 0.6 : 0.7) : W / 2;
+  // 9:16: shoulders and hair stay inside the side margins for every position
+  const cx = pos === "left" ? W * (L.vertical ? 0.37 : 0.3) : pos === "right" ? W * (L.vertical ? 0.63 : 0.7) : W / 2;
   const enter = ramp(frame, 0, 12);
   const bob = Math.sin(frame / 20) * L.unit * 0.3;
   const bottom = L.vertical ? H * 0.82 : H;
@@ -132,7 +133,7 @@ export const NovelScene: React.FC<{ visual: NovelVisual }> = ({ visual }) => {
         <AbsoluteFill style={{ background: `radial-gradient(circle at 30% 25%, rgba(255,255,255,0.6), transparent 50%)` }} />
       </AbsoluteFill>
       {visual.other ? (
-        <div style={{ position: "absolute", left: (pos === "left" ? W * 0.75 : W * 0.25) - bw * 0.45, top: bottom - bh * 0.9, width: bw * 0.9, height: bh * 0.9 }}>
+        <div style={{ position: "absolute", left: (pos === "left" ? W * (L.vertical ? 0.66 : 0.75) : W * (L.vertical ? 0.34 : 0.25)) - bw * 0.45, top: bottom - bh * 0.9, width: bw * 0.9, height: bh * 0.9 }}>
           <Bust c={visual.other} talk={0} blink={blink} dim />
         </div>
       ) : null}

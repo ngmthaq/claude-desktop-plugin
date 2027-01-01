@@ -51,7 +51,7 @@ export const MapScene: React.FC<{ visual: MapVisual }> = ({ visual }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useSceneConfig();
   const W = 1000;
-  const H = L.vertical ? 1100 : 560;
+  const H = L.vertical ? Math.min(1100, 1237 - (visual.heading ? 175 : 0) - (visual.caption ? 115 : 0)) : 560;
 
   const countries = useMemo(() => {
     const topo = world as unknown as Topology<{ countries: GeometryCollection<{ name: string }> }>;

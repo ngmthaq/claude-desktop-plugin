@@ -16,11 +16,13 @@ export const QuoteCinema: React.FC<{ visual: QuoteVisual & { by?: string } }> = 
   const words = visual.text.split(/\s+/).filter(Boolean);
   const size = fitSize(visual.text.replace(/\*/g, ""), L.unit * (L.vertical ? 9.5 : 7.5), L.vertical ? 34 : 60, 0.6);
   const push = interpolate(frame, [0, durationInFrames], [1, 1.06]);
+  // 9:16: text still clears the side margins at the end of the push-in
+  const pad = L.vertical ? L.width / 2 - (L.width / 2 - L.padX) / 1.06 : L.padX;
   const leakX = interpolate(frame, [0, durationInFrames], [10, 40]);
   return (
     <AbsoluteFill style={{ opacity: exit }}>
       <AbsoluteFill style={{ background: `radial-gradient(ellipse at ${leakX}% 15%, rgba(255,170,90,0.35), transparent 55%)` }} />
-      <AbsoluteFill style={{ justifyContent: "center", padding: `0 ${L.padX}px`, paddingBottom: L.vertical ? L.height * 0.12 : 0, transform: `scale(${push})` }}>
+      <AbsoluteFill style={{ justifyContent: "center", padding: `0 ${pad}px`, paddingBottom: L.vertical ? L.height * 0.12 : 0, transform: `scale(${push})` }}>
         <div style={{ fontFamily: t.classic, fontSize: size * 1.8, lineHeight: 0.6, color: t.accent, opacity: ramp(frame, 0, 20) }}>“</div>
         <div style={{ fontFamily: t.classic, fontSize: size, lineHeight: 1.25, color: "#f3ece2" }}>
           {words.map((w, i) => {

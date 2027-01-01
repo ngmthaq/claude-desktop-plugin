@@ -46,7 +46,11 @@ export const ChartScene: React.FC<{ visual: ChartVisual }> = ({ visual }) => {
   if (kind === "donut") {
     const total = data.reduce((a, d) => a + d.value, 0) || 1;
     const sweep = interpolate(frame, [6, Math.min(60, durationInFrames * 0.6)], [0, 1], { ...clamp, easing: (x) => 1 - (1 - x) ** 3 });
-    const size = L.vertical ? L.unit * 70 : L.unit * 52;
+    // 9:16: the ring takes what the heading, legend and source leave above the captions
+    const twoCols = L.vertical && data.length > 4;
+    const rows = twoCols ? Math.ceil(data.length / 2) : data.length;
+    const room = (L.height - L.padTop - L.padBottom) / L.unit - (visual.heading ? 15 : 0) - 5 - rows * 7.9 - (visual.source ? 8 : 0);
+    const size = L.vertical ? L.unit * Math.max(36, Math.min(70, room)) : L.unit * 52;
     const R = 40;
     const C = 2 * Math.PI * R;
     let acc = 0;
@@ -84,9 +88,9 @@ export const ChartScene: React.FC<{ visual: ChartVisual }> = ({ visual }) => {
               <div style={{ fontSize: size * 0.06, color: t.muted, maxWidth: size * 0.5, textAlign: "center" }}>{data[hi]?.label}</div>
             </div>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: L.unit * 1.6 }}>
+          <div style={twoCols ? { display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${L.unit * 1.4}px ${L.unit * 3}px` } : { display: "flex", flexDirection: "column", gap: L.unit * (L.vertical ? 1.4 : 1.6) }}>
             {data.map((d, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: L.unit * 1.5, fontSize: L.unit * (L.vertical ? 5.2 : 4), opacity: interpolate(frame, [at(i), at(i) + 10], [0, 1], clamp) }}>
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: L.unit * 1.5, fontSize: L.unit * (L.vertical ? (twoCols ? 3.8 : 4.8) : 4), opacity: interpolate(frame, [at(i), at(i) + 10], [0, 1], clamp) }}>
                 <div style={{ width: L.unit * 2.6, height: L.unit * 2.6, borderRadius: L.unit * 0.6, background: colorOf(d, i) }} />
                 <span style={{ fontWeight: i === visual.highlight ? 800 : 600 }}>{d.label}</span>
                 <span style={{ color: t.muted }}>
@@ -105,7 +109,10 @@ export const ChartScene: React.FC<{ visual: ChartVisual }> = ({ visual }) => {
   if (kind === "line") {
     const W = 1000;
     const H = L.vertical ? 900 : 480;
-    const padL = 40;
+    // 9:16: the plot moves in by half of its widest end label, so end labels stop at the margins
+    const ends = data.length ? [data[0], data[data.length - 1]] : [];
+    const endLabel = Math.max(0, ...ends.map((d) => Math.max(`${fmt(d.value, dp(d.value))}${unit}`.length * 69 * 0.64, d.label.length * 51 * 0.6) / 2));
+    const padL = L.vertical ? Math.max(40, Math.min(200, endLabel)) : 40;
     const padB = L.vertical ? 120 : 100;
     const min = Math.min(0, ...data.map((d) => d.value));
     const pts = data.map((d, i) => [

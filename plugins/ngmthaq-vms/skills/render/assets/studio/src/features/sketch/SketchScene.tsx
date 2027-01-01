@@ -36,7 +36,7 @@ export const SketchScene: React.FC<{ visual: SketchVisual }> = ({ visual }) => {
   const hiAt = useCueAt(visual.highlightCue, 0.78);
   const ink = bp ? "#eaf4ff" : "#111";
   const font = bp ? t.mono : t.hand;
-  const top = L.vertical ? L.height * 0.08 : L.unit * 5;
+  const top = L.vertical ? L.padTop + L.unit : L.unit * 5;
   const headLines = (visual.heading ?? "").split("\n");
   const headH = visual.heading ? L.unit * (L.vertical ? 9 : 7) * headLines.length + L.unit * 4 : 0;
   const tableH = bp && visual.table ? visual.table.length * L.unit * 5 + L.unit * 4 : 0;
@@ -46,7 +46,7 @@ export const SketchScene: React.FC<{ visual: SketchVisual }> = ({ visual }) => {
   const n = Math.max(1, steps.length);
   const boxH = Math.min(L.unit * 13, (areaH / n) * 0.62);
   const gap = (areaH - boxH * n) / Math.max(1, n - 1 || 1);
-  const maxW = L.vertical ? L.width * 0.72 : L.width * 0.42;
+  const maxW = L.vertical ? L.contentW * 0.77 : L.width * 0.42;
   const cx = L.width / 2;
   const boxes = steps.map((s, i) => {
     const w = visual.shape === "funnel" ? maxW * (1 - (0.35 * i) / Math.max(1, n - 1)) : maxW;
@@ -58,7 +58,7 @@ export const SketchScene: React.FC<{ visual: SketchVisual }> = ({ visual }) => {
       {visual.heading ? (
         <div style={{ position: "absolute", top, left: 0, right: 0, textAlign: "center" }}>
           {headLines.map((l, i) => (
-            <div key={i} style={{ fontSize: L.unit * (L.vertical ? 8.5 : 6.5), lineHeight: 1.05, color: i ? (bp ? t.accent : t.accent) : ink, fontStyle: bp ? undefined : "italic", fontWeight: bp ? 700 : 400, clipPath: `inset(0 ${100 - ramp(frame, i * 8, 14) * 100}% 0 0)` }}>
+            <div key={i} style={{ padding: L.vertical ? `0 ${L.padX}px` : undefined, fontSize: L.unit * (L.vertical ? 8.5 : 6.5), lineHeight: 1.05, color: i ? (bp ? t.accent : t.accent) : ink, fontStyle: bp ? undefined : "italic", fontWeight: bp ? 700 : 400, clipPath: `inset(0 ${100 - ramp(frame, i * 8, 14) * 100}% 0 0)` }}>
               {bp ? l.toUpperCase() : l}
             </div>
           ))}
@@ -136,7 +136,7 @@ export const SketchScene: React.FC<{ visual: SketchVisual }> = ({ visual }) => {
       {visual.highlight != null && boxes[visual.highlight]?.s.note ? (() => {
         const b = boxes[visual.highlight];
         return (
-          <div style={{ position: "absolute", left: b.x + b.w * 0.82, top: b.y + b.h * 0.9, maxWidth: L.unit * 30, fontFamily: t.hand, color: bp ? t.accent : "#d62828", fontSize: L.unit * 4.2, lineHeight: 1, transform: "rotate(-8deg)", clipPath: `inset(0 ${100 - ramp(frame, hiAt + 12, 14) * 100}% 0 0)` }}>
+          <div style={{ position: "absolute", ...(L.vertical ? { right: L.padX + L.unit, bottom: L.height - b.y + b.h * 0.3, textAlign: "right" as const } : { left: b.x + b.w * 0.82, top: b.y + b.h * 0.9 }), maxWidth: L.unit * 30, fontFamily: t.hand, color: bp ? t.accent : "#d62828", fontSize: L.unit * 4.2, lineHeight: 1, transform: "rotate(-8deg)", clipPath: `inset(0 ${100 - ramp(frame, hiAt + 12, 14) * 100}% 0 0)` }}>
             {b.s.note}
           </div>
         );
@@ -157,7 +157,7 @@ export const SketchScene: React.FC<{ visual: SketchVisual }> = ({ visual }) => {
         </div>
       ) : null}
       {visual.footer ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: areaTop + areaH + tableH + L.unit * 3, textAlign: "center", fontFamily: t.hand, fontSize: L.unit * (L.vertical ? 5.4 : 4.2), color: bp ? t.accent : "#1f5fd1", clipPath: `inset(0 ${100 - interpolate(frame, [hiAt + 20, hiAt + 40], [0, 100], clamp)}% 0 0)` }}>
+        <div style={{ position: "absolute", left: L.vertical ? L.padX : 0, right: L.vertical ? L.padX : 0, top: areaTop + areaH + tableH + L.unit * 3, textAlign: "center", fontFamily: t.hand, fontSize: L.unit * (L.vertical ? 5.4 : 4.2), color: bp ? t.accent : "#1f5fd1", clipPath: `inset(0 ${100 - interpolate(frame, [hiAt + 20, hiAt + 40], [0, 100], clamp)}% 0 0)` }}>
           {visual.footer} →
         </div>
       ) : null}

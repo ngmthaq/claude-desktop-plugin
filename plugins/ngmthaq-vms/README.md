@@ -16,6 +16,8 @@ Kinds of video (they mix):
 
 Every video opens **hook-first**: the first ~7 seconds show the result (a real screenshot behind a big result card and a stamp headline, or a score gauge jumping), with the voice starting at 0:00, instead of a static title card. Viewers decide in the first 2 seconds whether to keep watching.
 
+Vertical videos keep text, boxes and characters inside a **phone-safe area** (at least 120 px from both sides, 260 px from the top, captions clear of TikTok's buttons), because tall phones cut off the sides of a 9:16 video. The preview stills come with a phone-crop version to check it.
+
 ## Skills
 
 | Skill | What it does |

@@ -38,7 +38,10 @@ export const TerminalScene: React.FC<{ visual: TerminalVisual }> = ({ visual }) 
   const color = (tone?: string) => (tone === "warn" ? t.accent2 : tone === "err" ? "#ff4d4d" : tone === "dim" ? `${t.accent}99` : t.accent);
   const prompt = visual.prompt ?? "$";
   const titleChars = Math.floor((frame / fps) * 30);
-  const maxRows = Math.floor((L.height * (L.vertical ? 0.42 : 0.5)) / (f * 1.25));
+  // 9:16: the window ends where the captions start
+  const titleH = visual.title ? visual.title.split("\n").length * L.unit * 9 + L.unit * 3 : 0;
+  const roomH = L.vertical ? L.height - L.padTop - L.padBottom - titleH - L.unit * 10 : L.height * 0.5;
+  const maxRows = Math.max(3, Math.floor(roomH / (f * 1.25)));
   // rows printed so far (tables count as their height), oldest scroll off the top
   const rows: React.ReactNode[] = [];
   lines.forEach((ln, i) => {
@@ -84,7 +87,7 @@ export const TerminalScene: React.FC<{ visual: TerminalVisual }> = ({ visual }) 
   });
   const shown = rows.slice(Math.max(0, rows.length - maxRows));
   return (
-    <AbsoluteFill style={{ opacity: exit, fontFamily: t.pixel, color: t.accent, textShadow: glow, padding: `${L.vertical ? L.height * 0.07 : L.unit * 5}px ${L.padX * 0.6}px 0` }}>
+    <AbsoluteFill style={{ opacity: exit, fontFamily: t.pixel, color: t.accent, textShadow: glow, padding: `${L.vertical ? L.padTop : L.unit * 5}px ${L.padX * (L.vertical ? 1 : 0.6)}px 0` }}>
       {visual.title ? (
         <div style={{ fontSize: L.unit * (L.vertical ? 9 : 7), lineHeight: 1, whiteSpace: "pre-wrap", marginBottom: L.unit * 3, color: "#eafff0", textShadow: `0 0 ${L.unit}px ${t.accent}` }}>
           {visual.title.split("\n").map((l, i, arr) => {

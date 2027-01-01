@@ -36,11 +36,11 @@ export const ZineScene: React.FC<{ visual: ZineVisual }> = ({ visual }) => {
   const at = useAppear(notes, 0.7, 24);
   const letters = [...(visual.title ?? "")];
   const fonts = [t.impact, t.classic, t.mono, t.font, t.serif, t.hand];
-  const top = L.vertical ? L.height * 0.07 : L.unit * 4;
+  const top = L.vertical ? L.padTop + L.unit : L.unit * 4;
   const ls = L.unit * (L.vertical ? 9 : 7) * Math.min(1, 14 / Math.max(8, letters.length));
   const picTop = top + ls * (letters.length > 12 ? 3 : 2) + L.unit * 3;
   // picture + tagline strip must end above the captions
-  const picW = Math.min(L.vertical ? L.width * 0.7 : L.height * 0.6, L.height - L.padBottom - picTop - L.unit * 9);
+  const picW = Math.min(L.vertical ? L.contentW * 0.84 : L.height * 0.6, L.height - L.padBottom - picTop - L.unit * 9);
   // letters grouped by word, so a line only ever breaks between words
   const words: { ch: string; i: number }[][] = [];
   letters.forEach((ch, i) => {
@@ -51,7 +51,7 @@ export const ZineScene: React.FC<{ visual: ZineVisual }> = ({ visual }) => {
 
   return (
     <AbsoluteFill style={{ opacity: exit, color: "#111" }}>
-      <div style={{ position: "absolute", top, left: L.padX * 0.5, right: L.padX * 0.5, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: L.unit * 0.5, rowGap: L.unit * 1.4 }}>
+      <div style={{ position: "absolute", top, left: L.padX * (L.vertical ? 1 : 0.5), right: L.padX * (L.vertical ? 1 : 0.5), display: "flex", flexWrap: "wrap", justifyContent: "center", gap: L.unit * 0.5, rowGap: L.unit * 1.4 }}>
         {words.filter((w) => w.length).map((w, wi) => (
           <div key={wi} style={{ display: "flex", flexWrap: "nowrap", gap: L.unit * 0.5, marginRight: ls * 0.3 }}>
         {w.map(({ ch, i }) => {
@@ -84,16 +84,16 @@ export const ZineScene: React.FC<{ visual: ZineVisual }> = ({ visual }) => {
         <div style={{ position: "absolute", left: picW * 0.35, top: -L.unit * 2, width: picW * 0.3, height: L.unit * 4, background: "rgba(255,255,220,0.65)", transform: "rotate(4deg)" }} />
       </div>
       {visual.tagline ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: picTop + picW + L.unit * 2, display: "flex", justifyContent: "center", opacity: ramp(frame, 16, 10) }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: picTop + picW + L.unit * 2, ...(L.vertical ? { left: L.padX, right: L.padX } : {}), display: "flex", justifyContent: "center", opacity: ramp(frame, 16, 10) }}>
           <div style={{ background: "#fff", fontFamily: t.mono, fontSize: L.unit * 3.6, padding: `${L.unit * 0.8}px ${L.unit * 2}px`, transform: "rotate(1.5deg)", boxShadow: "2px 3px 0 rgba(0,0,0,0.25)" }}>{visual.tagline}</div>
         </div>
       ) : null}
       {notes.map((nt, i) => {
-        const s = interpolate(frame, [at[i], at[i] + 6, at[i] + 10], [1.6, 0.95, 1], clamp);
+        const s = interpolate(frame, [at[i], at[i] + 6, at[i] + 10], [L.vertical ? 1.3 : 1.6, 0.95, 1], clamp);
         if (frame < at[i]) return null;
         const left = i % 2 === 0;
         return (
-          <div key={i} style={{ position: "absolute", [left ? "left" : "right"]: L.unit * 4, top: picTop + picW * (0.1 + i * 0.32), maxWidth: L.width * 0.38, background: i % 2 ? "#ffd23f" : "#fff", fontFamily: t.hand, fontSize: L.unit * 4.4, lineHeight: 1.05, padding: `${L.unit * 1.2}px ${L.unit * 1.8}px`, transform: `rotate(${left ? -5 : 4}deg) scale(${s})`, boxShadow: "3px 4px 0 rgba(0,0,0,0.3)" }}>
+          <div key={i} style={{ position: "absolute", [left ? "left" : "right"]: L.vertical ? L.padX + L.unit : L.unit * 4, transformOrigin: L.vertical ? (left ? "0% 50%" : "100% 50%") : undefined, top: picTop + picW * (0.1 + i * 0.32), maxWidth: L.width * 0.38, background: i % 2 ? "#ffd23f" : "#fff", fontFamily: t.hand, fontSize: L.unit * 4.4, lineHeight: 1.05, padding: `${L.unit * 1.2}px ${L.unit * 1.8}px`, transform: `rotate(${left ? -5 : 4}deg) scale(${s})`, boxShadow: "3px 4px 0 rgba(0,0,0,0.3)" }}>
             {nt.text}
           </div>
         );

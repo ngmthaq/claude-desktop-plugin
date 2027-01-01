@@ -31,10 +31,10 @@ export const StorybookScene: React.FC<{ visual: StorybookVisual }> = ({ visual }
   const exit = useExit();
   const time = visual.time ?? "night";
   const [sky1, sky2] = SKIES[time];
-  const pw = L.vertical ? L.width * 0.86 : L.height * 0.62;
+  const pw = L.vertical ? Math.min(L.contentW, (L.height - L.padTop - L.padBottom) / 1.25) : L.height * 0.62;
   const ph = pw * 1.25;
   const px = (L.width - pw) / 2;
-  const py = L.vertical ? L.height * 0.06 : (L.height - ph) / 2;
+  const py = L.vertical ? L.padTop : (L.height - ph) / 2;
   const turn = interpolate(frame, [0, 14], [0, 1], { ...clamp, easing: (x) => 1 - (1 - x) ** 3 });
   const breathe = 1 + Math.sin(frame / 18) * 0.01;
   const ch = visual.character && CHARACTER_KINDS.includes(visual.character.kind) ? visual.character : null;
@@ -45,7 +45,7 @@ export const StorybookScene: React.FC<{ visual: StorybookVisual }> = ({ visual }
 
   return (
     <AbsoluteFill style={{ opacity: exit }}>
-      <div style={{ position: "absolute", left: px, top: py, width: pw, height: ph, background: "#fbf6ea", boxShadow: "0 18px 40px rgba(70,40,10,0.25)", transformOrigin: "0% 50%", transform: `perspective(${L.width * 2}px) rotateY(${(1 - turn) * -50}deg)`, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: px, top: py, width: pw, height: ph, background: "#fbf6ea", boxShadow: "0 18px 40px rgba(70,40,10,0.25)", transformOrigin: "0% 50%", transform: `perspective(${L.width * 2}px) rotateY(${(1 - turn) * (L.vertical ? 50 : -50)}deg)`, overflow: "hidden" }}>
         <PaperTexture opacity={0.3} seed={17} scale={0.05} />
         <svg width={pw} height={ph} style={{ position: "absolute", inset: 0 }}>
           <defs>

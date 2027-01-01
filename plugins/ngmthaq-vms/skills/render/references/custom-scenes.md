@@ -23,7 +23,7 @@ type Props = { visual: { heading?: string; hops: { label: string; cue: string }[
 
 export const PacketJourney: React.FC<Props> = ({ visual }) => {
   const t = useTheme();             // colors + fonts
-  const L = useLayout();            // L.vertical, L.unit (1% of short side), safe-area padding
+  const L = useLayout();            // L.vertical, L.unit (1% of short side), safe area: L.padX, L.padTop, L.padBottom, L.contentW
   const frame = useCurrentFrame();  // frame inside THIS scene (starts at 0)
   // when the narration says each hop's keyword (falls back to an even spread if not found)
   const cues = visual.hops.map((h, i) => useCue(h.cue, (i + 1) / (visual.hops.length + 1)));
@@ -39,6 +39,35 @@ export const PacketJourney: React.FC<Props> = ({ visual }) => {
   );
 };
 ```
+
+## Margins: always from useLayout()
+Phones are taller than 9:16, so they zoom the vertical video and cut up to 97 px off **each side**:
+only the middle 886×1920 is seen, and the app's own bar covers the top. In 9:16 every text, box and
+character stays at least 120 px from the left and right edges and starts at least 260 px down. This
+counts the whole animation: zoom, shake, tilt, spring overshoot and slide-in. Only
+backgrounds and full-bleed pictures may touch the edges.
+
+`useLayout()` already knows these numbers for both formats. Simplest: put everything in `SceneShell`.
+When you place things yourself (`position: "absolute"`, SVG, canvas), use:
+- `L.padX` (left and right margin), `L.padTop`, `L.padBottom` (captions start there)
+- `L.contentW` (width between the margins)
+
+**Never hard-code `left`, `right`, `top` or `width` in pixels (or as `L.width * 0.9`) near the edges.**
+```tsx
+// ❌ WRONG: 44 px from the edge, cut off on a phone; slides in from outside and pops past its size
+<div style={{ position: "absolute", left: 44, width: 992, top: 120,
+  transform: `translateX(${(1 - s) * -200}px) scale(${popIn(frame, 0)})` }}>{text}</div>
+
+// ✅ RIGHT: margins from the layout, moves up into place, never wider than the safe area
+<div style={{ position: "absolute", left: L.padX, width: L.contentW, top: L.padTop,
+  opacity: s, transform: `translateY(${(1 - s) * L.unit * 5}px)` }}>{text}</div>
+```
+- Something that grows to `1.1` or tilts must be smaller at rest: `maxWidth: L.contentW / 1.1`.
+- Things at a computed point (labels on a map, a moving packet): clamp the centre,
+  `Math.max(L.padX + w / 2, Math.min(L.width - L.padX - w / 2, x))`.
+- Too narrow for the text? Let it wrap or stack the parts first; shrink the font last.
+- In 9:16, TikTok's buttons sit on the right side of the lower half: keep key words out of there
+  (captions already avoid it).
 
 ## Timing: sync to the voice, not to the clock
 The voice decides when things should appear. `useCue("root")` returns the frame (within the scene)
@@ -61,8 +90,8 @@ that depends on wall-clock time or hidden state produces flicker or different ou
   `AnimatePresence`, `whileInView`, `useAnimate`): those run on the browser clock and flicker in renders.
 - **No `Math.random()`** — use `random("seed")` from `remotion` or a fixed list.
 - **Size with `L.unit`**, not pixels, so the scene works at 1080×1920 and 1920×1080. Check
-  `L.vertical` to change layout direction. Stay inside `SceneShell` so content respects the TikTok
-  safe area and doesn't collide with captions.
+  `L.vertical` to change layout direction. Stay inside `SceneShell`, or take every margin from
+  `useLayout()` (see Margins above), so nothing is cut on phones or collides with captions.
 - **Pace to the narration** with `useCue` (above). If the narration says "first… then…
   finally…", make three reveals on those words.
 - **Three.js:** wrap in `<ThreeCanvas width={int} height={int}>` from `@remotion/three` — width and
@@ -129,4 +158,5 @@ drive them from `frame` like everything else.
 
 ## Verify
 `npx tsc --noEmit` must pass, then `bash scripts/stills.sh <slug>` and **look at** the PNGs for
-that scene (mid + end frames) before doing a full render.
+that scene (mid + end frames) before doing a full render. For 9:16 also open the `-phone.png` (nothing
+may be cut at its sides) and `-safe.png` (everything but the background inside the green lines) versions.

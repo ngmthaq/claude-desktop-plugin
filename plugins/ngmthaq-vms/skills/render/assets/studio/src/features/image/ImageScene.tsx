@@ -83,12 +83,15 @@ export const ImageScene: React.FC<{ visual: ImageVisual }> = ({ visual }) => {
   const caption = items[current]?.caption ?? visual.caption;
   const credit = items[current]?.credit ?? visual.credit;
 
+  // 9:16: the credit sits in the top margin row, so the heading (and the card) start below it
+  const headTop = L.padTop + (L.vertical && (visual.credit || items.some((i) => i.credit)) ? L.unit * 5 : 0);
+
   const frameBox = card
     ? {
         left: L.padX,
         right: L.padX,
-        top: L.padTop + (visual.heading ? L.unit * 14 : 0),
-        bottom: L.padBottom + (caption ? L.unit * 10 : 0),
+        top: headTop + (visual.heading ? L.unit * 14 : 0),
+        bottom: L.padBottom + (caption ? L.unit * (L.vertical && caption.length > 19 ? 17 : 10) : 0),
       }
     : { left: 0, right: 0, top: 0, bottom: 0 };
 
@@ -148,7 +151,7 @@ export const ImageScene: React.FC<{ visual: ImageVisual }> = ({ visual }) => {
             position: "absolute",
             left: L.padX,
             right: L.padX,
-            top: L.padTop,
+            top: headTop,
             fontSize: fitSize(visual.heading, L.vertical ? L.unit * 8 : L.unit * 6.5, L.vertical ? 18 : 34),
             fontWeight: 800,
             lineHeight: 1.15,
@@ -187,8 +190,8 @@ export const ImageScene: React.FC<{ visual: ImageVisual }> = ({ visual }) => {
         <div
           style={{
             position: "absolute",
-            right: L.vertical ? L.unit * 4 : L.unit * 3,
-            top: L.vertical ? L.height * 0.07 : L.unit * 2.5,
+            right: L.vertical ? L.padX : L.unit * 3,
+            top: L.vertical ? L.padTop : L.unit * 2.5,
             fontSize: L.unit * 2.2,
             color: "rgba(255,255,255,0.8)",
             background: "rgba(0,0,0,0.35)",

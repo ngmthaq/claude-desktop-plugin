@@ -42,9 +42,9 @@ export const ComicScene: React.FC<{ visual: ComicVisual }> = ({ visual }) => {
   const panels = (visual.panels ?? []).slice(0, 4);
   const at = useAppear(panels, 0.65, 4);
   const g = L.unit * 1.6;
-  const top = (L.vertical ? L.height * 0.06 : L.unit * 4) + (visual.title ? L.unit * 10 : 0);
+  const top = (L.vertical ? L.padTop : L.unit * 4) + (visual.title ? L.unit * 10 : 0);
   const H = (L.vertical ? L.height * 0.68 : L.height * 0.82) - top;
-  const W = L.vertical ? L.width * 0.9 : L.width * 0.8;
+  const W = L.vertical ? L.contentW - L.unit * 2 : L.width * 0.8;
   const x0 = (L.width - W) / 2;
   // layouts: 1 full | 2 stacked | 3 = one wide + two | 4 = 2×2 (on 16:9: row of n)
   const n = panels.length;
@@ -65,13 +65,14 @@ export const ComicScene: React.FC<{ visual: ComicVisual }> = ({ visual }) => {
   return (
     <AbsoluteFill style={{ opacity: exit, fontFamily: t.hand, color: "#111" }}>
       {visual.title ? (
-        <div style={{ position: "absolute", top: L.vertical ? L.height * 0.06 : L.unit * 3, left: x0, right: x0, background: "#111", color: "#ffd23f", fontFamily: t.impact, fontSize: L.unit * 6.5, textAlign: "center", padding: `${L.unit * 0.6}px 0`, transform: "skewX(-6deg)", textTransform: "uppercase" }}>
+        <div style={{ position: "absolute", top: L.vertical ? L.padTop : L.unit * 3, left: x0, right: x0, background: "#111", color: "#ffd23f", fontFamily: t.impact, fontSize: L.unit * 6.5, textAlign: "center", padding: `${L.unit * 0.6}px 0`, transform: "skewX(-6deg)", textTransform: "uppercase" }}>
           {visual.title}
         </div>
       ) : null}
       {panels.map((p, i) => {
         const r = rects[i];
-        const show = popIn(frame, at[i], 10);
+        const pop = popIn(frame, at[i], 10);
+        const show = L.vertical ? Math.min(1, pop) : pop;
         if (frame < at[i]) return null;
         const col = p.color ?? PANEL_COLORS[i % PANEL_COLORS.length];
         const iconSize = Math.min(r.w, r.h) * 0.55;
