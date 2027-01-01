@@ -5,7 +5,7 @@
     "url": "https://github.com/ngmthaq"
   },
   "metadata": {
-    "description": "Skills by ngmthaq for software delivery (ccs), manual QA (mqcs), job interviews, video making (vms) and creature fight videos (fcf)."
+    "description": "Skills by ngmthaq for software delivery (ccs), manual QA (mqcs), job interviews and video making (vms)."
   },
   "plugins": [
     {
@@ -27,11 +27,6 @@
       "name": "ngmthaq-vms",
       "source": "./plugins/ngmthaq-vms",
       "description": "Video maker skills: explainers, stories with talking characters, image slideshows, knowledge videos (maps, charts, quizzes) and 3D — script, free Vietnamese voiceover, Remotion to MP4 (9:16 + 16:9), publish kit for TikTok/YouTube."
-    },
-    {
-      "name": "ngmthaq-fcf",
-      "source": "./plugins/ngmthaq-fcf",
-      "description": "Fictional creatures fighting: original creatures, 8-10 drawn moves each, an arena fused from both habitats, and a 3-5 minute Blender fight video with generated sound, a live preview page and a YouTube upload kit."
     }
   ]
 }
