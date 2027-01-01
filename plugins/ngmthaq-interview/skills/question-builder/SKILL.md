@@ -206,7 +206,13 @@ each naming the verbal question it proves.>
 <Overflow questions, labelled with what they'd replace and why you might.>
 ```
 
-Write it to `/mnt/user-data/outputs/` as Markdown.
+Save it as one Markdown file named `interview-<candidate>-<yyyy-mm-dd>.md` (lowercase, hyphenated, no accents):
+
+- A folder the user names always wins.
+- Otherwise use `/mnt/user-data/outputs/` if it already exists (Claude chat). Never create that path.
+- Otherwise use the current working directory (Claude Code).
+
+Never overwrite an existing file: add `-2`, `-3`, … to the name. Then tell the user the full path. The file holds details from the candidate's CV, so do not commit it; if it sits in a git repo, say so in one line.
 
 ## The swap bench
 
