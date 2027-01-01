@@ -49,7 +49,7 @@ Follow [Convention and Run Folder](../../shared/RUN_FOLDER.md) §1. If the conve
 
 ## 2. The run folder
 
-Each pipeline run gets one run folder, laid out as told in [Convention and Run Folder](../../shared/RUN_FOLDER.md) §2. Create it at the start, tell the user its path, and tell each stage the path when you hand over.
+Each pipeline run gets one run folder, laid out as told in [Convention and Run Folder](../../shared/RUN_FOLDER.md) §2. Create it at the start, tell the user its path, and tell each stage the path when you hand over. With **Run storage** `Artifact-First`, sync it after each stage ([Run Storage](../../shared/RUN_STORAGE.md)).
 
 ## 3. Run the stages
 
@@ -68,7 +68,7 @@ see where the run is. The pipeline adds only these rules on top:
   (convention route named). Don't deliver unasked; don't skip it if asked. Deliver runs right
   after design and before execute, so report can write results onto the delivered cases.
 - **Safety gates — never skipped, even in auto mode:**
-  - any write outside the run folder (tickets, tool records, sheet rows, write-back) — dry-run or
+  - any write outside the run folder and its own private artifact (tickets, tool records, sheet rows, write-back) — dry-run or
     pilot first, then explicit approval (deliver / report);
   - confirming the target environment before the first live test, and any state-changing test on
     an environment the convention doesn't allow (execute);
@@ -78,17 +78,18 @@ see where the run is. The pipeline adds only these rules on top:
 ## 4. Finish
 
 First build the run view: load **ngmthaq-mqcs:view** and follow it for this run folder. It writes
-`index.html` in the run folder, a local page that shows the whole run as diagrams. Skip it if the
+`index.html` in the run folder, a page that shows the whole run as diagrams. Skip it if the
 user said not to.
 
 Then one short summary: what was tested (requirement + environment), the Pass / Fail / Blocked counts,
 the failed cases with one-line reasons, where the artifacts are (run folder path, the run view
-`index.html`, ticket links),
+`index.html`, the run's artifact link when it has one, ticket links),
 and what's left for the user (blocked cases needing a human, bugs to file). Offer the natural
 next step — usually "file the failures as bugs" or "retry blocked" (both in ngmthaq-mqcs:report).
 
 ## Picking up an earlier run
 
 "Continue the SSO run", "now execute those cases", "retry the blocked ones" → find the run folder
-(newest matching slug in the output folder; ask if several match) and resume at the
+(newest matching slug: in the run artifacts first when **Run storage** is `Artifact-First`, see
+[Run Storage](../../shared/RUN_STORAGE.md), then in the output folder; ask if several match) and resume at the
 first stage whose artifact is missing or that the user asked for.

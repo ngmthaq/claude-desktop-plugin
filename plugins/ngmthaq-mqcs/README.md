@@ -23,7 +23,7 @@ Manual QA skills for **Claude Code**, working like a senior manual tester. Run C
 | `ngmthaq-mqcs:deliver` | Puts the cases into Jira, Linear or GitHub, a web tool (TestRail, Qase, Zephyr…), a desktop app, Excel or Google Sheets. It does a dry-run or a one-row pilot first. |
 | `ngmthaq-mqcs:execute` | Loads a suite from any of those places and runs it after you approve the plan and the environment. API cases run through Postman or HTTP, web cases in the browser, and desktop cases through computer control. Each result is Pass, Fail or Blocked, with evidence. |
 | `ngmthaq-mqcs:report` | Produces the results report and, with your approval, writes the results back where the cases live. It can also file failed cases as bugs or retry the blocked ones. |
-| `ngmthaq-mqcs:view` | Writes `index.html` in a run folder: the run as diagrams (scope map, coverage matrix, result charts, failure cards), with the full docs one click away. Local only. |
+| `ngmthaq-mqcs:view` | Writes `index.html` in a run folder: the run as diagrams (scope map, coverage matrix, result charts, failure cards), with the full docs one click away. |
 
 Each run keeps its artifacts together in `mqcs-runs/<date>-<feature>/`:
 - `analysis.md`
@@ -32,14 +32,21 @@ Each run keeps its artifacts together in `mqcs-runs/<date>-<feature>/`:
 - `results.json`
 - `results.md`
 - `evidence/`: proof for every case — API output in `terminal/`, screenshots in `browser/` and `desktop/`, and an `INDEX.md`. `report` pastes API output into result comments and bugs, and lists the screenshots for you to attach (most tools have no API to upload images). Evidence stays local and is kept out of git.
-- `index.html`: a visual page of the whole run, written at the end of the pipeline or by `/ngmthaq-mqcs:view`. It stays on your machine and is kept out of git.
+- `index.html`: a visual page of the whole run, written at the end of the pipeline or by `/ngmthaq-mqcs:view`. It stays on your machine unless you turn on artifact storage, and is kept out of git.
 
 Because of this, you can pick a run up later, for example "execute the SSO run" or "retry the blocked ones".
+
+### Keep runs on claude.ai (optional)
+
+Set **Run storage** in the Automation Profile of `TEST_CASE_CONVENTION.md`:
+
+- `Local` (default): runs stay in the output folder only.
+- `Artifact-First`: each run also gets one private artifact in your claude.ai account. Skills look there first and fall back to the output folder, so you can go on with a run from another session or machine. `evidence/` and `.xlsx` files are never uploaded.
 
 ## Safety
 
 Claude always asks before it:
-- creates or changes anything outside the run folder, including tickets, tool records, sheet rows and results written back;
+- creates or changes anything outside the run folder (and its private artifact, if you turned that on), including tickets, tool records, sheet rows and results written back;
 - runs a test on a live environment;
 - runs a state-changing test on an environment your convention protects;
 - controls your computer.
@@ -48,7 +55,7 @@ These checks still apply when you ask it to run automatically. You always sign i
 
 ## What it runs and sends
 
-This plugin contains only instructions (Markdown). It bundles no MCP servers, hooks or scripts, and sends no data anywhere by itself. When you ask, Claude uses tools you have already connected in Claude Code: ticket-system MCPs, Claude in Chrome or a Playwright MCP, a computer-use MCP, Postman and Google Drive. API tests run with `curl` from your machine, so localhost and VPN endpoints work. Test requests go only to the environments you approve. The run view page (`index.html`) is one file with no outside scripts. It works offline and sends no data.
+This plugin contains only instructions (Markdown). It bundles no MCP servers, hooks or scripts, and sends no data anywhere by itself. With `Artifact-First` storage, Claude saves run documents to a private artifact in your own claude.ai account. When you ask, Claude uses tools you have already connected in Claude Code: ticket-system MCPs, Claude in Chrome or a Playwright MCP, a computer-use MCP, Postman and Google Drive. API tests run with `curl` from your machine, so localhost and VPN endpoints work. Test requests go only to the environments you approve. The run view page (`index.html`) is one file with no outside scripts. It works offline and sends no data by itself.
 
 ## Upgrading from 1.x
 

@@ -68,7 +68,7 @@ Write a short run log in it, so the user (or a later chat) can see where the run
 - File name: `pipeline.md` in the run folder.
 - Content: the request, the stage list, and one line per stage: `⬜ not started` / `🔄 running` / `✅ done` / `⛔ stopped`, plus the file or link each stage made (plan file, story docs, tickets, test report, commit, PR link).
 
-Update it after each stage.
+Update it after each stage. With `Runs Storage: Artifact-First`, sync the run folder then too ([Run Storage](../../shared/RUN_STORAGE.md)).
 
 ## Step 4 — Run the stages
 
@@ -105,20 +105,20 @@ Load and follow each stage's own skill. Track the stages in the todo list (TodoW
 
 ## Step 6 — Finish
 
-First build the run view: load `ngmthaq-ccs:view` and follow it for this run folder. It writes `index.html` in the run folder, a local page that shows the whole run as diagrams. If the user said not to, or the run made no docs, skip it.
+First build the run view: load `ngmthaq-ccs:view` and follow it for this run folder. It writes `index.html` in the run folder, a page that shows the whole run as diagrams. If the user said not to, or the run made no docs, skip it.
 
 Then send one short summary:
 
 - what was built or fixed, and the ticket;
 - the result of each stage (plan file, tests: pass / fail / blocked, commit, PR link);
-- the path of the run view (`<run folder>/index.html`);
+- the path of the run view (`<run folder>/index.html`), and the artifact link when the run has one;
 - what is left for the user (stories not built yet, FAIL or BLOCKED cases, review comments).
 
 Then offer the next natural step, for example _"Build the next story S2?"_ or _"Review the PR?"_.
 
 ## Pick up an old run
 
-If the user says "go on with the export run" or "build the next story", find the newest matching run folder (by slug) in the Runs Folder and read its `pipeline.md`. Ask if there are many. Go on from the first stage that is not `✅ done`.
+If the user says "go on with the export run" or "build the next story", find the newest matching run folder (by slug) (in the run artifacts first when `Runs Storage` is `Artifact-First`, see [Run Storage](../../shared/RUN_STORAGE.md), then in the Runs Folder) and read its `pipeline.md`. Ask if there are many. Go on from the first stage that is not `✅ done`.
 
 ## Constraints
 

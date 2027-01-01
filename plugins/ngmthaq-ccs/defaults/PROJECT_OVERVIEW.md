@@ -10,6 +10,7 @@
 - **Key Libraries**: `N/A`
 - **Database**: `N/A`
 - **Runs Folder**: `ccs-runs/`
+- **Runs Storage**: `Local` <!-- Artifact-First | Local -->
 - **Testing Workflow**: `Skip-Testing` <!-- Code-First | Test-First | Skip-Testing -->
 - **Playwright Check**: `None` <!-- Always | None | Ask-User -->
 

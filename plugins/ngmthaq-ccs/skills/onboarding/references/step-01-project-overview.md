@@ -84,7 +84,18 @@ Ask the user:
 
 Note: each piece of work gets its own sub-folder `<Runs Folder>/<yyyy-mm-dd>-<slug>/` (see [Project Context](../../../shared/PROJECT_CONTEXT.md#where-to-save-files-the-run-folder)).
 
-## 1.7 — Testing Workflow
+## 1.7 — Runs Storage
+
+Ask the user:
+
+> "Should runs also be saved on claude.ai?"
+>
+> - **Local** — Only in the runs folder on this machine (default)
+> - **Artifact-First** — In a private artifact per run, so you can go on from another session or machine. Falls back to the runs folder when artifacts are not available
+
+Say it in one line before they choose: with `Artifact-First`, plans, story docs and reports leave this machine and are stored in the user's claude.ai account. Evidence files stay local. If the user does not answer, use `Local`. See [Run Storage](../../../shared/RUN_STORAGE.md).
+
+## 1.8 — Testing Workflow
 
 Ask the user:
 
@@ -94,7 +105,7 @@ Ask the user:
 > - **Test-First** — Write the tests first, then the code (TDD/BDD)
 > - **Skip-Testing** — This project has no automated tests
 
-## 1.8 — Playwright Check
+## 1.9 — Playwright Check
 
 Ask the user:
 
@@ -106,6 +117,6 @@ Ask the user:
 
 If the user does not answer, use `Ask-User`.
 
-## 1.9 — Write PROJECT_OVERVIEW.md
+## 1.10 — Write PROJECT_OVERVIEW.md
 
 Fill everything you found into the [template](../../../defaults/PROJECT_OVERVIEW.md). Keep its list format. Then save it as told in [Save the Context Files](./save-context-files.md).

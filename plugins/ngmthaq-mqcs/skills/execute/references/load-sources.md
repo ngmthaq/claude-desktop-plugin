@@ -5,7 +5,7 @@ Part of ngmthaq-mqcs:execute (step 1). Whatever the source, the output is the sa
 ### Route 1 — Markdown file
 
 1. Use the run folder's `test-cases.md` when this run designed the cases.
-2. Otherwise look in the output folder (default `mqcs-runs/`) and any path the user gives for
+2. Otherwise look in the run artifacts when **Run storage** is `Artifact-First` ([Run Storage](../../../shared/RUN_STORAGE.md)), then in the output folder (default `mqcs-runs/`) and any path the user gives for
    `test-cases.md` (or older `d-m-y-h-i-s-*.md` files from the previous create skill).
 3. If several candidates exist, list them and ask which to execute.
 

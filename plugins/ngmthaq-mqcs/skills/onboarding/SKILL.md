@@ -208,6 +208,10 @@ Record only what the user confirms — availability is not permission:
 - **Desktop control** — whether a computer-use MCP is set up, and whether Claude may drive apps at
   all, and which.
 - **Output folder** — where run folders go (default `mqcs-runs/` in the working directory).
+- **Run storage** — `Local` (default: only on this machine) or `Artifact-First` (a private claude.ai
+  artifact per run, with the output folder as fallback). Say before they choose that with
+  `Artifact-First` the analysis, test cases and results are stored in their claude.ai account;
+  evidence stays local. See [Run Storage](../../shared/RUN_STORAGE.md).
 - **Postman MCP** — connected or not (`execute` uses it for API tests).
 - **Result write-back** — whether Claude may write execution results back into the suite (comment on
   tickets, fill Status columns), or should only produce a result file.
@@ -280,6 +284,7 @@ Write the convention in exactly this shape. Keep the headings stable — the oth
 - **Desktop control**: <computer-use MCP + allowed apps, or "not available" / "not allowed">
 - **Postman MCP**: <connected | not connected>
 - **Output folder**: <path for run folders, default `mqcs-runs/`>
+- **Run storage**: <Local | Artifact-First>
 
 ## Execution Environment
 
