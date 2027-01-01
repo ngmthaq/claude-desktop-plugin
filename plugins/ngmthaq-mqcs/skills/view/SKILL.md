@@ -1,6 +1,6 @@
 ---
 name: view
-description: "Build a visual run view: one self-contained index.html in an mqcs run folder (mqcs-runs/<date>-<slug>/) that shows the whole QA run as diagrams — SVG mind map, flowcharts, state and sequence diagrams drawn by Claude for the hard parts (scope, business flow, statuses, system calls, coverage on the flow), plus requirement × test case coverage matrix, cases by type and priority, execution lanes by driver, Pass/Fail/Blocked charts, failure cards with evidence, delivered tickets — with the full text of every doc one click away. Claude writes the page itself from the run's files. It is never committed, and stays on the user's machine unless the project keeps runs in private artifacts. Use when the user wants to see, view, open or visualize a QA run, test cases or results as a page or diagram, says 'run view', 'xem run', 'xem dạng sơ đồ', 'mở dạng html', types /ngmthaq-mqcs:view, and at the end of ngmthaq-mqcs:pipeline."
+description: "Build a visual run view: one self-contained index.html in an mqcs run folder (mqcs-runs/<date>-<slug>/) that shows the whole QA run as diagrams — SVG mind map, flowcharts, state and sequence diagrams drawn by Claude for the hard parts (scope, business flow, statuses, system calls, coverage on the flow), plus requirement × test case coverage matrix, cases by type and priority, execution lanes by driver, Pass/Fail/Blocked charts, failure cards with evidence, delivered tickets — with the full text of every doc one click away. Claude writes the page itself from the run's files. It is never committed, and is shared with nobody: it goes only to the run folder and the run's own private artifact. Use when the user wants to see, view, open or visualize a QA run, test cases or results as a page or diagram, says 'run view', 'xem run', 'xem dạng sơ đồ', 'mở dạng html', types /ngmthaq-mqcs:view, and at the end of ngmthaq-mqcs:pipeline."
 ---
 
 # ngmthaq-mqcs:view — the QA run as a visual page
@@ -22,7 +22,7 @@ The run files (`analysis.md`, `test-cases.md`, `results.json`, …) stay the sou
 
 ## 1. Find the run folder
 
-- With `Artifact-First` storage, load the run from its artifact first ([Run Storage](../../shared/RUN_STORAGE.md)).
+- Load a run that is not in the local folder from its artifact ([Run Storage](../../shared/RUN_STORAGE.md)).
 - Use the folder you were given (by ngmthaq-mqcs:pipeline, or a path the user gives).
 - Else look in the convention's **Output folder** (see [Convention and Run Folder](../../shared/RUN_FOLDER.md), default `mqcs-runs/`). Pick the newest folder that matches the user's words. Ask if several match.
 
@@ -96,7 +96,7 @@ Put everything about one area of the feature in **one section**, so the tester n
 
 ## 6. Keep it private
 
-- **Publish it only to the run's own artifact,** and only when the convention's **Run storage** is `Artifact-First`: add the `claude:search` meta tag after `<title>`, then sync as told in [Run Storage](../../shared/RUN_STORAGE.md). Images in `evidence/` stay local, so they do not show in the artifact: tell the user to open the local page for them. In every other case the page is a local file only. Never send it anywhere else.
+- **Publish it only to the run's own artifact,** never anywhere else: add the `claude:search` meta tag after `<title>`, then sync as told in [Run Storage](../../shared/RUN_STORAGE.md). Images in `evidence/` stay local, so they do not show in the artifact: tell the user to open the local page for them.
 - **Keep it out of git.** If the run folder is inside a git repo, run `git check-ignore -q <run-folder>/index.html`. If git does not ignore it, add a line `index.html` to `<run-folder>/.gitignore` (create the file if needed).
 - Do not commit anything.
 

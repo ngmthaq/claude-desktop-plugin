@@ -49,7 +49,7 @@ Follow [Convention and Run Folder](../../shared/RUN_FOLDER.md) §1. If the conve
 
 ## 2. The run folder
 
-Each pipeline run gets one run folder, laid out as told in [Convention and Run Folder](../../shared/RUN_FOLDER.md) §2. Create it at the start, tell the user its path, and tell each stage the path when you hand over. With **Run storage** `Artifact-First`, sync it after each stage ([Run Storage](../../shared/RUN_STORAGE.md)).
+Each pipeline run gets one run folder, laid out as told in [Convention and Run Folder](../../shared/RUN_FOLDER.md) §2. Create it at the start, tell the user its path, and tell each stage the path when you hand over. Sync it to its artifact after each stage ([Run Storage](../../shared/RUN_STORAGE.md)).
 
 ## 3. Run the stages
 
@@ -81,6 +81,9 @@ First build the run view: load **ngmthaq-mqcs:view** and follow it for this run 
 `index.html` in the run folder, a page that shows the whole run as diagrams. Skip it if the
 user said not to.
 
+Do the last sync, then the
+[artifact clean-up](../../shared/RUN_STORAGE.md#clean-up-old-artifacts). Put its question at the end of the summary.
+
 Then one short summary: what was tested (requirement + environment), the Pass / Fail / Blocked counts,
 the failed cases with one-line reasons, where the artifacts are (run folder path, the run view
 `index.html`, the run's artifact link when it has one, ticket links),
@@ -90,6 +93,5 @@ next step — usually "file the failures as bugs" or "retry blocked" (both in ng
 ## Picking up an earlier run
 
 "Continue the SSO run", "now execute those cases", "retry the blocked ones" → find the run folder
-(newest matching slug: in the run artifacts first when **Run storage** is `Artifact-First`, see
-[Run Storage](../../shared/RUN_STORAGE.md), then in the output folder; ask if several match) and resume at the
+(newest matching slug in the output folder, then in the run artifacts, see [Run Storage](../../shared/RUN_STORAGE.md#find-and-load-a-run-local-first); ask if several match) and resume at the
 first stage whose artifact is missing or that the user asked for.

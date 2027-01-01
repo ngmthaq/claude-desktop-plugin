@@ -23,14 +23,16 @@ Every approval each skill asks for still applies: the plan, tickets, the browser
 
 Each run keeps its files together in `ccs-runs/<date>-<name>/` (`pipeline.md`, `plan.md`, `report.md`, `verify-plan.md`, `verify-report.md`, story docs). The run log `pipeline.md` lets you pick a run up later.
 
-At the end of a run, the pipeline also writes `index.html` in the run folder: a visual page of the whole run (diagrams Claude draws for the pipeline, story and task graphs, request flows and data changes; test charts and failure cards), with the full text of every doc under its diagram. It stays on your machine unless you turn on artifact storage (below), and a `.gitignore` keeps it out of git. Ask for it any time with `/ngmthaq-ccs:view`.
+At the end of a run, the pipeline also writes `index.html` in the run folder: a visual page of the whole run (diagrams Claude draws for the pipeline, story and task graphs, request flows and data changes; test charts and failure cards), with the full text of every doc under its diagram. It is also saved to the run's private artifact (below), and a `.gitignore` keeps it out of git. Ask for it any time with `/ngmthaq-ccs:view`.
 
-### Keep runs on claude.ai (optional)
+### Where runs are saved
 
-Set `Runs Storage` in `.claude/references/PROJECT_OVERVIEW.md` (or answer it in `/ngmthaq-ccs:onboarding`):
+Every run is saved in two places:
 
-- `Local` (default): runs stay in the runs folder only.
-- `Artifact-First`: each run also gets one private artifact in your claude.ai account. Skills look there first and fall back to the runs folder, so you can go on with a run from another session or machine. `evidence/` and `.xlsx` files are never uploaded.
+- **The runs folder** on your machine. This is the main copy, and skills look here first.
+- **A private artifact** in your claude.ai account, one per run, updated after each stage. Only you can open it. With it you can go on with a run from another session or machine.
+
+Files in `evidence/` and `.xlsx` files are never uploaded. Say "keep this run local" to skip the artifact for a run. If artifacts are not available in your session, runs are saved in the runs folder only. When a project has more than 5 run artifacts, the pipeline asks which ones to delete. Local folders are never deleted.
 
 ## Skills
 
@@ -123,7 +125,7 @@ The sub-agent role names (`party-mode-developer`, `party-mode-tester`, `party-mo
 
 This plugin contains only instructions (Markdown) and a plain-text list of secret patterns, `guides/SECURITY_SCANNER/secret-patterns.txt`. During a security review, Claude runs `grep` with that list over your own diff or files to find leaked secrets, and reports the matches locally.
 
-The plugin bundles no MCP servers and no hooks, and sends no data anywhere by itself. With `Runs Storage: Artifact-First`, Claude saves run documents to a private artifact in your own claude.ai account. When you ask, Claude may use tools you have already connected (GitHub, Jira, Linear, a browser) to read or create tickets and pull requests. It asks before posting anything.
+The plugin bundles no MCP servers and no hooks, and has no server of its own. Claude saves run documents (plans, story docs, reports) to a private artifact in your own claude.ai account. When you ask, Claude may use tools you have already connected (GitHub, Jira, Linear, a browser) to read or create tickets and pull requests. It asks before posting anything.
 
 The run view page (`index.html`) is one file with no outside scripts. It works offline and sends no data by itself.
 
